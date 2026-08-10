@@ -36,6 +36,11 @@ sticky_blanket_air                  = False         # allows the increase of vis
 precipitation_profile_from_ascii    = False         # set if precipitation profile along the horizontal axis is read from an ASCII file, default is False [True/False]
 climate_change_from_ascii           = False         # if True, re-scales through time the precipitation profile using an ASCII file, default is False [True/False]
 
+# Magmatism
+magmatism                           = off           # calculates the melting rate and depletion
+magmatism_extraction                = off           # calculates the melt extracted - parameters export_lithology and sp_surface_tracking must be set to True
+magmatic_layer                      = 0             # layer ID corresponding to the magmatic_extraction parameters in the interfaces.txt file
+
 # Time constrains
 step_max                            = 4000          # maximum time-step of the simulation [steps]
 time_max                            = 140000.0e6    # maximum time of the simulation [years]
