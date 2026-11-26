@@ -89,6 +89,11 @@ extern PetscReal random_initial_strain;
 extern PetscInt binary_output;
 
 extern PetscBool export_lithology;
+extern PetscInt hdf5_output; // [jopmas/Claude]
+extern PetscInt zarr_output; // [jopmas/Claude]
+PetscErrorCode SwarmViewGP_hdf5(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/hdf5_output.cpp
+PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
+PetscErrorCode ViewLithology_zarr(DM dms, int cont); // [jopmas/Claude] src/zarr_output.cpp
 
 extern PetscBool magmatism_flag;
 
@@ -594,11 +599,18 @@ PetscErrorCode createSwarm_2d()
 	ierr = DMView(dms,PETSC_VIEWER_STDOUT_WORLD);CHKERRQ(ierr);
 
 	if (print_step_files==1){
+		if (hdf5_output==1 || zarr_output==1) { // [jopmas/Claude] step 0 particles to mandyoc_0.h5 / .zarr
+			if (hdf5_output==1) {ierr = SwarmViewGP_hdf5(dms,0,2);CHKERRQ(ierr);}
+			if (zarr_output==1) {ierr = SwarmViewGP_zarr(dms,0,2);CHKERRQ(ierr);}
+		} else // [jopmas/Claude] end
 		ierr = SwarmViewGP_2d(dms,"step_0");CHKERRQ(ierr);
 	}
 
 
 	if (export_lithology==PETSC_TRUE){ //!!! Must be implemented for 3D version
+		if (zarr_output==1) { // [jopmas/Claude] step 0 lithology to mandyoc_0.zarr/lithology
+			ierr = ViewLithology_zarr(dms,0);CHKERRQ(ierr);
+		} else // [jopmas/Claude] end
 		ierr = ViewLithology_2d(dms,"litho_0");CHKERRQ(ierr);
 	}
 
