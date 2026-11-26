@@ -74,6 +74,10 @@ extern PetscInt temper_extern;
 extern PetscInt veloc_extern;
 extern PetscInt bcv_extern;
 extern PetscInt binary_output;
+extern PetscInt hdf5_output; // [jopmas/Claude]
+extern PetscInt zarr_output; // [jopmas/Claude]
+extern PetscInt zarr_compression; // [jopmas/Claude]
+extern PetscInt zarr_library; // [jopmas/Claude]
 extern PetscInt sticky_blanket_air;
 extern PetscInt multi_velocity;
 extern SP_Mode sp_mode;
@@ -337,6 +341,10 @@ PetscErrorCode reader(int rank, const char fName[]){
 			else if (strcmp(tkn_w, "variable_bcv") == 0) {variable_bcv = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "bcv_extern") == 0) {bcv_extern = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "binary_output") == 0) {binary_output = check_a_b(tkn_w, tkn_v, "True", "False");}
+			else if (strcmp(tkn_w, "hdf5_output") == 0) {hdf5_output = check_a_b(tkn_w, tkn_v, "True", "False");} // [jopmas/Claude]
+			else if (strcmp(tkn_w, "zarr_output") == 0) {zarr_output = check_a_b(tkn_w, tkn_v, "True", "False");} // [jopmas/Claude]
+			else if (strcmp(tkn_w, "zarr_compression") == 0) {zarr_compression = atoi(tkn_v);} // [jopmas/Claude]
+			else if (strcmp(tkn_w, "zarr_library") == 0) {zarr_library = check_a_b(tkn_w, tkn_v, "z5", "native");} // [jopmas/Claude]
 			else if (strcmp(tkn_w, "sticky_blanket_air") == 0) {sticky_blanket_air = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "multi_velocity") == 0) {multi_velocity = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "free_surface_stab") == 0) {free_surface_stab = check_a_b(tkn_w, tkn_v, "True", "False");}
@@ -507,6 +515,13 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&veloc_extern,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&bcv_extern,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&binary_output,1,MPI_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&hdf5_output,1,MPI_INT,0,PETSC_COMM_WORLD); // [jopmas/Claude]
+	MPI_Bcast(&zarr_output,1,MPI_INT,0,PETSC_COMM_WORLD); // [jopmas/Claude]
+	MPI_Bcast(&zarr_compression,1,MPI_INT,0,PETSC_COMM_WORLD); // [jopmas/Claude]
+	MPI_Bcast(&zarr_library,1,MPI_INT,0,PETSC_COMM_WORLD); // [jopmas/Claude]
+#if !defined(PETSC_HAVE_HDF5) // [jopmas/Claude]
+	if (hdf5_output==1) SETERRQ(PETSC_COMM_WORLD,PETSC_ERR_SUP,"hdf5_output = True requires PETSc configured with HDF5 (e.g. --download-hdf5)");
+#endif
 	MPI_Bcast(&sticky_blanket_air,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&multi_velocity,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&sp_mode,1,MPI_INT,0,PETSC_COMM_WORLD);

@@ -278,6 +278,26 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         type: True/False :raw-html:`<br />`
         unit: :raw-html:`<br />`
         definition: set if output is in binary format
+    * hdf5_output (added by jopmas/Claude)
+        default: False  :raw-html:`<br />`
+        type: True/False :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: write grid fields and particles of each printed step to one parallel HDF5 file (mandyoc_<step>.h5, NetCDF-4 compatible) instead of the ASCII/binary files. Requires PETSc with HDF5
+    * zarr_output (added by jopmas/Claude)
+        default: False  :raw-html:`<br />`
+        type: True/False :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: write grid fields and particles of each printed step to one Zarr v2 store (mandyoc_<step>.zarr) instead of the ASCII/binary files
+    * zarr_compression (added by jopmas/Claude)
+        default: 1  :raw-html:`<br />`
+        type: integer (0-9) :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: zlib compression level of the Zarr chunks (0 = no compression)
+    * zarr_library (added by jopmas/Claude)
+        default: native  :raw-html:`<br />`
+        type: native/z5 :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: Zarr writer. native = built into Mandyoc (only zlib needed); z5 = z5 C++ library (build with make all Z5_DIR=<prefix>)
     * print_step_files                    
         default: True  :raw-html:`<br />`
         type: True/False :raw-html:`<br />`

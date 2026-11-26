@@ -513,6 +513,11 @@ PetscErrorCode destroy_thermal_()
 	PetscFunctionReturn(0);
 }
 
+PetscErrorCode write_all_hdf5_(int cont, Vec u, const char *variable_name); // [jopmas/Claude] src/hdf5_output.cpp
+extern PetscInt hdf5_output; // [jopmas/Claude]
+PetscErrorCode write_all_zarr_(int cont, Vec u, const char *variable_name); // [jopmas/Claude] src/zarr_output.cpp
+extern PetscInt zarr_output; // [jopmas/Claude]
+
 PetscErrorCode write_all_(int cont,Vec u, char *variable_name, PetscInt binary_out)
 {
 	int rank;
@@ -522,6 +527,25 @@ PetscErrorCode write_all_(int cont,Vec u, char *variable_name, PetscInt binary_o
 	MPI_Comm_rank(PETSC_COMM_WORLD,&rank);
 	PetscLogDouble Tempo1,Tempo2;
 	PetscTime(&Tempo1);
+
+	// [jopmas/Claude] begin: HDF5 and/or Zarr output (hdf5_output / zarr_output = True)
+	// bypass the original ASCII/binary writers below
+	if (hdf5_output==1 || zarr_output==1){
+		PetscErrorCode ierr;
+		if (hdf5_output==1){
+			ierr = write_all_hdf5_(cont,u,variable_name);CHKERRQ(ierr);
+			PetscTime(&Tempo2);
+			if (rank==0 && cont>=0) printf("%s (writing hdf5): %lf s\n",variable_name,Tempo2-Tempo1);
+			Tempo1 = Tempo2;
+		}
+		if (zarr_output==1){
+			ierr = write_all_zarr_(cont,u,variable_name);CHKERRQ(ierr);
+			PetscTime(&Tempo2);
+			if (rank==0 && cont>=0) printf("%s (writing zarr): %lf s\n",variable_name,Tempo2-Tempo1);
+		}
+		PetscFunctionReturn(0);
+	}
+	// [jopmas/Claude] end
 
 	PetscViewer viewer;
 

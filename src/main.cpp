@@ -47,6 +47,8 @@ PetscErrorCode write_veloc_cond(int cont, PetscInt binary_out);
 PetscErrorCode destroy_veloc();
 double Calc_dt_calor(int rank);
 PetscErrorCode write_tempo(int cont);
+PetscErrorCode SwarmViewGP_hdf5(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/hdf5_output.cpp
+PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
 PetscErrorCode calc_drho();
 PetscErrorCode veloc_total(int dimensions);
 PetscErrorCode rescaleVeloc(Vec Veloc_fut, double tempo);
@@ -360,6 +362,19 @@ int main(int argc,char **args)
 			PetscSNPrintf(prefix_litho,PETSC_MAX_PATH_LEN-1,"litho_%d",tcont);
 			if (geoq_on){
 				if (print_step_files==1){
+					if (hdf5_output==1 || zarr_output==1) { // [jopmas/Claude] particles to mandyoc_<step>.h5 / .zarr
+						PetscLogDouble Tp1,Tp2;
+						if (hdf5_output==1) {
+							PetscTime(&Tp1);
+							ierr = SwarmViewGP_hdf5(dms,tcont,dimensions);CHKERRQ(ierr);
+							PetscTime(&Tp2); PetscPrintf(PETSC_COMM_WORLD,"particles (writing hdf5): %lf s\n",Tp2-Tp1);
+						}
+						if (zarr_output==1) {
+							PetscTime(&Tp1);
+							ierr = SwarmViewGP_zarr(dms,tcont,dimensions);CHKERRQ(ierr);
+							PetscTime(&Tp2); PetscPrintf(PETSC_COMM_WORLD,"particles (writing zarr): %lf s\n",Tp2-Tp1);
+						}
+					} else // [jopmas/Claude] end
 					if (dimensions == 2) {
 						ierr = SwarmViewGP_2d(dms,prefix);CHKERRQ(ierr);
 					} else {
