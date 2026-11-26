@@ -43,6 +43,10 @@ PetscInt temper_extern = 0; // 1=True, 0=False
 PetscInt veloc_extern = 0; // 1=True, 0=False
 PetscInt bcv_extern = 0; // 1=True, 0=False
 PetscInt binary_output = 0; // 1=True, 0=False
+PetscInt hdf5_output = 0; // [jopmas/Claude] 1=True, 0=False. HDF5/NetCDF-4 output, see src/hdf5_output.cpp
+PetscInt zarr_output = 0; // [jopmas/Claude] 1=True, 0=False. Zarr v2 output, see src/zarr_output.cpp
+PetscInt zarr_compression = 1; // [jopmas/Claude] zlib level 0..9 (0 = no compression)
+PetscInt zarr_library = 0; // [jopmas/Claude] 0=native, 1=z5
 PetscInt sticky_blanket_air = 0; // 1=True, 0=False
 PetscInt multi_velocity = 0; // 1=True, 0=False
 PetscInt free_surface_stab = 1; // 1=True, 0=False
