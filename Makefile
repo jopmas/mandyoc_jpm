@@ -7,14 +7,8 @@ include ${PETSC_DIR}/lib/petsc/conf/rules
 
 INCFLAGS = -I${PETSC_DIR}/include -I${PETSC_DIR}/${PETSC_ARCH}/include
 
-# [jopmas/Claude] begin: Zarr output (src/zarr_output.cpp) needs zlib. Optionally, build with
-# `make all Z5_DIR=<prefix>` to enable `zarr_library = z5` (z5 >= 3 needs C++20; z5 + nlohmann_json headers in <prefix>/include)
+# [jopmas/Claude] Zarr output (src/zarr_output.cpp) needs zlib
 ZARR_LIBS = -lz
-ifdef Z5_DIR
-ZARR_CXXFLAGS = -DMANDYOC_WITH_Z5 -DWITH_ZLIB -std=c++20 -I$(Z5_DIR)/include
-ZARR_LIBS = -L$(Z5_DIR)/lib -Wl,-rpath,$(Z5_DIR)/lib -lz
-endif
-# [jopmas/Claude] end
 
 SRC = src
 SOURCEC = $(SRC)/main.cpp \
@@ -81,6 +75,3 @@ $(BUILDDIR):
 $(MANDYOC): ${OBJECTS} | $(BUILDDIR)
 	-${CLINKER} -o $@ ${OBJECTS} ${PETSC_LIB} ${ZARR_LIBS} # [jopmas/Claude] ZARR_LIBS
 
-# [jopmas/Claude] zarr_output.cpp gets the optional z5 flags
-$(SRC)/zarr_output.o: $(SRC)/zarr_output.cpp
-	${PCC} -DGIT_VERSION="\"${GIT_VERSION}\"" -Wall -fdiagnostics-color ${ZARR_CXXFLAGS} -c $< -o $@ ${INCFLAGS}

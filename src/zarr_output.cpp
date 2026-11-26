@@ -1,5 +1,5 @@
 /*
- * [jopmas/Claude] Zarr v2 output for Mandyoc.
+ * [jopmas/Claude] Zarr output for Mandyoc, in the layout of mandyocjll (src/output.jl).
  *
  * This whole file was added by jopmas with Claude (Anthropic). It does not
  * replace any of the original output routines: it is only used when
@@ -9,30 +9,25 @@
  * param.txt options:
  *   zarr_output      = True/False      (default False)
  *   zarr_compression = 0..9            zlib level, 0 = no compression (default 1)
- *   zarr_library     = native/z5       (default native)
- *       native: Zarr v2 written directly by this file (only needs zlib)
- *       z5    : uses the z5 C++ library (https://github.com/constantinpape/z5);
- *               only available if Mandyoc was built with `make Z5_DIR=<prefix>`
  *
- * Layout: one Zarr group (a directory) per printed step:
+ * One Zarr v2 store per variable, appended at each printed step, with the names, dimensions, units and types of the
+ * .nc files that tapIOca writes from the text outputs (meshes2netcdf.jl, particles2netcdf.jl), as mandyocjll does:
  *
- *   mandyoc_<step>.zarr/
- *     .zgroup, .zattrs {"time": <years>}
- *     temperature/, pressure/, viscosity/, ...   (z, x)       or (z, y, x)
- *     velocity/, bc_velocity/                    (z, x, comp) or (z, y, x, comp)
- *     particles/coordinates                      (particle, dim)
- *     particles/itag, particles/layer            (particle,)  int32
- *     particles/strain_fac                       (particle,)
- *     lithology/ix, lithology/iz, lithology/layer (particle,) int32: same values as litho_<step>_<rank>.txt
- *                                                (export_lithology = True), all particles
- *     surface/coordinates                        (point, dim): same as surface_<step>.txt (sp_surface_tracking)
+ *   density.zarr, viscosity.zarr, pressure.zarr, strain.zarr, strain_rate.zarr, temperature.zarr, heat.zarr,
+ *   thermal_diffusivity.zarr, X_depletion.zarr, Phi.zarr, dPhi.zarr  <variable> (time, z, x) [or (time, z, y, x)]
+ *   velocity.zarr                 vx, vz (time, z, x) [and vy in 3D]
+ *   lithology.zarr                lithology (time, z, x) int8 on a mesh 5 times finer (export_lithology), filled
+ *                                 as meshes2netcdf.jl fills it from the litho_* files
+ *   particles_trajectories.zarr   x, z, lithology, strain (time, id) of the particles printed in step_* files
+ *                                 (itag > 9999); id: the itags of step 0; missing particles: -999 (lithology: -1)
+ *   surface.zarr                  surface (time, x): height of the surface swarm (sp_surface_tracking)
  *
- * Read with: xr.open_zarr("mandyoc_10.zarr", consolidated=False) and, for the groups,
- *            xr.open_zarr("mandyoc_10.zarr", group="particles", consolidated=False) (or "lithology", "surface")
+ * Each store has the coordinates time (Myr), step, x and z (m, z from -lz to 0), one chunk per output, and the
+ * consolidated metadata (.zmetadata). Files are written to a temporary name and renamed, so the stores can be read
+ * while the run goes on. Read with xr.open_zarr("temperature.zarr").
  *
- * Parallel strategy: arrays are chunked along their first axis (z rows / particles).
- * Data are redistributed (one VecScatter) so that every MPI rank owns whole chunks;
- * then each rank compresses and writes its own chunk files independently.
+ * Each variable is gathered on one rank (rotating among the ranks), which compresses and writes it.
+ * The outputs of step -1 (initial fields) and bc_velocity are not written, as in the .nc files.
  */
 
 #include <petscdmda.h>
@@ -40,32 +35,72 @@
 #include <zlib.h>
 #include <sys/stat.h>
 #include <errno.h>
-#include <set>
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+#include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
 
-#if defined(MANDYOC_WITH_Z5)
-#include "z5/factory.hxx"
-#include "z5/filesystem/handle.hxx"
-#include "z5/attributes.hxx"
-#include <fstream>
-#include <limits>
-#endif
-
 extern double tempo;
-extern PetscBool plot_sediment;
-extern int n_interfaces;
 extern double dx_const, dz_const;
+extern double Lx, Ly, depth;
+extern long Nx, Nz;
 extern PetscInt zarr_compression;
-extern PetscInt zarr_library; /* 0 = native, 1 = z5 */
 
-#define ZARR_TARGET_CHUNK_BYTES (4 * 1024 * 1024)
+#define ZARR_TIME_CHUNK 1024
 
-static std::set<int> zarr_steps_created;
+/* ------------------------------------------------------------------------------------------------
+ * outputs (time, step) shared by all the stores
+ * ------------------------------------------------------------------------------------------------ */
+static std::vector<double> out_times; /* Myr */
+static std::vector<int> out_steps;
+static int store_counter = 0;         /* rotates the rank that writes each store */
 
-/* --------------------------------------------------------------------------------
- * small helpers (native backend)
- * -------------------------------------------------------------------------------- */
+/* index of the output `cont` (registered the first time it is seen) */
+static PetscInt zarr_output_index(int cont)
+{
+	for (size_t i = 0; i < out_steps.size(); i++) if (out_steps[i] == cont) return (PetscInt)i;
+	out_steps.push_back(cont);
+	out_times.push_back(tempo / 1.0e6);
+	return (PetscInt)out_steps.size() - 1;
+}
+
+static PetscMPIInt zarr_next_root(void)
+{
+	PetscMPIInt size;
+	MPI_Comm_size(PETSC_COMM_WORLD, &size);
+	return (PetscMPIInt)(store_counter++ % size);
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * minimal Zarr v2 writer (used by the rank that writes the store)
+ * ------------------------------------------------------------------------------------------------ */
+struct ZArray {
+	std::string name;
+	std::string dtype;                /* "<f4", "<f8", "|i1", "<i4" */
+	std::vector<std::string> dims;    /* C order, time first */
+	std::vector<PetscInt> shape;
+	std::vector<PetscInt> chunks;
+	std::string attrs;                /* JSON members, without braces */
+};
+
+static std::string json_str(const std::string &s) { return "\"" + s + "\""; }
+
+static std::string json_ints(const std::vector<PetscInt> &v)
+{
+	std::string s = "[";
+	for (size_t i = 0; i < v.size(); i++) s += (i ? ", " : "") + std::to_string((long long)v[i]);
+	return s + "]";
+}
+
+static std::string json_strs(const std::vector<std::string> &v)
+{
+	std::string s = "[";
+	for (size_t i = 0; i < v.size(); i++) s += (i ? ", " : "") + json_str(v[i]);
+	return s + "]";
+}
 
 static PetscErrorCode zarr_mkdir(const std::string &path)
 {
@@ -75,396 +110,476 @@ static PetscErrorCode zarr_mkdir(const std::string &path)
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
-static PetscErrorCode zarr_write_text(const std::string &path, const std::string &text)
+/* a reader never sees a partially written file during the simulation */
+static PetscErrorCode zarr_write_atomic(const std::string &path, const void *data, size_t n)
 {
+	std::string tmp = path + ".tmp";
 	FILE *fp;
 
 	PetscFunctionBeginUser;
-	fp = fopen(path.c_str(), "w");
-	if (!fp) SETERRQ(PETSC_COMM_SELF, PETSC_ERR_FILE_OPEN, "Cannot open file %s", path.c_str());
-	fputs(text.c_str(), fp);
-	fclose(fp);
-	PetscFunctionReturn(PETSC_SUCCESS);
-}
-
-static std::string json_int_list(const std::vector<PetscInt> &v)
-{
-	std::string s = "[";
-	for (size_t i = 0; i < v.size(); i++) s += (i ? ", " : "") + std::to_string((long long)v[i]);
-	return s + "]";
-}
-
-static std::string json_str_list(const std::vector<std::string> &v)
-{
-	std::string s = "[";
-	for (size_t i = 0; i < v.size(); i++) s += (i ? ", \"" : "\"") + v[i] + "\"";
-	return s + "]";
-}
-
-static PetscErrorCode zarr_step_path(int cont, std::string &path)
-{
-	PetscMPIInt rank;
-	char name[PETSC_MAX_PATH_LEN];
-
-	PetscFunctionBeginUser;
-	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
-	PetscCall(PetscSNPrintf(name, sizeof(name), "mandyoc_%d.zarr", cont));
-	path = name;
-	if (!zarr_steps_created.count(cont)) {
-		zarr_steps_created.insert(cont);
-		if (rank == 0) {
-			char attrs[256];
-			PetscCall(PetscSNPrintf(attrs, sizeof(attrs), "{\n  \"time\": %.17g\n}\n", tempo));
-#if defined(MANDYOC_WITH_Z5)
-			if (zarr_library == 1) {
-				z5::filesystem::handle::File f(path);
-				if (!f.exists()) z5::createFile(f, true);
-			} else
-#endif
-			{
-				PetscCall(zarr_mkdir(path));
-				PetscCall(zarr_write_text(path + "/.zgroup", "{\n  \"zarr_format\": 2\n}\n"));
-			}
-			PetscCall(zarr_write_text(path + "/.zattrs", attrs));
-		}
+	fp = fopen(tmp.c_str(), "wb");
+	if (!fp) SETERRQ(PETSC_COMM_SELF, PETSC_ERR_FILE_OPEN, "Cannot open file %s", tmp.c_str());
+	if (n && fwrite(data, 1, n, fp) != n) {
+		fclose(fp);
+		SETERRQ(PETSC_COMM_SELF, PETSC_ERR_FILE_WRITE, "Cannot write %s", tmp.c_str());
 	}
+	fclose(fp);
+	if (rename(tmp.c_str(), path.c_str()) != 0) SETERRQ(PETSC_COMM_SELF, PETSC_ERR_FILE_WRITE, "Cannot rename %s", tmp.c_str());
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
-/* --------------------------------------------------------------------------------
- * Generic writer: global array of `shape` (C order) stored in the MPI Vec `v`
- * (any parallel layout, global ordering = C order of `shape`).
- * dtype_int: store as "<i4" (values in v are integers) instead of "<f8".
- * -------------------------------------------------------------------------------- */
-static PetscErrorCode zarr_write_array(const std::string &group, const char *name,
-                                       const std::vector<PetscInt> &shape,
-                                       const std::vector<std::string> &dims,
-                                       Vec v, PetscBool dtype_int)
+static PetscErrorCode zarr_write_text(const std::string &path, const std::string &text)
 {
-	PetscMPIInt rank, size;
-	PetscInt ndim = (PetscInt)shape.size(), row = 1, nrows = shape[0], crows, nchunks, c0, c1, nloc;
-	std::vector<PetscInt> chunks(shape);
-	std::string apath = group + "/" + name;
-	Vec w;
-	VecScatter sc;
-	const PetscScalar *a;
-	const size_t esize = dtype_int ? 4 : 8;
+	PetscFunctionBeginUser;
+	PetscCall(zarr_write_atomic(path, text.data(), text.size()));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* chunk `index` (e.g. "12.0.0") of array `a`: raw little-endian bytes of the full chunk */
+static PetscErrorCode zarr_write_chunk(const std::string &store, const ZArray &a, const std::string &index,
+                                       const void *raw, size_t nbytes)
+{
 	int level = (int)zarr_compression;
 
 	PetscFunctionBeginUser;
+	PetscCall(zarr_mkdir(store + "/" + a.name));
+	if (level > 0) {
+		uLongf n = compressBound((uLong)nbytes);
+		std::vector<char> packed(n);
+		if (compress2((Bytef *)packed.data(), &n, (const Bytef *)raw, (uLong)nbytes, level) != Z_OK)
+			SETERRQ(PETSC_COMM_SELF, PETSC_ERR_LIB, "zlib compress2 failed");
+		PetscCall(zarr_write_atomic(store + "/" + a.name + "/" + index, packed.data(), n));
+	} else {
+		PetscCall(zarr_write_atomic(store + "/" + a.name + "/" + index, raw, nbytes));
+	}
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* .zgroup, .zattrs, <array>/.zarray, <array>/.zattrs and the consolidated .zmetadata */
+static PetscErrorCode zarr_write_metadata(const std::string &store, const std::vector<ZArray> &arrays,
+                                          const std::string &group_attrs)
+{
+	int level = (int)zarr_compression;
+	std::string comp = level > 0 ? "{\"id\": \"zlib\", \"level\": " + std::to_string(level) + "}" : "null";
+	std::map<std::string, std::string> meta;
+
+	PetscFunctionBeginUser;
+	meta[".zgroup"] = "{\"zarr_format\": 2}";
+	meta[".zattrs"] = "{" + group_attrs + "}";
+	for (const ZArray &a : arrays) {
+		/* fill_value null: xarray masks the values equal to a fill_value of zarr v2 */
+		meta[a.name + "/.zarray"] = "{\"chunks\": " + json_ints(a.chunks) + ", \"compressor\": " + comp +
+			", \"dtype\": " + json_str(a.dtype) + ", \"fill_value\": null, \"filters\": null, \"order\": \"C\", \"shape\": " +
+			json_ints(a.shape) + ", \"zarr_format\": 2}";
+		meta[a.name + "/.zattrs"] = "{\"_ARRAY_DIMENSIONS\": " + json_strs(a.dims) + (a.attrs.empty() ? "" : ", " + a.attrs) + "}";
+		PetscCall(zarr_mkdir(store + "/" + a.name));
+	}
+	std::string consolidated = "{\"metadata\": {";
+	bool first = true;
+	for (auto &kv : meta) {
+		PetscCall(zarr_write_text(store + "/" + kv.first, kv.second));
+		consolidated += (first ? "" : ", ") + json_str(kv.first) + ": " + kv.second;
+		first = false;
+	}
+	consolidated += "}, \"zarr_consolidated_format\": 1}";
+	PetscCall(zarr_write_text(store + "/.zmetadata", consolidated));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* time and step (chunks of ZARR_TIME_CHUNK; only the last chunk changes at each output) */
+static PetscErrorCode zarr_write_times(const std::string &store, std::vector<ZArray> &arrays)
+{
+	PetscInt nt = (PetscInt)out_steps.size(), c = (nt - 1) / ZARR_TIME_CHUNK;
+	ZArray t = {"time", "<f4", {"time"}, {nt}, {ZARR_TIME_CHUNK}, "\"axis\": \"T\", \"long_name\": \"time\", \"units\": \"Myr\""};
+	ZArray s = {"step", "<i4", {"time"}, {nt}, {ZARR_TIME_CHUNK}, "\"long_name\": \"step\", \"units\": \"\""};
+	std::vector<float> tv(ZARR_TIME_CHUNK, 0.0f);
+	std::vector<int32_t> sv(ZARR_TIME_CHUNK, 0);
+
+	PetscFunctionBeginUser;
+	for (PetscInt i = c * ZARR_TIME_CHUNK; i < nt; i++) {
+		tv[i - c * ZARR_TIME_CHUNK] = (float)out_times[i];
+		sv[i - c * ZARR_TIME_CHUNK] = (int32_t)out_steps[i];
+	}
+	PetscCall(zarr_write_chunk(store, t, std::to_string((long long)c), tv.data(), tv.size() * sizeof(float)));
+	PetscCall(zarr_write_chunk(store, s, std::to_string((long long)c), sv.data(), sv.size() * sizeof(int32_t)));
+	arrays.push_back(t);
+	arrays.push_back(s);
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* axis coordinate (x, y or z): linspace(a, b, n), written with the first output */
+static PetscErrorCode zarr_axis(const std::string &store, const char *name, PetscInt n, double a, double b, PetscInt it,
+                                std::vector<ZArray> &arrays)
+{
+	std::string up(1, (char)toupper(name[0]));
+	ZArray ax = {name, "<f4", {name}, {n}, {n}, "\"axis\": " + json_str(up) + ", \"long_name\": " + json_str(name) + ", \"units\": \"m\""};
+
+	PetscFunctionBeginUser;
+	if (it == 0) {
+		std::vector<float> v(n);
+		for (PetscInt i = 0; i < n; i++) v[i] = (float)(n > 1 ? a + (b - a) * (double)i / (double)(n - 1) : a);
+		PetscCall(zarr_write_chunk(store, ax, "0", v.data(), v.size() * sizeof(float)));
+	}
+	arrays.push_back(ax);
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* raw bytes of `n` values converted to dtype */
+static void zarr_convert(const double *src, size_t n, const std::string &dtype, std::vector<char> &raw)
+{
+	if (dtype == "<f4") {
+		raw.resize(n * 4);
+		float *d = (float *)raw.data();
+		for (size_t i = 0; i < n; i++) d[i] = (float)src[i];
+	} else if (dtype == "<i4") {
+		raw.resize(n * 4);
+		int32_t *d = (int32_t *)raw.data();
+		for (size_t i = 0; i < n; i++) d[i] = (int32_t)src[i];
+	} else if (dtype == "|i1") {
+		raw.resize(n);
+		int8_t *d = (int8_t *)raw.data();
+		for (size_t i = 0; i < n; i++) d[i] = (int8_t)src[i];
+	} else {
+		raw.resize(n * 8);
+		memcpy(raw.data(), src, n * 8);
+	}
+}
+
+/* every entry of the MPI Vec `v` on rank `root`, in the global order of v (empty on the other ranks) */
+static PetscErrorCode zarr_gather(Vec v, PetscMPIInt root, std::vector<double> &out)
+{
+	PetscMPIInt rank;
+	PetscInt N, lo, hi;
+	Vec w;
+	VecScatter sc;
+	IS is;
+	const PetscScalar *a;
+
+	PetscFunctionBeginUser;
 	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
-	PetscCallMPI(MPI_Comm_size(PETSC_COMM_WORLD, &size));
-	for (PetscInt d = 1; d < ndim; d++) row *= shape[d];
-
-	/* chunk rows: ~4 MB per chunk, but at least one chunk per rank when possible */
-	crows = PetscMax(1, ZARR_TARGET_CHUNK_BYTES / (PetscInt)(row * esize));
-	crows = PetscMin(crows, PetscMax(1, (nrows + size - 1) / size));
-	crows = PetscMin(crows, PetscMax(nrows, 1));
-	chunks[0] = crows;
-	nchunks = (nrows + crows - 1) / crows;
-
-	/* rank r owns chunks [c0, c1) */
-	c0 = (rank * nchunks) / size;
-	c1 = ((rank + 1) * nchunks) / size;
-	nloc = (PetscMin(c1 * crows, nrows) - PetscMin(c0 * crows, nrows)) * row;
-
-	/* metadata (rank 0) */
-	if (rank == 0) {
-#if defined(MANDYOC_WITH_Z5)
-		if (zarr_library == 1) {
-			z5::filesystem::handle::File f(group);
-			std::vector<std::size_t> zs(shape.begin(), shape.end()), zc(chunks.begin(), chunks.end());
-			nlohmann::json opts;
-			std::string comp = level > 0 ? "zlib" : "raw";
-			if (level > 0) { opts["level"] = level; opts["useZlib"] = true; }
-			/* fill value that never occurs in the data, so that z5 never skips a chunk ... */
-			const double fill = dtype_int ? -2147483648.0 : std::numeric_limits<double>::quiet_NaN();
-			auto ds = z5::createDataset(f, name, dtype_int ? "int32" : "float64", zs, zc, comp, opts, fill);
-			z5::filesystem::handle::Dataset dsh(f, name);
-			nlohmann::json at; at["_ARRAY_DIMENSIONS"] = dims;
-			z5::writeAttributes(dsh, at);
-			/* ... and then fill_value = null, otherwise xarray masks valid values equal to it */
-			{
-				std::string zpath = apath + "/.zarray";
-				std::ifstream in(zpath);
-				nlohmann::json meta = nlohmann::json::parse(in);
-				in.close();
-				meta["fill_value"] = nullptr;
-				std::ofstream(zpath) << meta.dump(2) << std::endl;
-			}
-		} else
-#endif
-		{
-			std::string comp = level > 0 ? "{\"id\": \"zlib\", \"level\": " + std::to_string(level) + "}" : "null";
-			std::string zarray =
-				"{\n  \"zarr_format\": 2,\n  \"shape\": " + json_int_list(shape) +
-				",\n  \"chunks\": " + json_int_list(chunks) +
-				",\n  \"dtype\": \"" + (dtype_int ? "<i4" : "<f8") + "\"" +
-				",\n  \"compressor\": " + comp +
-				",\n  \"fill_value\": null,\n  \"order\": \"C\",\n  \"filters\": null,\n  \"dimension_separator\": \".\"\n}\n";
-			PetscCall(zarr_mkdir(apath));
-			PetscCall(zarr_write_text(apath + "/.zarray", zarray));
-			PetscCall(zarr_write_text(apath + "/.zattrs", "{\n  \"_ARRAY_DIMENSIONS\": " + json_str_list(dims) + "\n}\n"));
-		}
-	}
-	PetscCallMPI(MPI_Barrier(PETSC_COMM_WORLD));
-
-	/* redistribute so that each rank holds whole chunks */
-	PetscCall(VecCreateMPI(PETSC_COMM_WORLD, nloc, PETSC_DETERMINE, &w));
-	{
-		PetscInt lo, hi;
-		IS is;
-		PetscCall(VecGetOwnershipRange(w, &lo, &hi));
-		PetscCall(ISCreateStride(PETSC_COMM_WORLD, hi - lo, lo, 1, &is));
-		PetscCall(VecScatterCreate(v, is, w, is, &sc));
-		PetscCall(ISDestroy(&is));
-	}
+	PetscCall(VecGetSize(v, &N));
+	PetscCall(VecCreateMPI(PETSC_COMM_WORLD, rank == root ? N : 0, N, &w));
+	PetscCall(VecGetOwnershipRange(w, &lo, &hi));
+	PetscCall(ISCreateStride(PETSC_COMM_WORLD, hi - lo, lo, 1, &is));
+	PetscCall(VecScatterCreate(v, is, w, is, &sc));
 	PetscCall(VecScatterBegin(sc, v, w, INSERT_VALUES, SCATTER_FORWARD));
 	PetscCall(VecScatterEnd(sc, v, w, INSERT_VALUES, SCATTER_FORWARD));
 	PetscCall(VecScatterDestroy(&sc));
-
-	PetscCall(VecGetArrayRead(w, &a));
-	{
-		const size_t chunk_n = (size_t)crows * row;   /* elements in a (full) chunk */
-		std::vector<char> raw(chunk_n * esize), packed;
-		std::string suffix;
-		for (PetscInt d = 1; d < ndim; d++) suffix += ".0";
-
-#if defined(MANDYOC_WITH_Z5)
-		std::unique_ptr<z5::Dataset> ds;
-		if (zarr_library == 1 && c1 > c0) {
-			z5::filesystem::handle::File f(group);
-			ds = z5::openDataset(f, name);
-		}
-#endif
-		for (PetscInt c = c0; c < c1; c++) {
-			const PetscInt r0 = c * crows, r1 = PetscMin(r0 + crows, nrows);
-			const size_t n = (size_t)(r1 - r0) * row;
-			const PetscScalar *src = a + (size_t)(r0 - c0 * crows) * row;
-
-			/* Zarr v2 edge chunks are stored full size (padded with fill_value) */
-			std::fill(raw.begin(), raw.end(), 0);
-			if (dtype_int) {
-				int32_t *dst = (int32_t *)raw.data();
-				for (size_t i = 0; i < n; i++) dst[i] = (int32_t)PetscRealPart(src[i]);
-			} else {
-				double *dst = (double *)raw.data();
-				for (size_t i = 0; i < n; i++) dst[i] = (double)PetscRealPart(src[i]);
-			}
-
-#if defined(MANDYOC_WITH_Z5)
-			if (zarr_library == 1) {
-				z5::types::ShapeType cid(ndim, 0); cid[0] = (std::size_t)c;
-				ds->writeChunk(cid, raw.data());
-				continue;
-			}
-#endif
-			const char *out = raw.data();
-			size_t outn = raw.size();
-			if (level > 0) {
-				uLongf dlen = compressBound((uLong)raw.size());
-				packed.resize(dlen);
-				if (compress2((Bytef *)packed.data(), &dlen, (const Bytef *)raw.data(), (uLong)raw.size(), level) != Z_OK)
-					SETERRQ(PETSC_COMM_SELF, PETSC_ERR_LIB, "zlib compress2 failed");
-				out = packed.data();
-				outn = dlen;
-			}
-			std::string cpath = apath + "/" + std::to_string((long long)c) + suffix;
-			FILE *fp = fopen(cpath.c_str(), "wb");
-			if (!fp) SETERRQ(PETSC_COMM_SELF, PETSC_ERR_FILE_OPEN, "Cannot open file %s", cpath.c_str());
-			fwrite(out, 1, outn, fp);
-			fclose(fp);
-		}
+	PetscCall(ISDestroy(&is));
+	out.clear();
+	if (rank == root) {
+		PetscCall(VecGetArrayRead(w, &a));
+		out.resize(N);
+		for (PetscInt i = 0; i < N; i++) out[i] = PetscRealPart(a[i]);
+		PetscCall(VecRestoreArrayRead(w, &a));
 	}
-	PetscCall(VecRestoreArrayRead(w, &a));
 	PetscCall(VecDestroy(&w));
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
-/* Sub-group mandyoc_<cont>.zarr/<sub> (created by rank 0) */
-static PetscErrorCode zarr_subgroup(int cont, const char *sub, std::string &group)
+/* name -> (dtype, units), as DTYPES and UNITS of meshes2netcdf.jl */
+static void zarr_variable_info(const std::string &name, std::string &dtype, std::string &units)
 {
-	PetscMPIInt rank;
+	static const std::map<std::string, std::pair<std::string, std::string>> info = {
+		{"density", {"<f4", "kg/m3"}}, {"viscosity", {"<f8", "Pa.s"}}, {"pressure", {"<f4", "Pa"}},
+		{"strain", {"<f8", "dimensionless"}}, {"strain_rate", {"<f8", "1/s"}}, {"temperature", {"<f4", "deg C"}},
+		{"velocity", {"<f8", "m/s"}}, {"heat", {"<f8", "W/kg"}}, {"thermal_diffusivity", {"<f8", "m2/s"}},
+		{"Phi", {"<f8", "dimensionless"}}, {"dPhi", {"<f8", "1/s"}}, {"X_depletion", {"<f8", "dimensionless"}}};
+	auto it = info.find(name);
+	if (it != info.end()) { dtype = it->second.first; units = it->second.second; }
+	else { dtype = "<f8"; units = "-"; }
+}
 
+/* the stores are appended to at each output (zarr_check_output_folder checks that they are new) */
+static PetscErrorCode zarr_begin_store(const std::string &store)
+{
 	PetscFunctionBeginUser;
-	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
-	PetscCall(zarr_step_path(cont, group));
-	group += std::string("/") + sub;
-	if (rank == 0) {
-#if defined(MANDYOC_WITH_Z5)
-		if (zarr_library == 1) {
-			z5::filesystem::handle::Group g(group);
-			if (!g.exists()) z5::filesystem::createGroup(g, true);
-		} else
-#endif
-		{
-			PetscCall(zarr_mkdir(group));
-			PetscCall(zarr_write_text(group + "/.zgroup", "{\n  \"zarr_format\": 2\n}\n"));
-		}
-	}
-	PetscCallMPI(MPI_Barrier(PETSC_COMM_WORLD));
+	PetscCall(zarr_mkdir(store));
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
-/* --------------------------------------------------------------------------------
+/* ------------------------------------------------------------------------------------------------
  * Public entry points
- * -------------------------------------------------------------------------------- */
+ * ------------------------------------------------------------------------------------------------ */
 
-/* Grid field (any DMDA vector) -> mandyoc_<cont>.zarr/<variable_name> */
+/* Called once after reading param.txt (all ranks): stops if the folder has the .zarr outputs of a previous run */
+PetscErrorCode zarr_check_output_folder(void)
+{
+	const char *stores[] = {"density", "viscosity", "pressure", "strain", "strain_rate", "temperature", "velocity", "heat",
+	                        "thermal_diffusivity", "X_depletion", "Phi", "dPhi", "lithology", "particles_trajectories", "surface"};
+	struct stat st;
+
+	PetscFunctionBeginUser;
+	for (const char *s : stores) {
+		std::string store = std::string(s) + ".zarr";
+		if (stat(store.c_str(), &st) == 0)
+			SETERRQ(PETSC_COMM_WORLD, PETSC_ERR_FILE_UNEXPECTED, "There is already %s from a previous run: move or delete the .zarr outputs before running again", store.c_str());
+	}
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* Grid field (any DMDA vector) -> <variable_name>.zarr (velocity.zarr: vx, vz [, vy]) */
 PetscErrorCode write_all_zarr_(int cont, Vec u, const char *variable_name)
 {
 	DM da;
 	Vec nat;
-	PetscInt dim, M, N, P, dof;
-	std::vector<PetscInt> shape;
-	std::vector<std::string> dims;
-	std::string group;
+	PetscInt dim, M, N, P, dof, it;
+	PetscMPIInt rank, root;
+	std::vector<double> data;
+	std::string name(variable_name), store = name + ".zarr", dtype, units;
 
 	PetscFunctionBeginUser;
-#if !defined(MANDYOC_WITH_Z5)
-	if (zarr_library == 1) SETERRQ(PETSC_COMM_WORLD, PETSC_ERR_SUP, "zarr_library = z5 requires building Mandyoc with: make Z5_DIR=<z5 install prefix>");
-#endif
+	if (cont < 0 || name == "bc_velocity") PetscFunctionReturn(PETSC_SUCCESS); /* not in the .nc files either */
+	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
+	it = zarr_output_index(cont);
+	root = zarr_next_root();
+
 	PetscCall(VecGetDM(u, &da));
 	PetscCall(DMDAGetInfo(da, &dim, &M, &N, &P, NULL, NULL, NULL, &dof, NULL, NULL, NULL, NULL, NULL));
-	if (dim == 3) { shape = {P, N, M}; dims = {"z", "y", "x"}; }
-	else          { shape = {N, M};    dims = {"z", "x"}; }
-	if (dof > 1)  { shape.push_back(dof); dims.push_back("component"); }
-
 	/* natural ordering = C order of (z, [y,] x, dof) */
 	PetscCall(DMDACreateNaturalVector(da, &nat));
 	PetscCall(DMDAGlobalToNaturalBegin(da, u, INSERT_VALUES, nat));
 	PetscCall(DMDAGlobalToNaturalEnd(da, u, INSERT_VALUES, nat));
-
-	PetscCall(zarr_step_path(cont, group));
-	PetscCall(zarr_write_array(group, variable_name, shape, dims, nat, PETSC_FALSE));
+	PetscCall(zarr_gather(nat, root, data));
 	PetscCall(VecDestroy(&nat));
+
+	if (rank == root) {
+		std::vector<ZArray> arrays;
+		std::vector<std::string> dims = dim == 3 ? std::vector<std::string>{"time", "z", "y", "x"} : std::vector<std::string>{"time", "z", "x"};
+		std::vector<PetscInt> shape = dim == 3 ? std::vector<PetscInt>{it + 1, P, N, M} : std::vector<PetscInt>{it + 1, N, M};
+		std::vector<PetscInt> chunks(shape);
+		std::string index = std::to_string((long long)it) + (dim == 3 ? ".0.0.0" : ".0.0");
+		size_t npoints = (size_t)M * N * (dim == 3 ? P : 1);
+		std::vector<std::string> names;
+		std::vector<double> component(npoints);
+		std::vector<char> raw;
+
+		chunks[0] = 1;
+		if (dof == 1) names = {name};
+		else if (dof == 2) names = {"vx", "vz"};
+		else names = {"vx", "vy", "vz"};
+		zarr_variable_info(name, dtype, units);
+		PetscCall(zarr_begin_store(store));
+		for (double &x : data) if (PetscAbsReal(x) < 1e-50) x = 0;
+		for (PetscInt c = 0; c < dof; c++) {
+			for (size_t i = 0; i < npoints; i++) component[i] = data[i * dof + c];
+			ZArray a = {names[c], dtype, dims, shape, chunks, "\"long_name\": " + json_str(names[c]) + ", \"units\": " + json_str(units)};
+			zarr_convert(component.data(), npoints, dtype, raw);
+			PetscCall(zarr_write_chunk(store, a, index, raw.data(), raw.size()));
+			arrays.push_back(a);
+		}
+		PetscCall(zarr_write_times(store, arrays));
+		PetscCall(zarr_axis(store, "x", M, 0.0, Lx, it, arrays));
+		if (dim == 3) PetscCall(zarr_axis(store, "y", N, 0.0, Ly, it, arrays));
+		PetscCall(zarr_axis(store, "z", dim == 3 ? P : N, -depth, 0.0, it, arrays));
+		PetscCall(zarr_write_metadata(store, arrays, ""));
+	}
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
-/* Same particle selection as SwarmViewGP_2d / SwarmViewGP_3d */
-static inline PetscBool particle_is_printed(PetscInt dim, PetscInt itag, PetscInt layer)
+/* replace_negatives_with_neighbors! of meshes2netcdf.jl: the cells without particles (column-major order) take the
+ * first non-negative of (i-1, j), (i+1, j), (i, j-1), (i, j+1), seen as they are updated; i: row (depth from the
+ * top), j: column (x) */
+static void zarr_fill_lithology(std::vector<int8_t> &mesh, PetscInt rows, PetscInt cols)
 {
-	if (itag > 9999) return PETSC_TRUE;
-	if (dim == 2 && plot_sediment == PETSC_TRUE && layer == n_interfaces - 1) return PETSC_TRUE;
-	return PETSC_FALSE;
+	const PetscInt di[4] = {-1, 1, 0, 0}, dj[4] = {0, 0, -1, 1};
+	std::vector<std::pair<PetscInt, PetscInt>> negatives;
+
+	for (PetscInt j = 0; j < cols; j++)
+		for (PetscInt i = 0; i < rows; i++)
+			if (mesh[(size_t)i * cols + j] < 0) negatives.push_back({i, j});
+	for (auto &ij : negatives) {
+		for (int k = 0; k < 4; k++) {
+			PetscInt ni = ij.first + di[k], nj = ij.second + dj[k];
+			if (ni >= 0 && ni < rows && nj >= 0 && nj < cols && mesh[(size_t)ni * cols + nj] >= 0) {
+				mesh[(size_t)ij.first * cols + ij.second] = mesh[(size_t)ni * cols + nj];
+				break;
+			}
+		}
+	}
 }
 
-/* Particles -> mandyoc_<cont>.zarr/particles/ (replaces step_<cont>_<rank>.txt) */
+/* Lithology of the particles on a mesh 5 times finer -> lithology.zarr (2D), as meshes2netcdf.jl builds lithology.nc
+ * from the litho_* files ((int)(x*5/dx), (int)(-z*5/dz)); a cell with particles of several layers takes the largest
+ * layer (in the .txt files, the last particle written) */
+PetscErrorCode ViewLithology_zarr(DM dms, int cont)
+{
+	PetscReal *coor;
+	PetscInt *layer;
+	PetscInt npoints, p, bs, it;
+	PetscInt Nxl = (PetscInt)(Nx - 1) * 5 + 1, Nzl = (PetscInt)(Nz - 1) * 5 + 1;
+	PetscMPIInt rank, root;
+	std::vector<int8_t> local((size_t)Nxl * Nzl, -1), mesh;
+
+	PetscFunctionBeginUser;
+	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
+	it = zarr_output_index(cont);
+	root = zarr_next_root();
+	PetscCall(DMSwarmGetLocalSize(dms, &npoints));
+	PetscCall(DMSwarmGetField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
+	PetscCall(DMSwarmGetField(dms, "layer", NULL, NULL, (void **)&layer));
+	for (p = 0; p < npoints; p++) {
+		PetscInt i = (PetscInt)(int)(coor[bs * p] * 5 / dx_const), k = (PetscInt)(int)(-coor[bs * p + 1] * 5 / dz_const);
+		if (i >= 0 && i < Nxl && k >= 0 && k < Nzl) {
+			int8_t &cell = local[(size_t)k * Nxl + i];
+			cell = (int8_t)std::max<PetscInt>(cell, layer[p]);
+		}
+	}
+	PetscCall(DMSwarmRestoreField(dms, "layer", NULL, NULL, (void **)&layer));
+	PetscCall(DMSwarmRestoreField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
+	if (rank == root) mesh.resize(local.size());
+	PetscCallMPI(MPI_Reduce(local.data(), rank == root ? mesh.data() : NULL, (int)local.size(), MPI_SIGNED_CHAR, MPI_MAX, root, PETSC_COMM_WORLD));
+
+	if (rank == root) {
+		std::string store = "lithology.zarr";
+		std::vector<ZArray> arrays;
+		std::vector<int8_t> flipped(mesh.size());
+
+		zarr_fill_lithology(mesh, Nzl, Nxl);
+		for (PetscInt k = 0; k < Nzl; k++) /* rows from the base (z = -lz) to the top */
+			memcpy(&flipped[(size_t)k * Nxl], &mesh[(size_t)(Nzl - 1 - k) * Nxl], Nxl);
+		PetscCall(zarr_begin_store(store));
+		ZArray a = {"lithology", "|i1", {"time", "z", "x"}, {it + 1, Nzl, Nxl}, {1, Nzl, Nxl}, "\"long_name\": \"lithology\", \"units\": \"ID\""};
+		PetscCall(zarr_write_chunk(store, a, std::to_string((long long)it) + ".0.0", flipped.data(), flipped.size()));
+		arrays.push_back(a);
+		PetscCall(zarr_write_times(store, arrays));
+		PetscCall(zarr_axis(store, "x", Nxl, 0.0, Lx, it, arrays));
+		PetscCall(zarr_axis(store, "z", Nzl, -depth, 0.0, it, arrays));
+		PetscCall(zarr_write_metadata(store, arrays, ""));
+	}
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* Particles of the step_* files (itag > 9999) -> particles_trajectories.zarr (time, id), as particles2netcdf.jl with
+ * the reference step 0: id are the itags printed in step 0 */
+static std::vector<PetscInt> trajectory_ids;
+
 PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim)
 {
 	PetscReal *coor, *strain_fac;
 	PetscInt *itag, *layer;
-	PetscInt npoints, p, n = 0, k = 0, bs, ntot;
-	PetscScalar *a_coor, *a_sf, *a_it, *a_ly;
-	Vec v_coor, v_sf, v_it, v_ly;
-	std::string group;
+	PetscInt npoints, p, bs, it;
+	PetscMPIInt rank, size, root;
+	std::vector<double> local, all;
 
 	PetscFunctionBeginUser;
+	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
+	PetscCallMPI(MPI_Comm_size(PETSC_COMM_WORLD, &size));
+	it = zarr_output_index(cont);
+	root = zarr_next_root();
 	PetscCall(DMSwarmGetLocalSize(dms, &npoints));
 	PetscCall(DMSwarmGetField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
 	PetscCall(DMSwarmGetField(dms, "itag", NULL, NULL, (void **)&itag));
 	PetscCall(DMSwarmGetField(dms, "layer", NULL, NULL, (void **)&layer));
 	PetscCall(DMSwarmGetField(dms, "strain_fac", NULL, NULL, (void **)&strain_fac));
-
-	for (p = 0; p < npoints; p++) if (particle_is_printed(dim, itag[p], layer[p])) n++;
-
-	PetscCall(VecCreateMPI(PETSC_COMM_WORLD, n * dim, PETSC_DETERMINE, &v_coor));
-	PetscCall(VecCreateMPI(PETSC_COMM_WORLD, n, PETSC_DETERMINE, &v_sf));
-	PetscCall(VecDuplicate(v_sf, &v_it));
-	PetscCall(VecDuplicate(v_sf, &v_ly));
-	PetscCall(VecGetSize(v_sf, &ntot));
-	PetscCall(VecGetArray(v_coor, &a_coor));
-	PetscCall(VecGetArray(v_sf, &a_sf));
-	PetscCall(VecGetArray(v_it, &a_it));
-	PetscCall(VecGetArray(v_ly, &a_ly));
 	for (p = 0; p < npoints; p++) {
-		if (!particle_is_printed(dim, itag[p], layer[p])) continue;
-		for (PetscInt d = 0; d < dim; d++) a_coor[k * dim + d] = coor[p * bs + d];
-		a_sf[k] = strain_fac[p];
-		a_it[k] = (PetscScalar)itag[p];   /* exact for |itag| < 2^53 */
-		a_ly[k] = (PetscScalar)layer[p];
-		k++;
+		if (itag[p] <= 9999) continue;
+		local.push_back((double)itag[p]);
+		local.push_back(coor[bs * p]);
+		local.push_back(coor[bs * p + dim - 1]); /* z: the last coordinate */
+		local.push_back((double)layer[p]);
+		local.push_back(strain_fac[p]);
 	}
-	PetscCall(VecRestoreArray(v_coor, &a_coor));
-	PetscCall(VecRestoreArray(v_sf, &a_sf));
-	PetscCall(VecRestoreArray(v_it, &a_it));
-	PetscCall(VecRestoreArray(v_ly, &a_ly));
 	PetscCall(DMSwarmRestoreField(dms, "strain_fac", NULL, NULL, (void **)&strain_fac));
 	PetscCall(DMSwarmRestoreField(dms, "layer", NULL, NULL, (void **)&layer));
 	PetscCall(DMSwarmRestoreField(dms, "itag", NULL, NULL, (void **)&itag));
 	PetscCall(DMSwarmRestoreField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
 
-	PetscCall(zarr_subgroup(cont, "particles", group));
-
-	PetscCall(zarr_write_array(group, "coordinates", {ntot, dim}, {"particle", "dim"}, v_coor, PETSC_FALSE));
-	PetscCall(zarr_write_array(group, "strain_fac", {ntot}, {"particle"}, v_sf, PETSC_FALSE));
-	PetscCall(zarr_write_array(group, "itag", {ntot}, {"particle"}, v_it, PETSC_TRUE));
-	PetscCall(zarr_write_array(group, "layer", {ntot}, {"particle"}, v_ly, PETSC_TRUE));
-
-	PetscCall(VecDestroy(&v_coor));
-	PetscCall(VecDestroy(&v_sf));
-	PetscCall(VecDestroy(&v_it));
-	PetscCall(VecDestroy(&v_ly));
-	PetscFunctionReturn(PETSC_SUCCESS);
-}
-
-/* Lithology of all particles -> mandyoc_<cont>.zarr/lithology/ (replaces litho_<cont>_<rank>.txt of
- * ViewLithology_2d: the same integers, (int)(x*5/dx), (int)(-z*5/dz) and layer) */
-PetscErrorCode ViewLithology_zarr(DM dms, int cont)
-{
-	PetscReal *coor;
-	PetscInt *layer;
-	PetscInt npoints, p, bs, ntot;
-	PetscScalar *a_ix, *a_iz, *a_ly;
-	Vec v_ix, v_iz, v_ly;
-	std::string group;
-
-	PetscFunctionBeginUser;
-	PetscCall(DMSwarmGetLocalSize(dms, &npoints));
-	PetscCall(VecCreateMPI(PETSC_COMM_WORLD, npoints, PETSC_DETERMINE, &v_ix));
-	PetscCall(VecDuplicate(v_ix, &v_iz));
-	PetscCall(VecDuplicate(v_ix, &v_ly));
-	PetscCall(VecGetSize(v_ix, &ntot));
-	PetscCall(DMSwarmGetField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
-	PetscCall(DMSwarmGetField(dms, "layer", NULL, NULL, (void **)&layer));
-	PetscCall(VecGetArray(v_ix, &a_ix));
-	PetscCall(VecGetArray(v_iz, &a_iz));
-	PetscCall(VecGetArray(v_ly, &a_ly));
-	for (p = 0; p < npoints; p++) {
-		a_ix[p] = (PetscScalar)(int)(coor[bs * p] * 5 / dx_const);
-		a_iz[p] = (PetscScalar)(int)(-coor[bs * p + 1] * 5 / dz_const);
-		a_ly[p] = (PetscScalar)layer[p];
+	int n = (int)local.size();
+	std::vector<int> counts(size), displs(size);
+	if (it == 0 && trajectory_ids.empty()) { /* the reference ids, known by every rank (the writing rank rotates) */
+		std::vector<int> tags, tcounts(size), tdispls(size);
+		for (size_t q = 0; q < local.size(); q += 5) tags.push_back((int)local[q]);
+		int nt = (int)tags.size(), total = 0;
+		PetscCallMPI(MPI_Allgather(&nt, 1, MPI_INT, tcounts.data(), 1, MPI_INT, PETSC_COMM_WORLD));
+		for (int r = 0; r < size; r++) { tdispls[r] = total; total += tcounts[r]; }
+		std::vector<int> alltags(total);
+		PetscCallMPI(MPI_Allgatherv(tags.data(), nt, MPI_INT, alltags.data(), tcounts.data(), tdispls.data(), MPI_INT, PETSC_COMM_WORLD));
+		trajectory_ids.assign(alltags.begin(), alltags.end());
+		std::sort(trajectory_ids.begin(), trajectory_ids.end());
+		trajectory_ids.erase(std::unique(trajectory_ids.begin(), trajectory_ids.end()), trajectory_ids.end());
 	}
-	PetscCall(VecRestoreArray(v_ix, &a_ix));
-	PetscCall(VecRestoreArray(v_iz, &a_iz));
-	PetscCall(VecRestoreArray(v_ly, &a_ly));
-	PetscCall(DMSwarmRestoreField(dms, "layer", NULL, NULL, (void **)&layer));
-	PetscCall(DMSwarmRestoreField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
+	PetscCallMPI(MPI_Gather(&n, 1, MPI_INT, counts.data(), 1, MPI_INT, root, PETSC_COMM_WORLD));
+	if (rank == root) {
+		int total = 0;
+		for (int r = 0; r < size; r++) { displs[r] = total; total += counts[r]; }
+		all.resize(total);
+	}
+	PetscCallMPI(MPI_Gatherv(local.data(), n, MPI_DOUBLE, all.data(), counts.data(), displs.data(), MPI_DOUBLE, root, PETSC_COMM_WORLD));
 
-	PetscCall(zarr_subgroup(cont, "lithology", group));
-	PetscCall(zarr_write_array(group, "ix", {ntot}, {"particle"}, v_ix, PETSC_TRUE));
-	PetscCall(zarr_write_array(group, "iz", {ntot}, {"particle"}, v_iz, PETSC_TRUE));
-	PetscCall(zarr_write_array(group, "layer", {ntot}, {"particle"}, v_ly, PETSC_TRUE));
+	if (rank == root) {
+		size_t np = all.size() / 5;
+		std::string store = "particles_trajectories.zarr", index = std::to_string((long long)it) + ".0";
+		std::vector<ZArray> arrays;
+		std::vector<char> raw;
 
-	PetscCall(VecDestroy(&v_ix));
-	PetscCall(VecDestroy(&v_iz));
-	PetscCall(VecDestroy(&v_ly));
+		PetscInt ne = (PetscInt)trajectory_ids.size();
+		std::vector<double> x(ne, -999.0), z(ne, -999.0), l(ne, -1.0), s(ne, -999.0);
+		for (size_t q = 0; q < np; q++) { /* later particles overwrite, as in particles2netcdf.jl */
+			auto pos = std::lower_bound(trajectory_ids.begin(), trajectory_ids.end(), (PetscInt)all[5 * q]);
+			if (pos == trajectory_ids.end() || *pos != (PetscInt)all[5 * q]) continue;
+			size_t i = pos - trajectory_ids.begin();
+			x[i] = all[5 * q + 1]; z[i] = all[5 * q + 2]; l[i] = all[5 * q + 3]; s[i] = all[5 * q + 4];
+		}
+		PetscCall(zarr_begin_store(store));
+		PetscInt cne = PetscMax(ne, 1);
+		ZArray vars[4] = {
+			{"x", "<f4", {"time", "id"}, {it + 1, ne}, {1, cne}, "\"axis\": \"X\", \"long_name\": \"x\", \"standard_name\": \"projection_x_coordinate\", \"units\": \"m\""},
+			{"z", "<f4", {"time", "id"}, {it + 1, ne}, {1, cne}, "\"axis\": \"Z\", \"long_name\": \"z\", \"standard_name\": \"depth\", \"units\": \"m\""},
+			{"lithology", "|i1", {"time", "id"}, {it + 1, ne}, {1, cne}, "\"coordinates\": \"time z x\", \"long_name\": \"lithology\""},
+			{"strain", "<f4", {"time", "id"}, {it + 1, ne}, {1, cne}, "\"long_name\": \"strain\", \"units\": \"dimensionless\""}};
+		const std::vector<double> *values[4] = {&x, &z, &l, &s};
+		for (int k = 0; k < 4; k++) {
+			zarr_convert(values[k]->data(), ne, vars[k].dtype, raw);
+			PetscCall(zarr_write_chunk(store, vars[k], index, raw.data(), raw.size()));
+			arrays.push_back(vars[k]);
+		}
+		ZArray aid = {"id", "<i4", {"id"}, {ne}, {cne}, "\"cf_role\": \"trajectory_id\", \"long_name\": \"particle_id\""};
+		if (it == 0) {
+			std::vector<double> ids(trajectory_ids.begin(), trajectory_ids.end());
+			zarr_convert(ids.data(), ne, "<i4", raw);
+			PetscCall(zarr_write_chunk(store, aid, "0", raw.data(), raw.size()));
+		}
+		arrays.push_back(aid);
+		PetscCall(zarr_write_times(store, arrays));
+		PetscCall(zarr_write_metadata(store, arrays, "\"Conventions\": \"CF-1.8\", \"description\": \"particle trajectories\", "
+		                                             "\"featureType\": \"trajectory\", \"reference_timestep\": \"0\""));
+	}
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
-/* Surface swarm (sp_surface_tracking) -> mandyoc_<cont>.zarr/surface/coordinates
- * (replaces surface_<cont>.txt of sp_view_2d; same order of the points) */
+/* Surface swarm (sp_surface_tracking) -> surface.zarr: the height of the points (time, x), x from 0 to Lx, as
+ * surface.nc of meshes2netcdf.jl (same order of the points as surface_<step>.txt) */
 PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim)
 {
 	Vec global_surface;
-	PetscInt n;
-	std::string group;
+	PetscInt it;
+	PetscMPIInt rank, root;
+	std::vector<double> coords;
 
 	PetscFunctionBeginUser;
+	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
+	it = zarr_output_index(cont);
+	root = zarr_next_root();
 	PetscCall(DMSwarmCreateGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface));
-	PetscCall(VecGetSize(global_surface, &n));
-	PetscCall(zarr_subgroup(cont, "surface", group));
-	PetscCall(zarr_write_array(group, "coordinates", {n / dim, dim}, {"point", "dim"}, global_surface, PETSC_FALSE));
+	PetscCall(zarr_gather(global_surface, root, coords));
 	PetscCall(DMSwarmDestroyGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface));
+	if (rank == root) {
+		PetscInt n = (PetscInt)coords.size() / dim;
+		std::string store = "surface.zarr";
+		std::vector<ZArray> arrays;
+		std::vector<double> height(n);
+		std::vector<char> raw;
+
+		for (PetscInt i = 0; i < n; i++) height[i] = coords[(size_t)i * dim + dim - 1];
+		PetscCall(zarr_begin_store(store));
+		ZArray a = {"surface", "<f4", {"time", "x"}, {it + 1, n}, {1, n}, "\"long_name\": \"surface\", \"units\": \"m\""};
+		zarr_convert(height.data(), n, "<f4", raw);
+		PetscCall(zarr_write_chunk(store, a, std::to_string((long long)it) + ".0", raw.data(), raw.size()));
+		arrays.push_back(a);
+		PetscCall(zarr_write_times(store, arrays));
+		PetscCall(zarr_axis(store, "x", n, 0.0, Lx, it, arrays));
+		PetscCall(zarr_write_metadata(store, arrays, ""));
+	}
 	PetscFunctionReturn(PETSC_SUCCESS);
 }

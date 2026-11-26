@@ -62,9 +62,8 @@ variable_bcv                        = False         # allows velocity field re-s
 multi_velocity                      = False         # set if boundary velocities can change with time from ASCII file(s) (multi_veloc.txt and additional input_velocity_[X].txt files), default is False [True/False]
 binary_output                       = False         # set if output is in binary format, default is False [True/False]
 hdf5_output                         = False         # [jopmas/Claude] one parallel HDF5 file per printed step (mandyoc_<step>.h5), default is False [True/False]
-zarr_output                         = False         # [jopmas/Claude] one Zarr v2 store per printed step (mandyoc_<step>.zarr), default is False [True/False]
+zarr_output                         = False         # [jopmas/Claude] one Zarr v2 store per variable (temperature.zarr, ...), default is False [True/False]
 zarr_compression                    = 1             # [jopmas/Claude] zlib level of the Zarr chunks, 0 = none, default is 1 [0-9]
-zarr_library                        = native        # [jopmas/Claude] Zarr writer, default is native [native/z5]
 print_step_files                    = True          # set if the particles position are printed to an output file, default is True [True/False]
 
 # Physical parameters

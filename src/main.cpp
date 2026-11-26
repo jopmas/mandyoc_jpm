@@ -51,6 +51,7 @@ PetscErrorCode SwarmViewGP_hdf5(DM dms, int cont, PetscInt dim); // [jopmas/Clau
 PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
 PetscErrorCode ViewLithology_zarr(DM dms, int cont); // [jopmas/Claude] src/zarr_output.cpp
 PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
+PetscErrorCode zarr_check_output_folder(void); // [jopmas/Claude] src/zarr_output.cpp
 PetscErrorCode calc_drho();
 PetscErrorCode veloc_total(int dimensions);
 PetscErrorCode rescaleVeloc(Vec Veloc_fut, double tempo);
@@ -114,6 +115,7 @@ int main(int argc,char **args)
 
 	// Read ASCII files
 	ierr = reader(rank, "param.txt"); CHKERRQ(ierr);
+	if (zarr_output==1) {ierr = zarr_check_output_folder(); CHKERRQ(ierr);} // [jopmas/Claude] src/zarr_output.cpp
 
 	// Check if the number of interfaces in "param.txt" is higher than then number read from command line
 	if (seed_layer_set && seed_layer_size > (n_interfaces + 1)) {
