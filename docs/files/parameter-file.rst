@@ -287,7 +287,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         default: False  :raw-html:`<br />`
         type: True/False :raw-html:`<br />`
         unit: :raw-html:`<br />`
-        definition: write grid fields and particles of each printed step to one Zarr v2 store (mandyoc_<step>.zarr) instead of the ASCII/binary files
+        definition: write grid fields, particles, lithology (export_lithology) and surface (sp_surface_tracking) of each printed step to one Zarr v2 store (mandyoc_<step>.zarr) instead of the ASCII/binary files (initial_surface.txt stays in ASCII)
     * zarr_compression (added by jopmas/Claude)
         default: 1  :raw-html:`<br />`
         type: integer (0-9) :raw-html:`<br />`

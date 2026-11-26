@@ -49,6 +49,8 @@ double Calc_dt_calor(int rank);
 PetscErrorCode write_tempo(int cont);
 PetscErrorCode SwarmViewGP_hdf5(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/hdf5_output.cpp
 PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
+PetscErrorCode ViewLithology_zarr(DM dms, int cont); // [jopmas/Claude] src/zarr_output.cpp
+PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
 PetscErrorCode calc_drho();
 PetscErrorCode veloc_total(int dimensions);
 PetscErrorCode rescaleVeloc(Vec Veloc_fut, double tempo);
@@ -249,6 +251,9 @@ int main(int argc,char **args)
 
 	if (dimensions == 2 && sp_surface_tracking) {
 		ierr = PetscSNPrintf(prefix, PETSC_MAX_PATH_LEN-1,"surface_%d", tcont); CHKERRQ(ierr);
+		if (zarr_output==1) { // [jopmas/Claude] surface to mandyoc_<step>.zarr/surface
+			ierr = sp_view_zarr(dms_s, tcont, dimensions); CHKERRQ(ierr);
+		} else // [jopmas/Claude] end
 		ierr = sp_view_2d(dms_s, prefix); CHKERRQ(ierr);
 	}
 
@@ -382,6 +387,11 @@ int main(int argc,char **args)
 					}
 				}
 				if (export_lithology==PETSC_TRUE){ //!!! Must be implemented for 3D version
+					if (zarr_output==1 && dimensions == 2) { // [jopmas/Claude] lithology to mandyoc_<step>.zarr/lithology
+						PetscLogDouble Tl1,Tl2; PetscTime(&Tl1);
+						ierr = ViewLithology_zarr(dms,tcont);CHKERRQ(ierr);
+						PetscTime(&Tl2); PetscPrintf(PETSC_COMM_WORLD,"lithology (writing zarr): %lf s\n",Tl2-Tl1);
+					} else // [jopmas/Claude] end
 					if (dimensions == 2) {
 						ierr = ViewLithology_2d(dms,prefix_litho);CHKERRQ(ierr);
 					}
@@ -389,6 +399,9 @@ int main(int argc,char **args)
 
 				if (dimensions == 2 && sp_surface_tracking) {
 					ierr = PetscSNPrintf(prefix, PETSC_MAX_PATH_LEN-1,"surface_%d", tcont); CHKERRQ(ierr);
+					if (zarr_output==1) { // [jopmas/Claude] surface to mandyoc_<step>.zarr/surface
+						ierr = sp_view_zarr(dms_s, tcont, dimensions); CHKERRQ(ierr);
+					} else // [jopmas/Claude] end
 					ierr = sp_view_2d(dms_s, prefix); CHKERRQ(ierr);
 				}
 			}

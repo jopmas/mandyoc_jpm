@@ -23,9 +23,12 @@
  *     particles/coordinates                      (particle, dim)
  *     particles/itag, particles/layer            (particle,)  int32
  *     particles/strain_fac                       (particle,)
+ *     lithology/ix, lithology/iz, lithology/layer (particle,) int32: same values as litho_<step>_<rank>.txt
+ *                                                (export_lithology = True), all particles
+ *     surface/coordinates                        (point, dim): same as surface_<step>.txt (sp_surface_tracking)
  *
- * Read with: xr.open_zarr("mandyoc_10.zarr") and
- *            xr.open_zarr("mandyoc_10.zarr", group="particles")
+ * Read with: xr.open_zarr("mandyoc_10.zarr", consolidated=False) and, for the groups,
+ *            xr.open_zarr("mandyoc_10.zarr", group="particles", consolidated=False) (or "lithology", "surface")
  *
  * Parallel strategy: arrays are chunked along their first axis (z rows / particles).
  * Data are redistributed (one VecScatter) so that every MPI rank owns whole chunks;
@@ -52,6 +55,7 @@
 extern double tempo;
 extern PetscBool plot_sediment;
 extern int n_interfaces;
+extern double dx_const, dz_const;
 extern PetscInt zarr_compression;
 extern PetscInt zarr_library; /* 0 = native, 1 = z5 */
 
@@ -277,6 +281,31 @@ static PetscErrorCode zarr_write_array(const std::string &group, const char *nam
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
+/* Sub-group mandyoc_<cont>.zarr/<sub> (created by rank 0) */
+static PetscErrorCode zarr_subgroup(int cont, const char *sub, std::string &group)
+{
+	PetscMPIInt rank;
+
+	PetscFunctionBeginUser;
+	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
+	PetscCall(zarr_step_path(cont, group));
+	group += std::string("/") + sub;
+	if (rank == 0) {
+#if defined(MANDYOC_WITH_Z5)
+		if (zarr_library == 1) {
+			z5::filesystem::handle::Group g(group);
+			if (!g.exists()) z5::filesystem::createGroup(g, true);
+		} else
+#endif
+		{
+			PetscCall(zarr_mkdir(group));
+			PetscCall(zarr_write_text(group + "/.zgroup", "{\n  \"zarr_format\": 2\n}\n"));
+		}
+	}
+	PetscCallMPI(MPI_Barrier(PETSC_COMM_WORLD));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
 /* --------------------------------------------------------------------------------
  * Public entry points
  * -------------------------------------------------------------------------------- */
@@ -329,10 +358,8 @@ PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim)
 	PetscScalar *a_coor, *a_sf, *a_it, *a_ly;
 	Vec v_coor, v_sf, v_it, v_ly;
 	std::string group;
-	PetscMPIInt rank;
 
 	PetscFunctionBeginUser;
-	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
 	PetscCall(DMSwarmGetLocalSize(dms, &npoints));
 	PetscCall(DMSwarmGetField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
 	PetscCall(DMSwarmGetField(dms, "itag", NULL, NULL, (void **)&itag));
@@ -367,21 +394,7 @@ PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim)
 	PetscCall(DMSwarmRestoreField(dms, "itag", NULL, NULL, (void **)&itag));
 	PetscCall(DMSwarmRestoreField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
 
-	PetscCall(zarr_step_path(cont, group));
-	group += "/particles";
-	if (rank == 0) {
-#if defined(MANDYOC_WITH_Z5)
-		if (zarr_library == 1) {
-			z5::filesystem::handle::Group g(group);
-			if (!g.exists()) z5::filesystem::createGroup(g, true);
-		} else
-#endif
-		{
-			PetscCall(zarr_mkdir(group));
-			PetscCall(zarr_write_text(group + "/.zgroup", "{\n  \"zarr_format\": 2\n}\n"));
-		}
-	}
-	PetscCallMPI(MPI_Barrier(PETSC_COMM_WORLD));
+	PetscCall(zarr_subgroup(cont, "particles", group));
 
 	PetscCall(zarr_write_array(group, "coordinates", {ntot, dim}, {"particle", "dim"}, v_coor, PETSC_FALSE));
 	PetscCall(zarr_write_array(group, "strain_fac", {ntot}, {"particle"}, v_sf, PETSC_FALSE));
@@ -392,5 +405,66 @@ PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim)
 	PetscCall(VecDestroy(&v_sf));
 	PetscCall(VecDestroy(&v_it));
 	PetscCall(VecDestroy(&v_ly));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* Lithology of all particles -> mandyoc_<cont>.zarr/lithology/ (replaces litho_<cont>_<rank>.txt of
+ * ViewLithology_2d: the same integers, (int)(x*5/dx), (int)(-z*5/dz) and layer) */
+PetscErrorCode ViewLithology_zarr(DM dms, int cont)
+{
+	PetscReal *coor;
+	PetscInt *layer;
+	PetscInt npoints, p, bs, ntot;
+	PetscScalar *a_ix, *a_iz, *a_ly;
+	Vec v_ix, v_iz, v_ly;
+	std::string group;
+
+	PetscFunctionBeginUser;
+	PetscCall(DMSwarmGetLocalSize(dms, &npoints));
+	PetscCall(VecCreateMPI(PETSC_COMM_WORLD, npoints, PETSC_DETERMINE, &v_ix));
+	PetscCall(VecDuplicate(v_ix, &v_iz));
+	PetscCall(VecDuplicate(v_ix, &v_ly));
+	PetscCall(VecGetSize(v_ix, &ntot));
+	PetscCall(DMSwarmGetField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
+	PetscCall(DMSwarmGetField(dms, "layer", NULL, NULL, (void **)&layer));
+	PetscCall(VecGetArray(v_ix, &a_ix));
+	PetscCall(VecGetArray(v_iz, &a_iz));
+	PetscCall(VecGetArray(v_ly, &a_ly));
+	for (p = 0; p < npoints; p++) {
+		a_ix[p] = (PetscScalar)(int)(coor[bs * p] * 5 / dx_const);
+		a_iz[p] = (PetscScalar)(int)(-coor[bs * p + 1] * 5 / dz_const);
+		a_ly[p] = (PetscScalar)layer[p];
+	}
+	PetscCall(VecRestoreArray(v_ix, &a_ix));
+	PetscCall(VecRestoreArray(v_iz, &a_iz));
+	PetscCall(VecRestoreArray(v_ly, &a_ly));
+	PetscCall(DMSwarmRestoreField(dms, "layer", NULL, NULL, (void **)&layer));
+	PetscCall(DMSwarmRestoreField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
+
+	PetscCall(zarr_subgroup(cont, "lithology", group));
+	PetscCall(zarr_write_array(group, "ix", {ntot}, {"particle"}, v_ix, PETSC_TRUE));
+	PetscCall(zarr_write_array(group, "iz", {ntot}, {"particle"}, v_iz, PETSC_TRUE));
+	PetscCall(zarr_write_array(group, "layer", {ntot}, {"particle"}, v_ly, PETSC_TRUE));
+
+	PetscCall(VecDestroy(&v_ix));
+	PetscCall(VecDestroy(&v_iz));
+	PetscCall(VecDestroy(&v_ly));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* Surface swarm (sp_surface_tracking) -> mandyoc_<cont>.zarr/surface/coordinates
+ * (replaces surface_<cont>.txt of sp_view_2d; same order of the points) */
+PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim)
+{
+	Vec global_surface;
+	PetscInt n;
+	std::string group;
+
+	PetscFunctionBeginUser;
+	PetscCall(DMSwarmCreateGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface));
+	PetscCall(VecGetSize(global_surface, &n));
+	PetscCall(zarr_subgroup(cont, "surface", group));
+	PetscCall(zarr_write_array(group, "coordinates", {n / dim, dim}, {"point", "dim"}, global_surface, PETSC_FALSE));
+	PetscCall(DMSwarmDestroyGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface));
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
