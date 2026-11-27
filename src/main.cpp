@@ -304,8 +304,15 @@ int main(int argc,char **args)
 
 		if (geoq_on){
 			if (RK4==1){
-				VecCopy(Veloc_fut,Veloc_weight);
+				// RK4 reads Veloc (t_n) and Veloc_fut (t_n+1) itself; Veloc_weight, the velocity at the middle
+				// of the step, is used for the strain rate (as the mean of the 4 Euler substeps)
+				VecCopy(Veloc,Veloc_weight);
+				VecAXPBY(Veloc_weight, 0.5, 0.5, Veloc_fut);
 				ierr = moveSwarm(dimensions, dt_calor_sec);
+
+				if (dimensions == 2 && sp_surface_tracking) {
+					ierr = sp_move_surface_swarm(dimensions, dt_calor_sec); CHKERRQ(ierr);
+				}
 			}
 			else {
 				for (PetscInt cont=0, max_cont=4;cont<max_cont; cont++){
