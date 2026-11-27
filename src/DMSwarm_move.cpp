@@ -271,6 +271,112 @@ void rk4_velocity_2d(PetscReal x, PetscReal z, PetscReal dt, PetscReal *vx, Pets
 	*vz = (wA + 2.0*wB + 2.0*wC + wD)/6.0;
 }
 
+// ---- RK4 (3D) ----------------------------------------------------------------------------------
+// Same scheme as in 2D: the velocity varies linearly in time from Veloc (f = 0) to Veloc_fut (f = 1), read from
+// da_Veloc_adv (stencil 2). There is no periodic boundary in 3D.
+static Stokes3d ***rk4_V0_3d = NULL, ***rk4_V1_3d = NULL;
+static PetscInt rk4_gxs3, rk4_gys3, rk4_gzs3, rk4_gxm3, rk4_gym3, rk4_gzm3;
+
+PetscErrorCode rk4_velocity_begin_3d()
+{
+	PetscErrorCode ierr;
+	PetscFunctionBeginUser;
+	ierr = DMGlobalToLocalBegin(da_Veloc_adv, Veloc, INSERT_VALUES, local_V0_adv); CHKERRQ(ierr);
+	ierr = DMGlobalToLocalEnd(  da_Veloc_adv, Veloc, INSERT_VALUES, local_V0_adv); CHKERRQ(ierr);
+	ierr = DMGlobalToLocalBegin(da_Veloc_adv, Veloc_fut, INSERT_VALUES, local_V1_adv); CHKERRQ(ierr);
+	ierr = DMGlobalToLocalEnd(  da_Veloc_adv, Veloc_fut, INSERT_VALUES, local_V1_adv); CHKERRQ(ierr);
+	ierr = DMDAVecGetArrayRead(da_Veloc_adv, local_V0_adv, &rk4_V0_3d); CHKERRQ(ierr);
+	ierr = DMDAVecGetArrayRead(da_Veloc_adv, local_V1_adv, &rk4_V1_3d); CHKERRQ(ierr);
+	ierr = DMDAGetGhostCorners(da_Veloc_adv, &rk4_gxs3, &rk4_gys3, &rk4_gzs3, &rk4_gxm3, &rk4_gym3, &rk4_gzm3); CHKERRQ(ierr);
+	PetscFunctionReturn(0);
+}
+
+PetscErrorCode rk4_velocity_end_3d()
+{
+	PetscErrorCode ierr;
+	PetscFunctionBeginUser;
+	ierr = DMDAVecRestoreArrayRead(da_Veloc_adv, local_V0_adv, &rk4_V0_3d); CHKERRQ(ierr);
+	ierr = DMDAVecRestoreArrayRead(da_Veloc_adv, local_V1_adv, &rk4_V1_3d); CHKERRQ(ierr);
+	PetscFunctionReturn(0);
+}
+
+// A stage that leaves the domain is stopped at the boundary.
+static void rk4_keep_inside_3d(PetscReal *x, PetscReal *y, PetscReal *z)
+{
+	if (*x > Lx - epsilon_x) *x = Lx - epsilon_x;
+	if (*x < epsilon_x) *x = epsilon_x;
+	if (*y > Ly - epsilon_x) *y = Ly - epsilon_x;
+	if (*y < epsilon_x) *y = epsilon_x;
+	if (*z > -epsilon_x) *z = -epsilon_x;
+	if (*z < -depth + epsilon_x) *z = -depth + epsilon_x;
+}
+
+static PetscReal rk4_trilinear(PetscReal rx, PetscReal ry, PetscReal rz, Stokes3d ***V, PetscInt i, PetscInt j, PetscInt k, int c)
+{
+	PetscReal v = 0.0;
+	for (int dk = 0; dk <= 1; dk++) for (int dj = 0; dj <= 1; dj++) for (int di = 0; di <= 1; di++) {
+		PetscReal w = (di ? rx : 1.0-rx) * (dj ? ry : 1.0-ry) * (dk ? rz : 1.0-rz);
+		const Stokes3d *n = &V[k+dk][j+dj][i+di];
+		v += w * (c == 0 ? n->u : (c == 1 ? n->v : n->w));
+	}
+	return v;
+}
+
+static void rk4_velocity_at_3d(PetscReal x, PetscReal y, PetscReal z, PetscReal f, PetscReal *u, PetscReal *v, PetscReal *w)
+{
+	PetscInt i = (PetscInt)(x/dx_const);
+	PetscInt j = (PetscInt)(y/dy_const);
+	PetscInt k = (PetscInt)((z+depth)/dz_const);
+	if (i < 0) i = 0;
+	if (i > Nx-2) i = Nx-2;
+	if (j < 0) j = 0;
+	if (j > Ny-2) j = Ny-2;
+	if (k < 0) k = 0;
+	if (k > Nz-2) k = Nz-2;
+	PetscReal rx = x/dx_const - i, ry = y/dy_const - j, rz = (z+depth)/dz_const - k;
+	if (rx < 0.0) rx = 0.0;
+	if (rx > 1.0) rx = 1.0;
+	if (ry < 0.0) ry = 0.0;
+	if (ry > 1.0) ry = 1.0;
+	if (rz < 0.0) rz = 0.0;
+	if (rz > 1.0) rz = 1.0;
+
+	if (i < rk4_gxs3 || i+1 > rk4_gxs3+rk4_gxm3-1 || j < rk4_gys3 || j+1 > rk4_gys3+rk4_gym3-1 ||
+		k < rk4_gzs3 || k+1 > rk4_gzs3+rk4_gzm3-1) {
+		printf("RK4: stage at x=%lf y=%lf z=%lf (element i=%d j=%d k=%d) is outside the ghosts of the rank\n",
+			x, y, z, (int)i, (int)j, (int)k);
+		MPI_Abort(PETSC_COMM_WORLD, 1);
+	}
+
+	*u = (1.0-f)*rk4_trilinear(rx,ry,rz,rk4_V0_3d,i,j,k,0) + f*rk4_trilinear(rx,ry,rz,rk4_V1_3d,i,j,k,0);
+	*v = (1.0-f)*rk4_trilinear(rx,ry,rz,rk4_V0_3d,i,j,k,1) + f*rk4_trilinear(rx,ry,rz,rk4_V1_3d,i,j,k,1);
+	*w = (1.0-f)*rk4_trilinear(rx,ry,rz,rk4_V0_3d,i,j,k,2) + f*rk4_trilinear(rx,ry,rz,rk4_V1_3d,i,j,k,2);
+}
+
+// Mean velocity of the step (x_n+1 = x_n + dt*v), between rk4_velocity_begin_3d and rk4_velocity_end_3d.
+void rk4_velocity_3d(PetscReal x, PetscReal y, PetscReal z, PetscReal dt, PetscReal *vx, PetscReal *vy, PetscReal *vz)
+{
+	PetscReal uA,vA,wA,uB,vB,wB,uC,vC,wC,uD,vD,wD,xs,ys,zs;
+
+	rk4_velocity_at_3d(x, y, z, 0.0, &uA, &vA, &wA);
+
+	xs = x + uA*dt/2.0; ys = y + vA*dt/2.0; zs = z + wA*dt/2.0;
+	rk4_keep_inside_3d(&xs, &ys, &zs);
+	rk4_velocity_at_3d(xs, ys, zs, 0.5, &uB, &vB, &wB);
+
+	xs = x + uB*dt/2.0; ys = y + vB*dt/2.0; zs = z + wB*dt/2.0;
+	rk4_keep_inside_3d(&xs, &ys, &zs);
+	rk4_velocity_at_3d(xs, ys, zs, 0.5, &uC, &vC, &wC);
+
+	xs = x + uC*dt; ys = y + vC*dt; zs = z + wC*dt;
+	rk4_keep_inside_3d(&xs, &ys, &zs);
+	rk4_velocity_at_3d(xs, ys, zs, 1.0, &uD, &vD, &wD);
+
+	*vx = (uA + 2.0*uB + 2.0*uC + uD)/6.0;
+	*vy = (vA + 2.0*vB + 2.0*vC + vD)/6.0;
+	*vz = (wA + 2.0*wB + 2.0*wC + wD)/6.0;
+}
+
 PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 {
 	PetscErrorCode ierr=0;
@@ -329,8 +435,11 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 	}
 
 	// RK4 only when the particles move (dt = 0 in the nonlinear iterations: strain rate and viscosity only)
-	PetscBool use_rk4 = (RK4 == 1 && dimensions == 2 && dt > 0.0) ? PETSC_TRUE : PETSC_FALSE;
-	if (use_rk4) {ierr = rk4_velocity_begin_2d(); CHKERRQ(ierr);}
+	PetscBool use_rk4 = (RK4 == 1 && dt > 0.0) ? PETSC_TRUE : PETSC_FALSE;
+	if (use_rk4) {
+		if (dimensions == 2) {ierr = rk4_velocity_begin_2d(); CHKERRQ(ierr);}
+		else {ierr = rk4_velocity_begin_3d(); CHKERRQ(ierr);}
+	}
 
 	PetscInt nlocal,bs,p;
 
@@ -749,6 +858,10 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 				//calc_magmatism(tP,Pp);
 			}
 
+			// fourth-order Runge-Kutta, with the velocity varying in time in the step; T, P and the strain rate
+			// stay at the position of the particle at t_n, as in Euler
+			if (use_rk4) rk4_velocity_3d(cx, cy, cz, dt, &vx, &vy, &vz);
+
 			array[3*p  ] += dt * vx;
 			array[3*p+1] += dt * vy;
 			array[3*p+2] += dt * vz;
@@ -780,6 +893,7 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 		ierr = DMDAVecRestoreArray(da_Veloc,local_V,&VVV);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_Temper,&ttt);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_P_aux,&ppp_aux);CHKERRQ(ierr);
+		if (use_rk4) {ierr = rk4_velocity_end_3d(); CHKERRQ(ierr);}
 	}
 
 	PetscFunctionReturn(0);
