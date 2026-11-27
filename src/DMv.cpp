@@ -217,16 +217,21 @@ PetscErrorCode create_veloc(int dimensions, PetscInt mx, PetscInt my, PetscInt m
 	ierr = DMSetUp(da_Veloc);CHKERRQ(ierr);
 
 	if (RK4 == 1) {
-		if (dimensions != 2) SETERRQ(PETSC_COMM_WORLD, PETSC_ERR_SUP, "RK4 = Runge-Kutta is only available in 2D");
 		// The RK4 stages of a particle in the last element of the rank fall in the neighbor element, whose
 		// nodes are one layer beyond the ghosts of da_Veloc (stencil 1): this mesh has the same partition
 		// and stencil 2, and is used only for the advection.
-		const PetscInt *lx, *lz;
-		PetscInt px_used, pz_used;
-		ierr = DMDAGetInfo(da_Veloc, NULL, NULL, NULL, NULL, &px_used, &pz_used, NULL, NULL, NULL, NULL, NULL, NULL, NULL); CHKERRQ(ierr);
-		ierr = DMDAGetOwnershipRanges(da_Veloc, &lx, &lz, NULL); CHKERRQ(ierr);
-		ierr = DMDACreate2d(PETSC_COMM_WORLD, boundary_type, DM_BOUNDARY_NONE, DMDA_STENCIL_BOX,
-							mx+1, mz+1, px_used, pz_used, dof, 2, lx, lz, &da_Veloc_adv); CHKERRQ(ierr);
+		const PetscInt *lx, *ly, *lz;
+		PetscInt px_used, py_used, pz_used;
+		ierr = DMDAGetInfo(da_Veloc, NULL, NULL, NULL, NULL, &px_used, &py_used, &pz_used, NULL, NULL, NULL, NULL, NULL, NULL); CHKERRQ(ierr);
+		if (dimensions == 2) {
+			ierr = DMDAGetOwnershipRanges(da_Veloc, &lx, &lz, NULL); CHKERRQ(ierr);
+			ierr = DMDACreate2d(PETSC_COMM_WORLD, boundary_type, DM_BOUNDARY_NONE, DMDA_STENCIL_BOX,
+								mx+1, mz+1, px_used, py_used, dof, 2, lx, lz, &da_Veloc_adv); CHKERRQ(ierr);
+		} else {
+			ierr = DMDAGetOwnershipRanges(da_Veloc, &lx, &ly, &lz); CHKERRQ(ierr);
+			ierr = DMDACreate3d(PETSC_COMM_WORLD, DM_BOUNDARY_NONE, DM_BOUNDARY_NONE, DM_BOUNDARY_NONE, DMDA_STENCIL_BOX,
+								mx+1, my+1, mz+1, px_used, py_used, pz_used, dof, 2, lx, ly, lz, &da_Veloc_adv); CHKERRQ(ierr);
+		}
 		ierr = DMSetUp(da_Veloc_adv); CHKERRQ(ierr);
 		ierr = DMCreateLocalVector(da_Veloc_adv, &local_V0_adv); CHKERRQ(ierr);
 		ierr = DMCreateLocalVector(da_Veloc_adv, &local_V1_adv); CHKERRQ(ierr);
