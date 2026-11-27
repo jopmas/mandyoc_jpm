@@ -68,6 +68,11 @@ typedef struct {
 
 PetscErrorCode sp_create_surface_swarm_2d();
 PetscErrorCode sp_move_surface_swarm(PetscInt dimensions, PetscReal dt);
+
+extern PetscInt RK4;
+PetscErrorCode rk4_velocity_begin_2d();
+PetscErrorCode rk4_velocity_end_2d();
+void rk4_velocity_2d(PetscReal x, PetscReal z, PetscReal dt, PetscReal *vx, PetscReal *vz);
 PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt);
 PetscReal sp_evaluate_adjusted_mean_elevation_with_sea_level();
 PetscErrorCode sp_surface_swarm_interpolation();
@@ -229,6 +234,9 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
     ierr = DMGlobalToLocalEnd(da_Veloc, Veloc_weight, INSERT_VALUES, local_V); CHKERRQ(ierr);
     ierr = DMDAVecGetArray(da_Veloc, local_V, &VV); CHKERRQ(ierr);
 
+    PetscBool use_rk4 = (RK4 == 1 && dt > 0.0) ? PETSC_TRUE : PETSC_FALSE;
+    if (use_rk4) {ierr = rk4_velocity_begin_2d(); CHKERRQ(ierr);}
+
     PetscInt p;
     PetscInt i;
     PetscInt k;
@@ -274,11 +282,17 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
         k = get_k(cz);
         rx = get_rx(cx, i);
         rz = get_rz(cz, k);
-        vx = linear_interpolation(rx, rz, VV[k][i].u, VV[k][i+1].u, VV[k+1][i].u, VV[k+1][i+1].u);
-        vz = linear_interpolation(rx, rz, VV[k][i].w, VV[k][i+1].w, VV[k+1][i].w, VV[k+1][i+1].w);
+        if (use_rk4) {
+            rk4_velocity_2d(cx, cz, dt, &vx, &vz);
+        } else {
+            vx = linear_interpolation(rx, rz, VV[k][i].u, VV[k][i+1].u, VV[k+1][i].u, VV[k+1][i+1].u);
+            vz = linear_interpolation(rx, rz, VV[k][i].w, VV[k][i+1].w, VV[k+1][i].w, VV[k+1][i+1].w);
+        }
         array[2 * p] += dt * vx;
         array[2 * p + 1] += dt * vz;
     }
+
+    if (use_rk4) {ierr = rk4_velocity_end_2d(); CHKERRQ(ierr);}
 
     ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
 
