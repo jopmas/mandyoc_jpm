@@ -52,7 +52,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         default: Euler  :raw-html:`<br />`
         type: Euler/Runge-Kutta :raw-html:`<br />`
         unit: :raw-html:`<br />`
-        definition: particles advection method. Euler: 4 substeps, each with the velocity interpolated in time at its middle. Runge-Kutta (2D only): one fourth-order Runge-Kutta step, with the velocity varying linearly in time from the beginning to the end of the time step; also used for the surface tracking
+        definition: particles advection method. Euler: 4 substeps, each with the velocity interpolated in time at its middle. Runge-Kutta: one fourth-order Runge-Kutta step, with the velocity varying linearly in time from the beginning to the end of the time step (2D and 3D); in 2D also used for the surface tracking
     * Xi_min                              
         default: 1.0e-14        :raw-html:`<br />`
         type: real number :raw-html:`<br />`
