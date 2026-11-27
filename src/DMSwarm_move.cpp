@@ -166,6 +166,111 @@ PetscReal get_rz(PetscReal cz, PetscInt k){
     return rz;
 }
 
+extern DM da_Veloc_adv;
+extern Vec local_V0_adv, local_V1_adv;
+extern Vec Veloc, Veloc_fut;
+
+// ---- RK4 (2D) ----------------------------------------------------------------------------------
+// The velocity varies linearly in time in the step: Veloc at t_n (f = 0) and Veloc_fut at t_n+1 (f = 1).
+// Read from da_Veloc_adv, which has stencil 2 (see create_veloc).
+static Stokes2d **rk4_V0 = NULL, **rk4_V1 = NULL;
+static PetscInt rk4_gxs, rk4_gzs, rk4_gxm, rk4_gzm;
+
+PetscErrorCode rk4_velocity_begin_2d()
+{
+	PetscErrorCode ierr;
+	PetscFunctionBeginUser;
+	ierr = DMGlobalToLocalBegin(da_Veloc_adv, Veloc, INSERT_VALUES, local_V0_adv); CHKERRQ(ierr);
+	ierr = DMGlobalToLocalEnd(  da_Veloc_adv, Veloc, INSERT_VALUES, local_V0_adv); CHKERRQ(ierr);
+	ierr = DMGlobalToLocalBegin(da_Veloc_adv, Veloc_fut, INSERT_VALUES, local_V1_adv); CHKERRQ(ierr);
+	ierr = DMGlobalToLocalEnd(  da_Veloc_adv, Veloc_fut, INSERT_VALUES, local_V1_adv); CHKERRQ(ierr);
+	ierr = DMDAVecGetArrayRead(da_Veloc_adv, local_V0_adv, &rk4_V0); CHKERRQ(ierr);
+	ierr = DMDAVecGetArrayRead(da_Veloc_adv, local_V1_adv, &rk4_V1); CHKERRQ(ierr);
+	ierr = DMDAGetGhostCorners(da_Veloc_adv, &rk4_gxs, &rk4_gzs, NULL, &rk4_gxm, &rk4_gzm, NULL); CHKERRQ(ierr);
+	PetscFunctionReturn(0);
+}
+
+PetscErrorCode rk4_velocity_end_2d()
+{
+	PetscErrorCode ierr;
+	PetscFunctionBeginUser;
+	ierr = DMDAVecRestoreArrayRead(da_Veloc_adv, local_V0_adv, &rk4_V0); CHKERRQ(ierr);
+	ierr = DMDAVecRestoreArrayRead(da_Veloc_adv, local_V1_adv, &rk4_V1); CHKERRQ(ierr);
+	PetscFunctionReturn(0);
+}
+
+// A stage that leaves the domain is wrapped (periodic) or stopped at the boundary. The old code did a
+// `break` here, which skipped all the remaining particles of the rank.
+static void rk4_keep_inside_2d(PetscReal *x, PetscReal *z)
+{
+	if (periodic_boundary == 1) {
+		*x = PetscFmodReal(*x, Lx);
+		if (*x < 0.0) *x += Lx;
+	} else {
+		if (*x > Lx - epsilon_x) *x = Lx - epsilon_x;
+		if (*x < epsilon_x) *x = epsilon_x;
+	}
+	if (*z > -epsilon_x) *z = -epsilon_x;
+	if (*z < -depth + epsilon_x) *z = -depth + epsilon_x;
+}
+
+static void rk4_velocity_at_2d(PetscReal x, PetscReal z, PetscReal f, PetscReal *u, PetscReal *w)
+{
+	PetscInt i = (PetscInt)(x/dx_const);
+	PetscInt k = (PetscInt)((z+depth)/dz_const);
+	if (i < 0) i = 0;
+	if (i > Nx-2) i = Nx-2;
+	if (k < 0) k = 0;
+	if (k > Nz-2) k = Nz-2;
+	PetscReal rx = x/dx_const - i;
+	PetscReal rz = (z+depth)/dz_const - k;
+	if (rx < 0.0) rx = 0.0;
+	if (rx > 1.0) rx = 1.0;
+	if (rz < 0.0) rz = 0.0;
+	if (rz > 1.0) rz = 1.0;
+
+	if (periodic_boundary == 1) { // periodic image available on this rank
+		if (i < rk4_gxs) i += Nx;
+		else if (i+1 > rk4_gxs+rk4_gxm-1) i -= Nx;
+	}
+	if (i < rk4_gxs || i+1 > rk4_gxs+rk4_gxm-1 || k < rk4_gzs || k+1 > rk4_gzs+rk4_gzm-1) {
+		printf("RK4: stage at x=%lf z=%lf (element i=%d k=%d) is outside the ghosts of the rank "
+			"(i: %d..%d, k: %d..%d)\n", x, z, (int)i, (int)k, (int)rk4_gxs, (int)(rk4_gxs+rk4_gxm-1),
+			(int)rk4_gzs, (int)(rk4_gzs+rk4_gzm-1));
+		MPI_Abort(PETSC_COMM_WORLD, 1);
+	}
+
+	PetscReal u0 = linear_interpolation(rx,rz,rk4_V0[k][i].u,rk4_V0[k][i+1].u,rk4_V0[k+1][i].u,rk4_V0[k+1][i+1].u);
+	PetscReal w0 = linear_interpolation(rx,rz,rk4_V0[k][i].w,rk4_V0[k][i+1].w,rk4_V0[k+1][i].w,rk4_V0[k+1][i+1].w);
+	PetscReal u1 = linear_interpolation(rx,rz,rk4_V1[k][i].u,rk4_V1[k][i+1].u,rk4_V1[k+1][i].u,rk4_V1[k+1][i+1].u);
+	PetscReal w1 = linear_interpolation(rx,rz,rk4_V1[k][i].w,rk4_V1[k][i+1].w,rk4_V1[k+1][i].w,rk4_V1[k+1][i+1].w);
+	*u = (1.0-f)*u0 + f*u1;
+	*w = (1.0-f)*w0 + f*w1;
+}
+
+// Mean velocity of the step (x_n+1 = x_n + dt*v), between rk4_velocity_begin_2d and rk4_velocity_end_2d.
+void rk4_velocity_2d(PetscReal x, PetscReal z, PetscReal dt, PetscReal *vx, PetscReal *vz)
+{
+	PetscReal uA,wA,uB,wB,uC,wC,uD,wD,xs,zs;
+
+	rk4_velocity_at_2d(x, z, 0.0, &uA, &wA);
+
+	xs = x + uA*dt/2.0; zs = z + wA*dt/2.0;
+	rk4_keep_inside_2d(&xs, &zs);
+	rk4_velocity_at_2d(xs, zs, 0.5, &uB, &wB);
+
+	xs = x + uB*dt/2.0; zs = z + wB*dt/2.0;
+	rk4_keep_inside_2d(&xs, &zs);
+	rk4_velocity_at_2d(xs, zs, 0.5, &uC, &wC);
+
+	xs = x + uC*dt; zs = z + wC*dt;
+	rk4_keep_inside_2d(&xs, &zs);
+	rk4_velocity_at_2d(xs, zs, 1.0, &uD, &wD);
+
+	*vx = (uA + 2.0*uB + 2.0*uC + uD)/6.0;
+	*vz = (wA + 2.0*wB + 2.0*wC + wD)/6.0;
+}
+
 PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 {
 	PetscErrorCode ierr=0;
@@ -223,6 +328,10 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 		ierr = DMDAVecGetArray(da_Thermal,local_P_aux,&ppp_aux);CHKERRQ(ierr);
 	}
 
+	// RK4 only when the particles move (dt = 0 in the nonlinear iterations: strain rate and viscosity only)
+	PetscBool use_rk4 = (RK4 == 1 && dimensions == 2 && dt > 0.0) ? PETSC_TRUE : PETSC_FALSE;
+	if (use_rk4) {ierr = rk4_velocity_begin_2d(); CHKERRQ(ierr);}
+
 	PetscInt nlocal,bs,p;
 
 	PetscReal *array;
@@ -263,118 +372,51 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 		for (p=0; p<nlocal; p++) {
 			PetscReal cx,cz,vx,vz,tp,Pp;
 
-			PetscReal vxA,vxB,vxC,vxD;
-			PetscReal vzA,vzB,vzC,vzD;
-
-			PetscReal xA,xB,xC,xD;
-			PetscReal zA,zB,zC,zD;
-
 			PetscReal rx,rz;
 			PetscInt i,k;
 			PetscInt ii,kk;
 
 			PetscReal kx,kz,ex,ez;
 
-			if (RK4==1){
-				//fourth-order Runge-Kutta scheme
-				cx = array[2*p];
-				cz = array[2*p+1];
-				i = get_i(cx);
-				k = get_k(cz);
-				rx = get_rx(cx,i);
-				rz = get_rz(cz,k);
-
-				tp = linear_interpolation(rx,rz,tt[k][i],tt[k][i+1],tt[k+1][i],tt[k+1][i+1]);
-				Pp = linear_interpolation(rx,rz,pp_aux[k][i],pp_aux[k][i+1],pp_aux[k+1][i],pp_aux[k+1][i+1]);
-
-				xA = cx;
-				zA = cz;
-				vxA = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-				vzA = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-				xB = xA + vxA*dt/2.0;
-				zB = zA + vzA*dt/2.0;
-				if (xB>Lx || xB<0 || zB>0 || zB<-depth){
-					array[2*p  ] = xB;
-					array[2*p+1] = zB;
-					break;
-				}
-				i = get_i(xB);
-				k = get_k(zB);
-				rx = get_rx(xB,i);
-				rz = get_rz(zB,k);
-				vxB = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-				vzB = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-				xC = xA + vxB*dt/2.0;
-				zC = zA + vzB*dt/2.0;
-				if (xC>Lx || xC<0 || zC>0 || zC<-depth){
-					array[2*p  ] = xC;
-					array[2*p+1] = zC;
-					break;
-				}
-				i = get_i(xC);
-				k = get_k(zC);
-				rx = get_rx(xC,i);
-				rz = get_rz(zC,k);
-				vxC = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-				vzC = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-				xD = xA + vxC*dt;
-				zD = zA + vzC*dt;
-				if (xD>Lx || xD<0 || zD>0 || zD<-depth){
-					array[2*p  ] = xD;
-					array[2*p+1] = zD;
-					break;
-				}
-				i = get_i(xD);
-				k = get_k(zD);
-				rx = get_rx(xD,i);
-				rz = get_rz(zD,k);
-				vxD = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-				vzD = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-				vx = (vxA + 2*vxB + 2*vxC + vxD)/6.0;
-				vz = (vzA + 2*vzB + 2*vzC + vzD)/6.0;
-
-				array[2*p  ] += dt * vx;
-				array[2*p+1] += dt * vz;
+			cx = array[2*p];
+			if (cx>=Lx) {
+				printf("moveSwarm - outside: cx=%lf>=%lf\n",cx,Lx);
+				cx=Lx-epsilon_x;
 			}
-			else {
-				cx = array[2*p];
-				if (cx>=Lx) {
-					printf("moveSwarm - outside: cx=%lf>=%lf\n",cx,Lx);
-					cx=Lx-epsilon_x;
-				}
-				if (cx<=0.0) {
-					printf("moveSwarm - outside: cx=%lf<=0.0\n",cx);
-					cx=epsilon_x;
-				}
+			if (cx<=0.0) {
+				printf("moveSwarm - outside: cx=%lf<=0.0\n",cx);
+				cx=epsilon_x;
+			}
 
-				cz = array[2*p+1];
-				if (cz>=0){
-					printf("moveSwarm - outside: cz=%lf>=0.0\n",cz);
-					cz=-epsilon_x;
-				}
-				if (cz<=-depth){
-					printf("moveSwarm - outside: cz=%lf<=-%lf\n",cz,depth);
-					cz=-depth+epsilon_x;
-				}
+			cz = array[2*p+1];
+			if (cz>=0){
+				printf("moveSwarm - outside: cz=%lf>=0.0\n",cz);
+				cz=-epsilon_x;
+			}
+			if (cz<=-depth){
+				printf("moveSwarm - outside: cz=%lf<=-%lf\n",cz,depth);
+				cz=-depth+epsilon_x;
+			}
 
-				i = get_i(cx);
-				k = get_k(cz);
-				rx = get_rx(cx,i);
-				rz = get_rz(cz,k);
+			i = get_i(cx);
+			k = get_k(cz);
+			rx = get_rx(cx,i);
+			rz = get_rz(cz,k);
 
-				tp = linear_interpolation(rx,rz,tt[k][i],tt[k][i+1],tt[k+1][i],tt[k+1][i+1]);
-				Pp = linear_interpolation(rx,rz,pp_aux[k][i],pp_aux[k][i+1],pp_aux[k+1][i],pp_aux[k+1][i+1]);
+			tp = linear_interpolation(rx,rz,tt[k][i],tt[k][i+1],tt[k+1][i],tt[k+1][i+1]);
+			Pp = linear_interpolation(rx,rz,pp_aux[k][i],pp_aux[k][i+1],pp_aux[k+1][i],pp_aux[k+1][i+1]);
 
+			if (use_rk4) {
+				// fourth-order Runge-Kutta, with the velocity varying in time in the step;
+				// T, P and the strain rate stay at the position of the particle at t_n, as in Euler
+				rk4_velocity_2d(cx, cz, dt, &vx, &vz);
+			} else {
 				vx = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
 				vz = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-				array[2*p  ] += dt * vx;
-				array[2*p+1] += dt * vz;
 			}
+
+			array[2*p  ] += dt * vx;
+			array[2*p+1] += dt * vz;
 
 			if (periodic_boundary==1){
 				if (array[2*p]>Lx) array[2*p]-=Lx;
@@ -733,6 +775,7 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 		ierr = DMDAVecRestoreArray(da_Veloc,local_V,&VV);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_Temper,&tt);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_P_aux,&pp_aux);CHKERRQ(ierr);
+		if (use_rk4) {ierr = rk4_velocity_end_2d(); CHKERRQ(ierr);}
 	} else {
 		ierr = DMDAVecRestoreArray(da_Veloc,local_V,&VVV);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_Temper,&ttt);CHKERRQ(ierr);
