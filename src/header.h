@@ -50,7 +50,7 @@ PetscInt sticky_blanket_air = 0; // 1=True, 0=False
 PetscInt multi_velocity = 0; // 1=True, 0=False
 PetscInt free_surface_stab = 1; // 1=True, 0=False
 PetscInt print_step_files = 1; // 1=True, 0=False
-PetscInt RK4 = 0; // 0=Euler, 1=Runge-Kutta (not working yet!)
+PetscInt RK4 = 0; // 0=Euler (4 substeps), 1=Runge-Kutta 4 with velocity varying in time (2D only)
 PetscInt checkered = 0; // 1=True, 0=False
 PetscInt initial_dynamic_range = 0; // 1=True, 0=False
 PetscInt periodic_boundary = 0; // 1=True, 0=False
@@ -298,6 +298,10 @@ Vec Pressure_aux;
 int PRESSURE_INIT=0;
 
 DM da_Veloc;
+
+// RK4: same partition as da_Veloc, with ghosts for the stages in the neighbor element
+DM da_Veloc_adv = NULL;
+Vec local_V0_adv = NULL, local_V1_adv = NULL;
 
 KSP V_ksp;
 
