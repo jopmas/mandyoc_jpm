@@ -415,7 +415,7 @@ PetscBool export_lithology = PETSC_FALSE;
 PetscBool init_winkler = PETSC_FALSE;
 PetscReal *basal_pressure_0 = NULL;
 PetscReal *previous_basal_velocities = NULL;
-PetscReal c_winkler = 1.0;
+PetscReal c_winkler = 0.0; // off by default: set c_winkler > 0 in param.txt to turn it on
 int passes_smooth = 18;
 PetscReal thetat_winkler = 0.9;
 PetscReal rho_mantle;

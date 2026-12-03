@@ -167,7 +167,6 @@ extern PetscInt periodic_boundary;
 extern int n_interfaces;
 
 extern PetscInt binary_output;
-extern int step_nl;
 extern PetscReal *previous_basal_velocities, *basal_pressure_0;
 
 PetscErrorCode create_veloc(int dimensions, PetscInt mx, PetscInt my, PetscInt mz, PetscInt Px, PetscInt Py, PetscInt Pz)

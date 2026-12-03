@@ -407,6 +407,23 @@ PetscErrorCode reader(int rank, const char fName[]){
 			exit(1);
 		}
 
+		// the basal restoration velocity is also applied at the top (column-wise mass conservation),
+		// which is only consistent when the top normal velocity is prescribed
+		if (c_winkler>0 && bcv_top_normal!=1) {
+			PetscPrintf(PETSC_COMM_WORLD, "Error. Basal restoration force requires fixed top normal velocity condition.\n");
+			exit(1);
+		}
+
+		if (c_winkler>0 && dimensions!=2) {
+			PetscPrintf(PETSC_COMM_WORLD, "Error. Basal restoration force (c_winkler > 0) is only implemented in 2D.\n");
+			exit(1);
+		}
+
+		if (c_winkler>0 && non_dim==1) {
+			PetscPrintf(PETSC_COMM_WORLD, "Error. Basal restoration force (c_winkler > 0) requires nondimensionalization = False.\n");
+			exit(1);
+		}
+
 		if (c_winkler>0){
 			wink_layer_depth = wink_layer_n * depth/(Nz-1) - depth;
 		}
