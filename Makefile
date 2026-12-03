@@ -72,6 +72,8 @@ clean:: clear
 $(BUILDDIR):
 	mkdir $@
 
+# Link with PETSc's C++ linker: zarr_output.cpp and hdf5_output.cpp
+# use the C++ standard library, which the C linker (CLINKER) does not pull in.
 $(MANDYOC): ${OBJECTS} | $(BUILDDIR)
-	-${CLINKER} -o $@ ${OBJECTS} ${PETSC_LIB} ${ZARR_LIBS} # ZARR_LIBS
+	${CXXLINKER} -o $@ ${OBJECTS} ${PETSC_LIB} ${ZARR_LIBS}
 
