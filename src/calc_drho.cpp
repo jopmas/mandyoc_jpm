@@ -50,7 +50,6 @@ extern int n_interfaces;
 extern PetscScalar *interfaces;
 
 extern PetscScalar *inter_rho;
-extern PetscScalar *basal_pressure_0;
 
 typedef struct {
 	PetscScalar u;
@@ -271,119 +270,6 @@ PetscErrorCode shift_pressure_2d() //necessary if the surface pressure is not cl
 
 	return ierr;
 
-}
-
-PetscReal calc_mean_basal_pressure_2d()
-{
-	Stokes2d					**pp;
-	PetscScalar				**pp_aux;
-
-
-	PetscErrorCode         ierr;
-
-
-	//get Pressure array
-	ierr = DMGlobalToLocalBegin(da_Veloc,Pressure,INSERT_VALUES,local_P);
-	ierr = DMGlobalToLocalEnd(  da_Veloc,Pressure,INSERT_VALUES,local_P);
-	ierr = DMDAVecGetArray(da_Veloc,local_P,&pp);CHKERRQ(ierr);
-
-	//get Pressure_aux array
-	ierr = DMGlobalToLocalBegin(da_Thermal,Pressure_aux,INSERT_VALUES,local_P_aux);
-	ierr = DMGlobalToLocalEnd(  da_Thermal,Pressure_aux,INSERT_VALUES,local_P_aux);
-	ierr = DMDAVecGetArray(da_Thermal,local_P_aux,&pp_aux);CHKERRQ(ierr);
-
-	PetscInt       sx,sz,mmx,mmz;
-	PetscInt i,k;
-
-	ierr = DMDAGetCorners(da_Thermal,&sx,&sz,NULL,&mmx,&mmz,NULL);CHKERRQ(ierr);
-
-	int cont_pressure = 0, cont_pressure_all;
-    float pressure_basal = 0.0, pressure_basal_all;
-
-    for (k=sz; k<sz+mmz; k++) {
-        for (i=sx; i<sx+mmx; i++) {
-            if (k==0 && (i>0 && i<Nx)){
-                pressure_basal+=pp_aux[k][i];
-                cont_pressure++;
-            }
-        }
-    }
-
-
-	//restore Pressure_aux
-	ierr = DMDAVecRestoreArray(da_Thermal,local_P_aux,&pp_aux);CHKERRQ(ierr);
-	ierr = DMLocalToGlobalBegin(da_Thermal,local_P_aux,INSERT_VALUES,Pressure_aux);CHKERRQ(ierr);
-	ierr = DMLocalToGlobalEnd(da_Thermal,local_P_aux,INSERT_VALUES,Pressure_aux);CHKERRQ(ierr);
-
-	MPI_Allreduce(&cont_pressure,&cont_pressure_all,1,MPI_INT,MPI_SUM,PETSC_COMM_WORLD);
-    MPI_Allreduce(&pressure_basal,&pressure_basal_all,1,MPI_FLOAT,MPI_SUM,PETSC_COMM_WORLD);
-
-	PetscReal pressure_mean;
-
-	pressure_mean = pressure_basal_all/cont_pressure_all;
-
-	PetscPrintf(PETSC_COMM_WORLD,"Basal Pressure: %lg Pa\n",pressure_mean);
-
-
-	//restore Pressure
-	ierr = DMDAVecRestoreArray(da_Veloc,local_P,&pp);CHKERRQ(ierr);
-	ierr = DMLocalToGlobalBegin(da_Veloc,local_P,INSERT_VALUES,Pressure);CHKERRQ(ierr);
-	ierr = DMLocalToGlobalEnd(da_Veloc,local_P,INSERT_VALUES,Pressure);CHKERRQ(ierr);
-
-
-	return pressure_mean;
-}
-
-PetscErrorCode get_basal_pressure_2d(){
-    PetscErrorCode ierr;
-    Stokes2d **pp; 
-    PetscReal *local_basal_pressure;
-
-    // Allocate memory for basal_pressure_0 if it hasn't been allocated yet
-    if (basal_pressure_0 == NULL) {
-        ierr = PetscMalloc1(Nx, &basal_pressure_0); CHKERRQ(ierr);
-    }
-    ierr = PetscMalloc1(Nx, &local_basal_pressure); CHKERRQ(ierr);
-    for (PetscInt i = 0; i < Nx; i++) {
-        local_basal_pressure[i] = 0.0;
-    }
-
-	// Get the local pressure array (nodes)
-    ierr = DMGlobalToLocalBegin(da_Veloc, Pressure, INSERT_VALUES, local_P); CHKERRQ(ierr);
-    ierr = DMGlobalToLocalEnd(da_Veloc, Pressure, INSERT_VALUES, local_P); CHKERRQ(ierr);
-    ierr = DMDAVecGetArray(da_Veloc, local_P, &pp); CHKERRQ(ierr);
-
-    // getting indexes for each element in the local domain
-    PetscInt sx, sz, mmx, mmz;
-    ierr = DMDAGetCorners(da_Veloc, &sx, &sz, NULL, &mmx, &mmz, NULL); CHKERRQ(ierr);
-
-	PetscPrintf(PETSC_COMM_WORLD, "*** INITIAL BASAL PRESSURE ***\n");
-	// similar to shift_pressure_2d, we will average the pressures from the elements surrounding each node at the basal boundary
-    if (sz == 0) { // at the bottom
-        for (PetscInt i = sx; i < sx + mmx; i++) {
-            PetscReal p_nodal = 0.0;
-            PetscInt cont = 0;
-            
-			// left element
-            if (i > 0) { p_nodal += pp[0][i-1].u; cont++;}
-
-            // right element
-            if (i < Nx - 1) { p_nodal += pp[0][i].u; cont++;}
-            
-            
-            // mean pressure
-            local_basal_pressure[i] = p_nodal / cont;
-			PetscPrintf(PETSC_COMM_WORLD,"P0(%d) : %lg\n", i, local_basal_pressure[i]);
-        }
-    }
-
-    ierr = DMDAVecRestoreArray(da_Veloc, local_P, &pp); CHKERRQ(ierr);
-
-    // Reduce to get the global basal pressure across all processes
-    MPI_Allreduce(local_basal_pressure, basal_pressure_0, Nx, MPI_DOUBLE, MPI_SUM, PETSC_COMM_WORLD);
-    ierr = PetscFree(local_basal_pressure); CHKERRQ(ierr); // free memory
-
-    PetscFunctionReturn(0);
 }
 
 PetscErrorCode calc_pressure_3d()

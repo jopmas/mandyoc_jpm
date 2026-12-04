@@ -115,19 +115,15 @@ extern PetscReal continental_slope;
 extern PetscReal strain_sed;
 extern PetscReal aggradation_rate;
 
-// Magmatismo flags
 extern PetscBool magmatism_flag;
 extern PetscBool magmatism_extraction_flag;
 extern PetscInt magmatic_layer;
 
-// basal restoration parameters
-extern PetscReal c_winkler;
-extern PetscReal thetat_winkler;
-extern int passes_smooth;
-extern PetscReal rho_mantle;
-extern PetscReal wink_layer_n;
-extern PetscReal wink_visc_factor;
-extern PetscReal wink_layer_depth;
+// >>> WINKLER
+extern int winkler_foundation;
+extern PetscReal winkler_delta_rho;
+extern PetscReal winkler_theta;
+// <<< WINKLER
 
 // Removed from parameter file
 extern double H_lito;
@@ -289,12 +285,20 @@ PetscErrorCode reader(int rank, const char fName[]){
 			else if (strcmp(tkn_w, "continental_slope") ==0) {continental_slope = atof(tkn_v);}
 			else if (strcmp(tkn_w, "strain_sed") ==0) {strain_sed = atof(tkn_v);}
 			else if (strcmp(tkn_w, "aggradation_rate") ==0) {aggradation_rate = atof(tkn_v);}
-			else if (strcmp(tkn_w, "c_winkler") ==0) {c_winkler = atof(tkn_v);}
-			else if (strcmp(tkn_w, "theta_winkler") ==0) {thetat_winkler = atof(tkn_v);}
-			else if (strcmp(tkn_w, "N_basal_vel_smooth") ==0) {passes_smooth = atoi(tkn_v);}
-			else if (strcmp(tkn_w, "wink_visc_factor") ==0) {wink_visc_factor = atof(tkn_v);}
-			else if (strcmp(tkn_w, "wink_layer_n") ==0) {wink_layer_n = atof(tkn_v);}
-			
+			// >>> WINKLER
+			else if (strcmp(tkn_w, "winkler_foundation") == 0) {winkler_foundation = check_a_b(tkn_w, tkn_v, "True", "False");}
+			else if (strcmp(tkn_w, "winkler_delta_rho") == 0) {winkler_delta_rho = atof(tkn_v);}
+			else if (strcmp(tkn_w, "winkler_theta") == 0) {winkler_theta = atof(tkn_v);}
+			// parameters of the former kinematic correction (branch winkler_kin): stop with a clear message
+			else if (strcmp(tkn_w, "c_winkler") == 0 || strcmp(tkn_w, "theta_winkler") == 0 ||
+			         strcmp(tkn_w, "N_basal_vel_smooth") == 0 || strcmp(tkn_w, "wink_layer_n") == 0 ||
+			         strcmp(tkn_w, "wink_visc_factor") == 0) {
+				fprintf(stderr, "Error. <%s> (line %d) belonged to the former kinematic basal correction and was removed. "
+				                "Use winkler_foundation = True, winkler_delta_rho and winkler_theta, with bot_normal_velocity = free.\n", tkn_w, nline);
+				exit(1);
+			}
+			// <<< WINKLER
+
 			// String parameters
 			else if (strcmp(tkn_w, "sp_mode") == 0) {sp_mode = sp_mode_from_string(tkn_v);}
 
@@ -402,32 +406,28 @@ PetscErrorCode reader(int rank, const char fName[]){
 			PetscPrintf(PETSC_COMM_WORLD, "\nActivating 'sp_surface_tracking' since 'sp_surface_processes' is active.\n");
 		};
 
-		if (c_winkler>0 && bcv_bot_normal!=1) {
-			PetscPrintf(PETSC_COMM_WORLD, "Error. Basal restoration force requires fixed bot normal velocity condition.\n");
-			exit(1);
+		// >>> WINKLER: the traction acts on the vertical velocity of the basal nodes, which must be free
+		if (winkler_foundation == 1) {
+			if (bcv_bot_normal != 0) {
+				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True requires bot_normal_velocity = free.\n");
+				exit(1);
+			}
+			if (dimensions != 2) {
+				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True is only implemented in 2D.\n");
+				exit(1);
+			}
+			if (non_dim == 1) {
+				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True requires nondimensionalization = False.\n");
+				exit(1);
+			}
+			if (winkler_delta_rho < 0.0 || winkler_theta < 0.0 || winkler_theta > 1.0) {
+				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_delta_rho must be >= 0 and winkler_theta in [0, 1].\n");
+				exit(1);
+			}
+			PetscPrintf(PETSC_COMM_WORLD, "\nWinkler foundation at the base: delta_rho = %lg kg/m3, theta = %lg\n", winkler_delta_rho, winkler_theta);
 		}
+		// <<< WINKLER
 
-		// the basal restoration velocity is also applied at the top (column-wise mass conservation),
-		// which is only consistent when the top normal velocity is prescribed
-		if (c_winkler>0 && bcv_top_normal!=1) {
-			PetscPrintf(PETSC_COMM_WORLD, "Error. Basal restoration force requires fixed top normal velocity condition.\n");
-			exit(1);
-		}
-
-		if (c_winkler>0 && dimensions!=2) {
-			PetscPrintf(PETSC_COMM_WORLD, "Error. Basal restoration force (c_winkler > 0) is only implemented in 2D.\n");
-			exit(1);
-		}
-
-		if (c_winkler>0 && non_dim==1) {
-			PetscPrintf(PETSC_COMM_WORLD, "Error. Basal restoration force (c_winkler > 0) requires nondimensionalization = False.\n");
-			exit(1);
-		}
-
-		if (c_winkler>0){
-			wink_layer_depth = wink_layer_n * depth/(Nz-1) - depth;
-		}
-		else{wink_layer_depth = -depth;}
 		/*
 		fscanf(f_parameters,"%s",str);
 		if (strcmp (str,"H_lito") == 0) fscanf(f_parameters,"%lf",&H_lito);
@@ -566,13 +566,11 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&continental_slope,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&strain_sed,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&aggradation_rate,1,MPIU_REAL,0,PETSC_COMM_WORLD);
-	MPI_Bcast(&c_winkler,1,MPIU_REAL,0,PETSC_COMM_WORLD);
-	MPI_Bcast(&thetat_winkler,1,MPIU_REAL,0,PETSC_COMM_WORLD);
-	MPI_Bcast(&passes_smooth,1,MPI_INT,0,PETSC_COMM_WORLD);
-
-	MPI_Bcast(&wink_layer_depth,1,MPIU_REAL,0,PETSC_COMM_WORLD);
-	MPI_Bcast(&wink_visc_factor,1,MPIU_REAL,0,PETSC_COMM_WORLD);
-
+	// >>> WINKLER
+	MPI_Bcast(&winkler_foundation,1,MPI_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&winkler_delta_rho,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&winkler_theta,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	// <<< WINKLER
 
 	if (pressure_in_rheol == 0 && h_air < 0.0) {
 		PetscPrintf(PETSC_COMM_WORLD, "Specify the thickness of the air layer with the flag -h_air\n");
@@ -987,8 +985,6 @@ PetscErrorCode reader(int rank, const char fName[]){
 		{
 			PetscPrintf(PETSC_COMM_WORLD, "\n\nUsing default strain softening parameters from Salazar-Mora et al. (2018)");
 		}
-
-		if (c_winkler>0) {PetscPrintf(PETSC_COMM_WORLD, "\n\nwink_layer_depth = %lg km\nwink_layer_visc = %lg Pa.s", wink_layer_depth/1e3,visc_MIN*wink_visc_factor);}
 		PetscPrintf(PETSC_COMM_WORLD, "\n\n");
 	}
 
@@ -1014,9 +1010,6 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&weakening_from_interfaces_file,1,MPIU_BOOL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(conductivity,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
 
-	rho_mantle = inter_rho[0];
-	MPI_Bcast(&rho_mantle,1,MPI_DOUBLE,0,PETSC_COMM_WORLD);
-	PetscPrintf(PETSC_COMM_WORLD, "rho_mantle=%lg kg/m3\n",rho_mantle);
 
 	// Broadcast, special cases
 //	MPI_Bcast(&n_interfaces,1,MPI_INT,0,PETSC_COMM_WORLD); // Broadcast after interfaces.txt

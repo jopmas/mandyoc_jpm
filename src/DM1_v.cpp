@@ -128,16 +128,17 @@ extern PetscInt periodic_boundary;
 
 extern PetscReal veloc0_scaled;
 
-
-// Variables for basal restoration force (winkler) 
-extern PetscReal rho_mantle; // density of the deepest layer
-extern PetscReal c_winkler, thetat_winkler;
-extern PetscBool init_winkler;
-extern PetscReal *basal_pressure_0;
-extern PetscReal *previous_basal_velocities;
-extern Vec Veloc_0_copy;
-extern int passes_smooth;
-extern double dt_MAX;
+// >>> WINKLER
+extern int winkler_foundation;
+extern PetscReal winkler_delta_rho;
+extern PetscReal winkler_theta;
+extern PetscReal winkler_p0;
+extern PetscBool winkler_p0_set;
+extern PetscReal *winkler_h;
+// mandyoc's element matrices (Ke_veloc, VCe, VfMe) multiply the Gauss quadrature by dx*dz instead of the
+// Jacobian dx*dz/4, so they are 4 times the physical integrals. Boundary terms must carry the same factor.
+static const PetscReal WINKLER_FE_SCALE = 4.0;
+// <<< WINKLER
 
 PetscErrorCode AssembleA_Veloc_2d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 
@@ -310,6 +311,17 @@ PetscErrorCode AssembleA_Veloc_2d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 				Ke_veloc_final[7*9] += traction_bottom;
 
 			}
+
+			// >>> WINKLER: implicit part of the basal traction, -delta_rho*g*theta*dt*w, moved to the matrix.
+			// Edge integral of N_I*N_J lumped on the two bottom nodes of the element (dx/2 each),
+			// times the factor 4 of mandyoc's element matrices. Positions 1*9 and 3*9 are the w-w diagonal
+			// entries of nodes 0 (ei,ek) and 1 (ei+1,ek).
+			if (winkler_foundation==1 && ek==0){
+				PetscReal k_winkler = WINKLER_FE_SCALE*(dx_const/2.0)*winkler_theta*winkler_delta_rho*gravity*dt_calor_sec;
+				Ke_veloc_final[1*9] += k_winkler;
+				Ke_veloc_final[3*9] += k_winkler;
+			}
+			// <<< WINKLER
 
 			n=0;
 			PetscInt nni = ei+1;
@@ -487,6 +499,26 @@ PetscErrorCode AssembleF_Veloc_2d(Vec F,DM veloc_da,DM drho_da,Vec FP){
 		SETERRQ1(PETSC_COMM_WORLD,1,"Wrong partition (temper,velocity)\n",1);
 	}
 
+	// >>> WINKLER: reference pressure p0 = total weight / Lx, computed once from the body force used in
+	// the solve (dRho = -g*rho, thermal expansion included), with the trapezoidal rule on the nodes.
+	if (winkler_foundation==1 && winkler_p0_set==PETSC_FALSE){
+		PetscInt wsx,wsz,wmx,wmz;
+		ierr = DMDAGetCorners(drho_da,&wsx,&wsz,NULL,&wmx,&wmz,NULL);CHKERRQ(ierr);
+		PetscReal weight_local = 0.0, weight_all = 0.0;
+		for (PetscInt wk=wsz; wk<wsz+wmz; wk++){
+			for (PetscInt wi=wsx; wi<wsx+wmx; wi++){
+				PetscReal wx = (wi==0 || wi==Nx-1) ? dx_const/2.0 : dx_const;
+				PetscReal wz = (wk==0 || wk==Nz-1) ? dz_const/2.0 : dz_const;
+				weight_local += -rr[wk][wi]*wx*wz;
+			}
+		}
+		MPI_Allreduce(&weight_local,&weight_all,1,MPIU_REAL,MPI_SUM,PETSC_COMM_WORLD);
+		winkler_p0 = weight_all/Lx;
+		winkler_p0_set = PETSC_TRUE;
+		PetscPrintf(PETSC_COMM_WORLD,"Winkler foundation: p0 = %lg Pa (total weight / Lx)\n",winkler_p0);
+	}
+	// <<< WINKLER
+
 	for (ek = sez; ek < sez+mz; ek++) {
 		for (ei = sex; ei < sex+mx; ei++) {
 			//montaKeThermal_simplif_2d(TCe, TKe, 0, 0);//modificar
@@ -510,6 +542,20 @@ PetscErrorCode AssembleF_Veloc_2d(Vec F,DM veloc_da,DM drho_da,Vec FP){
 				}
 				Vfe_P[i] = Vfe[i] - VCe[i]*pp[ek][ei].u;
 			}
+
+			// >>> WINKLER: explicit part of the basal traction, t_z = p0 - delta_rho*g*h^n (upward),
+			// lumped on the two bottom nodes (dx/2 each) and times the factor 4 of the element matrices.
+			// It goes into Vfe and Vfe_P before the fixed degrees of freedom are zeroed below.
+			if (winkler_foundation==1 && ek==0){
+				PetscInt i_right = (ei+1 < Nx) ? ei+1 : Nx-1;
+				PetscReal t0 = winkler_p0 - winkler_delta_rho*gravity*winkler_h[ei];
+				PetscReal t1 = winkler_p0 - winkler_delta_rho*gravity*winkler_h[i_right];
+				Vfe[1]   += WINKLER_FE_SCALE*(dx_const/2.0)*t0;
+				Vfe[3]   += WINKLER_FE_SCALE*(dx_const/2.0)*t1;
+				Vfe_P[1] += WINKLER_FE_SCALE*(dx_const/2.0)*t0;
+				Vfe_P[3] += WINKLER_FE_SCALE*(dx_const/2.0)*t1;
+			}
+			// <<< WINKLER
 
 			n=0;
 			ind[n].i=ei  ; ind[n].j=ek  ; ind[n].c=0; n++;
@@ -551,6 +597,8 @@ PetscErrorCode AssembleF_Veloc_2d(Vec F,DM veloc_da,DM drho_da,Vec FP){
 				ffp[ind[c].j][ind[c].i].u += Vfe_P[c]; c++;
 				ffp[ind[c].j][ind[c].i].w += Vfe_P[c]; c++;
 			}
+
+
 		}
 	}
 
@@ -651,146 +699,43 @@ PetscErrorCode AssembleF_Veloc_2d(Vec F,DM veloc_da,DM drho_da,Vec FP){
 	PetscFunctionReturn(0);
 }
 
-PetscErrorCode calc_kinematic_winkler(){
+// >>> WINKLER: after the Stokes solution of a time step, h <- h + w*dt at the basal nodes.
+// Every rank keeps the whole winkler_h array (Nx values), so the increments are summed with MPI.
+PetscErrorCode update_winkler_displacement_2d(){
 	PetscErrorCode ierr;
-	Stokes2d **VV_0, **VV_0_copy, **VV_fut, **pp;
-	PetscReal *basal_velocities, *local_basal_velocities;
-	
-	if (c_winkler <= 0 || basal_pressure_0 == NULL || init_winkler != PETSC_TRUE) {
-        PetscFunctionReturn(0);
-    }
+	Stokes2d **VV;
+	PetscReal *dh_local, *dh_all;
 
-	if (previous_basal_velocities == NULL){
-		ierr = PetscMalloc1(Nx, &previous_basal_velocities); CHKERRQ(ierr);
-		for (PetscInt i = 0; i < Nx; i++) {
-			previous_basal_velocities[i] = 0.0;
-		}
+	PetscFunctionBeginUser;
+	if (winkler_foundation!=1 || winkler_h==NULL) PetscFunctionReturn(0);
+
+	ierr = PetscCalloc1(Nx,&dh_local);CHKERRQ(ierr);
+	ierr = PetscCalloc1(Nx,&dh_all);CHKERRQ(ierr);
+
+	PetscInt sx,sz,mmx,mmz;
+	ierr = DMDAGetCorners(da_Veloc,&sx,&sz,NULL,&mmx,&mmz,NULL);CHKERRQ(ierr);
+	ierr = DMDAVecGetArrayRead(da_Veloc,Veloc_fut,&VV);CHKERRQ(ierr);
+	if (sz==0){
+		for (PetscInt i=sx; i<sx+mmx; i++) dh_local[i] = VV[0][i].w*dt_calor_sec;
 	}
+	ierr = DMDAVecRestoreArrayRead(da_Veloc,Veloc_fut,&VV);CHKERRQ(ierr);
 
-	// get current pressure field
-	ierr = VecZeroEntries(local_P); CHKERRQ(ierr);
-    ierr = DMGlobalToLocalBegin(da_Veloc, Pressure, INSERT_VALUES, local_P); CHKERRQ(ierr);
-    ierr = DMGlobalToLocalEnd(da_Veloc, Pressure, INSERT_VALUES, local_P); CHKERRQ(ierr);
-    
-	ierr = DMDAVecGetArray(da_Veloc, local_P, &pp); CHKERRQ(ierr);
-	ierr = DMDAVecGetArray(da_Veloc, Veloc_0, &VV_0); CHKERRQ(ierr);
-    ierr = DMDAVecGetArray(da_Veloc, Veloc_fut, &VV_fut); CHKERRQ(ierr);
-    ierr = DMDAVecGetArray(da_Veloc, Veloc_0_copy, &VV_0_copy); CHKERRQ(ierr);
+	MPI_Allreduce(dh_local,dh_all,(PetscMPIInt)Nx,MPIU_REAL,MPI_SUM,PETSC_COMM_WORLD);
 
-	// Get Veloc vector
-	// Vec local_V_curr;
-    // ierr = DMGetLocalVector(da_Veloc, &local_V_curr); CHKERRQ(ierr);
-    // ierr = DMGlobalToLocalBegin(da_Veloc, Veloc, INSERT_VALUES, local_V_curr); CHKERRQ(ierr);
-    // ierr = DMGlobalToLocalEnd(da_Veloc, Veloc, INSERT_VALUES, local_V_curr); CHKERRQ(ierr);
-    // ierr = DMDAVecGetArray(da_Veloc, local_V_curr, &VV); CHKERRQ(ierr);
-
-	PetscInt sx, sz, mmx, mmz;
-    ierr = DMDAGetCorners(da_Veloc, &sx, &sz, NULL, &mmx, &mmz, NULL); CHKERRQ(ierr);
-
-    ierr = PetscMalloc1(Nx, &basal_velocities); CHKERRQ(ierr);
-	ierr = PetscMalloc1(Nx, &local_basal_velocities); CHKERRQ(ierr);
-
-
-	for (PetscInt i = 0; i < Nx; i++) {
-		basal_velocities[i] = 0.0;
-		local_basal_velocities[i] = 0.0;
+	PetscReal h_min=1.0E50, h_max=-1.0E50, h_mean=0.0;
+	for (PetscInt i=0; i<Nx; i++){
+		winkler_h[i] += dh_all[i];
+		if (winkler_h[i]<h_min) h_min=winkler_h[i];
+		if (winkler_h[i]>h_max) h_max=winkler_h[i];
+		h_mean += winkler_h[i]/Nx;
 	}
+	PetscPrintf(PETSC_COMM_WORLD,"Winkler foundation: basal displacement h min/mean/max = %lg / %lg / %lg m\n",h_min,h_mean,h_max);
 
-	// Variables to use in traction restoration
-	// the correction should be smoothed/lower for small dt's	
-	PetscReal local_c_winkler = c_winkler;
-	PetscReal local_dt_sec = dt_calor_sec;
-	PetscReal local_thetat = thetat_winkler;
-
-	// Threshold for filtering of instabilities of small time steps (10% of dt_MAX)
-	if (dt_calor_sec <= 0.1*dt_MAX*seg_per_ano){
-		local_c_winkler=0.25*c_winkler; // just 1/4 of the necessary restoration
-		local_dt_sec = 10000*seg_per_ano;  // virtual dt to decrease restored velocity
-		local_thetat = 0.9;  // temporal smooth
-		PetscPrintf(PETSC_COMM_WORLD, "small dt (%lg yr) for basal restoration!\nC: %lg; thetat_winkler: %lg;\n",local_dt_sec/seg_per_ano,local_c_winkler,local_thetat);
-	}
-	
-	
-	for (PetscInt k = sz; k < sz + mmz; k++) {
-		for (PetscInt i = sx; i < sx + mmx; i++) {
-			if (k==0){
-				PetscInt ei = i;
-                // if (ei == Nx - 1) {ei = Nx - 2;}
-				PetscReal p_initial = basal_pressure_0[ei];
-                PetscReal p_current = 0.0;
-                PetscInt cont = 0;
-
-				if (i < Nx - 1) { p_current += pp[0][i].u; cont++; }
-				if (i > 0) { p_current += pp[0][i-1].u; cont++; }
-
-				p_current /= cont;
-
-				PetscReal winkler_velocity = local_c_winkler * (p_initial - p_current) / (rho_mantle * gravity * local_dt_sec);
-				
-				local_basal_velocities[i] = winkler_velocity;
-				if (i%5 == 0){
-				PetscPrintf(PETSC_COMM_WORLD, "(k=%d,i=%d): v_fix=%lg, P0=%lg, Pc=%lg, dP=%lg\n", k, i, winkler_velocity,p_initial,p_current, -(p_initial - p_current));
-				}
-			}
-			}
-		}
-	
-	MPI_Allreduce(local_basal_velocities, basal_velocities, Nx, MPIU_REAL, MPI_SUM, PETSC_COMM_WORLD);
-
-	//  N = 2 * (r/dx)**2
-	// int passes_smooth = 18; // -> r is the characteristic length of our smooth (~3dx)
-	PetscReal *vel_smooth;
-	ierr = PetscMalloc1(Nx, &vel_smooth); CHKERRQ(ierr);
-	for (int pass = 0; pass < passes_smooth; pass++) {
-
-		for (PetscInt i = 1; i < Nx-1; i++){
-			vel_smooth[i] = 0.25*basal_velocities[i-1]+
-									0.5*basal_velocities[i]+
-									0.25*basal_velocities[i+1];
-			// PetscPrintf(PETSC_COMM_WORLD, "%d - %lg\n", i, vel_smooth[i]);
-		}
-		vel_smooth[0]    = 0.75 * basal_velocities[0]    + 0.25 * basal_velocities[1];
-        vel_smooth[Nx-1] = 0.25 * basal_velocities[Nx-2] + 0.75 * basal_velocities[Nx-1];
-		
-	for (PetscInt i = 0; i < Nx; i++){
-		basal_velocities[i] = vel_smooth[i];
-		}
-	}
-	ierr = PetscFree(vel_smooth); CHKERRQ(ierr);
-
-	//PetscReal thetat_winkler = 0.75; // theta factor in time 
-	for (PetscInt k = sz; k < sz + mmz; k++) {
-		for (PetscInt i = sx; i < sx + mmx; i++) {
-			if (k == 0 || k == Nz-1) {
-
-			PetscReal bg_vel = VV_0_copy[k][i].w;
-			
-
-			VV_0[k][i].w = bg_vel + local_thetat*previous_basal_velocities[i] + (1-local_thetat)*basal_velocities[i];
-			VV_fut[k][i].w = bg_vel + local_thetat*previous_basal_velocities[i] + (1-local_thetat)*basal_velocities[i];
-			
-			if (k==0 && i%5 == 0){
-			PetscPrintf(PETSC_COMM_WORLD, "Vels (k=%d, i=%d) bgv %lg, prv %lg, smv %lg\n", k, i, bg_vel, previous_basal_velocities[i], basal_velocities[i]);
-			}
-			}
-		}
-	}
-
-	for (PetscInt i=0; i<Nx;i++){
-		previous_basal_velocities[i] = local_thetat*previous_basal_velocities[i] + (1-local_thetat)*basal_velocities[i];
-	}
-
-	ierr = PetscFree(local_basal_velocities); CHKERRQ(ierr);
-	ierr = PetscFree(basal_velocities); CHKERRQ(ierr);
-
-	ierr = DMDAVecRestoreArray(da_Veloc, local_P, &pp); CHKERRQ(ierr);
-    ierr = DMDAVecRestoreArray(da_Veloc, Veloc_0, &VV_0); CHKERRQ(ierr);
-	ierr = DMDAVecRestoreArray(da_Veloc, Veloc_fut, &VV_fut); CHKERRQ(ierr);	
-	ierr = DMDAVecRestoreArray(da_Veloc, Veloc_0_copy, &VV_0_copy); CHKERRQ(ierr);
-
+	ierr = PetscFree(dh_local);CHKERRQ(ierr);
+	ierr = PetscFree(dh_all);CHKERRQ(ierr);
 	PetscFunctionReturn(0);
-
 }
+// <<< WINKLER
 
 PetscErrorCode AssembleA_Veloc_3d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 
@@ -1445,8 +1390,26 @@ PetscErrorCode Init_Veloc(int dimensions) {
 	VecCopy(Veloc, Veloc_fut);
 	VecCopy(Veloc, Veloc_0);
 
-	VecDuplicate(Veloc_0,&Veloc_0_copy);
-	VecCopy(Veloc_0,Veloc_0_copy);
+	// >>> WINKLER: the vertical velocity of the basal nodes is now free. solve_veloc adds Veloc_0 to every
+	// degree of freedom (VecAXPY after masking with Veloc_Cond), so a basal w coming from the velocity file
+	// would be added to the solution at each solve: zero it in Veloc, Veloc_fut and Veloc_0.
+	if (winkler_foundation==1 && dimensions==2){
+		PetscInt sx,sz,mmx,mmz;
+		Stokes2d **V0,**V1,**V2;
+		ierr = DMDAGetCorners(da_Veloc,&sx,&sz,NULL,&mmx,&mmz,NULL);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_Veloc,Veloc,&V0);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_Veloc,Veloc_fut,&V1);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_Veloc,Veloc_0,&V2);CHKERRQ(ierr);
+		if (sz==0){
+			for (PetscInt i=sx; i<sx+mmx; i++){ V0[0][i].w = 0.0; V1[0][i].w = 0.0; V2[0][i].w = 0.0; }
+		}
+		ierr = DMDAVecRestoreArray(da_Veloc,Veloc,&V0);CHKERRQ(ierr);
+		ierr = DMDAVecRestoreArray(da_Veloc,Veloc_fut,&V1);CHKERRQ(ierr);
+		ierr = DMDAVecRestoreArray(da_Veloc,Veloc_0,&V2);CHKERRQ(ierr);
+
+		ierr = PetscCalloc1(Nx,&winkler_h);CHKERRQ(ierr);
+	}
+	// <<< WINKLER
 
 	write_veloc(-1, binary_output);
 	write_veloc_cond(-1, binary_output);

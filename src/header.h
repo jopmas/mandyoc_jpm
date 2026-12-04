@@ -270,7 +270,7 @@ PetscReal *N_z_Gauss;
 PetscInt print_visc;
 
 Mat VA, VB, VG;
-Vec Vf, Veloc, Veloc_fut,Veloc_weight,Veloc_0,Veloc_0_copy;
+Vec Vf, Veloc, Veloc_fut,Veloc_weight,Veloc_0;
 
 Vec Adiag;
 
@@ -411,17 +411,18 @@ PetscBool export_kappa = PETSC_FALSE;
 
 PetscBool export_lithology = PETSC_FALSE;
 
-// Variables used to apply restoration basal force (i.e. winkler) - Joao Bueno
-PetscBool init_winkler = PETSC_FALSE;
-PetscReal *basal_pressure_0 = NULL;
-PetscReal *previous_basal_velocities = NULL;
-PetscReal c_winkler = 0.0; // off by default: set c_winkler > 0 in param.txt to turn it on
-int passes_smooth = 18;
-PetscReal thetat_winkler = 0.9;
-PetscReal rho_mantle;
-PetscReal wink_visc_factor = 1; // a viscosity factor relating to the minimum viscosity.
-PetscReal wink_layer_n = 5;
-PetscReal wink_layer_depth;
+// >>> WINKLER (traction boundary condition at the base, 2D)
+// The base has a free normal velocity and feels the pressure of an inviscid external fluid:
+// t_z = p0 - winkler_delta_rho*g*h, with h the accumulated vertical displacement of each basal node.
+// winkler_delta_rho is the density contrast between the external fluid and the material at the base
+// (Eulerian grid: the material that crosses the base already carries its own weight).
+int winkler_foundation = 0;           // 1=True, 0=False (param.txt: winkler_foundation)
+PetscReal winkler_delta_rho = 10.0;   // kg/m3 (param.txt: winkler_delta_rho)
+PetscReal winkler_theta = 1.0;        // implicit weight of the stiffness term (param.txt: winkler_theta)
+PetscReal winkler_p0 = 0.0;           // reference pressure at the base: total weight / Lx (computed)
+PetscBool winkler_p0_set = PETSC_FALSE;
+PetscReal *winkler_h = NULL;          // accumulated vertical displacement of the Nx basal nodes [m]
+// <<< WINKLER
 
 // surface processes
 DM dmcell_s;

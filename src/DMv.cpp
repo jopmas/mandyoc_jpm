@@ -26,6 +26,7 @@ extern PetscInt bcv_extern;
 
 extern PetscInt visc_const_per_element;
 
+
 typedef struct {
 	PetscScalar u;
 	PetscScalar w;
@@ -78,8 +79,6 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt);
 PetscErrorCode Swarm2Mesh_2d();
 PetscErrorCode Swarm2Mesh_3d();
 
-PetscErrorCode get_basal_pressure_2d();
-
 extern double r06;
 extern double r8p9;
 extern double r5p9;
@@ -89,7 +88,7 @@ extern long V_NE, V_GN, V_GT;
 extern long GaussQuad;
 
 extern Mat VA, VB, VG;
-extern Vec Vf,Vf_P, Veloc, Veloc_fut, Veloc_weight,Veloc_0, Veloc_0_copy;
+extern Vec Vf,Vf_P, Veloc, Veloc_fut, Veloc_weight,Veloc_0;
 
 extern Vec Veloc_step1;
 extern Vec Veloc_step2;
@@ -167,7 +166,10 @@ extern PetscInt periodic_boundary;
 extern int n_interfaces;
 
 extern PetscInt binary_output;
-extern PetscReal *previous_basal_velocities, *basal_pressure_0;
+
+// >>> WINKLER
+extern PetscReal *winkler_h;
+// <<< WINKLER
 
 PetscErrorCode create_veloc(int dimensions, PetscInt mx, PetscInt my, PetscInt mz, PetscInt Px, PetscInt Py, PetscInt Pz)
 {
@@ -524,9 +526,8 @@ PetscErrorCode build_veloc(int dimensions)
 		}
 
 		write_pressure(-1,binary_output);
-		
 	}
-		
+
 	ierr = moveSwarm(dimensions, 0.0);
 
 	if (dimensions == 2) {
@@ -554,7 +555,6 @@ PetscErrorCode build_veloc(int dimensions)
 	// <<< FSSA FIX
 
 	if (dimensions == 2) {
-
 		ierr = AssembleF_Veloc_2d(Vf,da_Veloc,da_Thermal,Vf_P); CHKERRQ(ierr);
 	} else {
 		ierr = AssembleF_Veloc_3d(Vf,da_Veloc,da_Thermal,Vf_P); CHKERRQ(ierr);
@@ -613,7 +613,9 @@ PetscErrorCode solve_veloc(int dimensions)
 
 	//write_veloc(101);
 
+
 	ierr = MatMultTranspose(VG,Veloc_fut,rk_vec2);CHKERRQ(ierr); /// r0 = G^T V0
+
 
 	ierr = VecPointwiseMult(zk_vec2,Precon,rk_vec2); /// z0 = Precon*r0 = M^-1 *r0 <----
 
@@ -696,18 +698,15 @@ PetscErrorCode destroy_veloc()
 	ierr = VecDestroy(&Veloc_weight);CHKERRQ(ierr);
 	ierr = VecDestroy(&Veloc_fut);CHKERRQ(ierr);
 	ierr = VecDestroy(&Veloc);CHKERRQ(ierr);
-	ierr = VecDestroy(&Veloc_0);CHKERRQ(ierr);
-	ierr = VecDestroy(&Veloc_0_copy);CHKERRQ(ierr);
 	ierr = VecDestroy(&Vf);CHKERRQ(ierr);
 	ierr = VecDestroy(&Vf_P);CHKERRQ(ierr);
 	ierr = MatDestroy(&VA);CHKERRQ(ierr);
 	ierr = MatDestroy(&VB);CHKERRQ(ierr);
 	ierr = DMDestroy(&da_Veloc);CHKERRQ(ierr);
-	
-	// Free of restauration vecs 
-	ierr = PetscFree(basal_pressure_0);CHKERRQ(ierr);
-	ierr = PetscFree(previous_basal_velocities);CHKERRQ(ierr);
-	
+
+	// >>> WINKLER
+	ierr = PetscFree(winkler_h);CHKERRQ(ierr);
+	// <<< WINKLER
 
 	PetscTime(&Tempo2);
 	PetscPrintf(PETSC_COMM_WORLD, "Velocity field (destroying): %lf s\n",Tempo2-Tempo1);
