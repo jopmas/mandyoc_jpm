@@ -308,9 +308,7 @@ int main(int argc,char **args)
 
 		// >>> WINKLER: accumulate the basal displacement once per time step, with the converged velocity
 		// and the same dt_calor_sec used to advect the particles in this step
-		if (dimensions == 2) {
-			ierr = update_winkler_displacement_2d(); CHKERRQ(ierr);
-		}
+		ierr = update_winkler_displacement_2d(); CHKERRQ(ierr);   // 2D and 3D
 		// <<< WINKLER
 
 		if (geoq_on){

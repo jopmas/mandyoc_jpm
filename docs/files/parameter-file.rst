@@ -154,6 +154,21 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         type: real number :raw-html:`<br />`
         unit: :raw-html:`<br />`
         definition: weight of the influence of the FSSA method (only relevant when <free_surface_stab> is True)
+    * winkler_foundation
+        default: False  :raw-html:`<br />`
+        type: True/False :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: Winkler foundation at the base (Gerya, 2019, sec. 7.9; Popov and Sobolev, 2008): the base is open in the normal direction and feels the pressure of an inviscid fluid below it, t_z = p0 - <winkler_delta_rho>*g*(h + <winkler_theta>*dt*w), with h the accumulated vertical displacement of each basal node and p0 the total weight divided by the area of the base. Requires <bot_normal_velocity> = free. Works in 2D (also with <periodic_boundary>) and 3D, and with <nondimensionalization>
+    * winkler_delta_rho
+        default: 10.0  :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: kg/m³ :raw-html:`<br />`
+        definition: density contrast between the external fluid and the material at the base, the stiffness of the Winkler spring (only relevant when <winkler_foundation> is True). The grid is Eulerian, so the full density would count the weight of the material that crosses the base twice. 0 gives an open base at the constant pressure p0
+    * winkler_theta
+        default: 1.0  :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: implicit weight of the Winkler spring, between 0 and 1 (only relevant when <winkler_foundation> is True)
     * sticky_blanket_air
         default: False  :raw-html:`<br />`
         type: True/False :raw-html:`<br />`
