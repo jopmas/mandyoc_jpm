@@ -1,0 +1,69 @@
+
+# Geometry: a full ring (angular_span = 360 degrees makes it periodic). lx is computed from angular_span
+geometry                            = annulus
+outer_radius                        = 6371000.0
+angular_span                        = 360.0
+remove_net_rotation                 = True
+nx                                  = 385
+nz                                  = 65
+lx                                  = 40030173.59204114
+lz                                  = 2890000.0
+
+# Simulation options
+solver                              = direct
+denok                               = 1.0e-12
+particles_per_element               = 30
+particles_perturb_factor            = 0.7
+rtol                                = 1.0e-7
+RK4                                 = Runge-Kutta
+initial_dynamic_range               = False
+free_surface_stab                   = False
+sp_surface_tracking                 = False
+sp_surface_processes                = False
+sp_mode                             = none
+
+# Time
+step_max = 400
+time_max                            = 50.0e9
+dt_max                              = 50.0e6
+step_print                          = 20
+
+# Viscosity: constant (rheology_model = 0, viscosity_reference x C)
+viscosity_reference                 = 5.974048e+23
+viscosity_max                       = 1.0e26
+viscosity_min                       = 1.0e20
+viscosity_per_element               = constant
+viscosity_mean_method               = harmonic
+viscosity_dependence                = pressure
+rheology_model                      = 0
+geoq                                = on
+geoq_fac                            = 1.0
+
+# Inputs and outputs
+interfaces_from_ascii               = True
+n_interfaces                        = 1
+temperature_from_ascii              = True
+velocity_from_ascii                 = False
+print_step_files                    = False
+export_lithology                    = False
+
+# Physical parameters
+temperature_difference              = 2500.0
+thermal_expansion_coefficient       = 3e-05
+thermal_diffusivity_coefficient     = 1e-06
+gravity_acceleration                = 10.0
+density_mantle                      = 3300.0
+heat_capacity                       = 1250.
+non_linear_method                   = off
+adiabatic_component                 = off
+radiogenic_component                = off
+
+# Velocity boundary conditions: free slip at the core-mantle boundary and at the surface
+top_normal_velocity                 = fixed
+top_tangential_velocity             = free
+bot_normal_velocity                 = fixed
+bot_tangential_velocity             = free
+
+# Temperature boundary conditions
+top_temperature                     = fixed
+bot_temperature                     = fixed

@@ -1,0 +1,7 @@
+# Raw outputs of the runs (several GB for the Hernlund and Tackley cases): regenerate them with the scripts.
+# Kept: inputs, scripts, logs, time series and tables (csv, md) and figures.
+*.zarr
+*.bin
+*.bin.info
+*.bak
+*/runs/

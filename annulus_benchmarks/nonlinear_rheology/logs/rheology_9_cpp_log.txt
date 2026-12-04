@@ -1,0 +1,2961 @@
+           __  __              _   _   _____   __     __   ____     _____ 
+          |  \/  |     /\     | \ | | |  __ \  \ \   / /  / __ \   / ____|
+          | \  / |    /  \    |  \| | | |  | |  \ \_/ /  | |  | | | |     
+          | |\/| |   / /\ \   | . ` | | |  | |   \   /   | |  | | | |     
+          | |  | |  / ____ \  | |\  | | |__| |    | |    | |__| | | |____ 
+          |_|  |_| /_/    \_\ |_| \_| |_____/     |_|     \____/   \_____|
+                                                                          
+===================================================================================
+=   MANDYOC: MANtle DYnamics simulatOr Code.
+===================================================================================
+*** Git version: v0.1.5.1-72-g672ca51-dirty ***
+
+Mesh size:   335 71
+Domain size  3335847.799337 700000.000000
+
+Layers:
+            0         1         2         3         4 
+  Geoq: 1.000e+00 1.000e+00 1.000e+00 1.000e+00 1.000e+00 
+   Rho: 3.378e+03 3.354e+03 2.800e+03 2.700e+03 1.000e+00 
+     H: 0.000e+00 9.000e-12 2.857e-10 9.259e-10 0.000e+00 
+     A: 1.393e-14 2.417e-15 8.574e-28 8.574e-28 1.000e-18 
+     n:  3.000000  3.500000  4.000000  4.000000  1.000000 
+     Q: 4.290e+05 5.400e+05 2.220e+05 2.220e+05 0.000e+00 
+     V: 1.500e-05 2.500e-05 0.000e+00 0.000e+00 0.000e+00 
+w_seed: -1.000000 -1.000000 -1.000000 -1.000000 -1.000000 
+ c_min: 4.000e+06 4.000e+06 4.000e+06 4.000e+06 4.000e+06 
+ c_max: 2.000e+07 2.000e+07 2.000e+07 2.000e+07 2.000e+07 
+ f_min: 2.000e+00 2.000e+00 2.000e+00 2.000e+00 2.000e+00 
+ f_max: 1.500e+01 1.500e+01 1.500e+01 1.500e+01 1.500e+01 
+     k: 1.000e-06 1.000e-06 1.000e-06 1.000e-06 1.000e-06 
+
+Using default strain softening parameters from Salazar-Mora et al. (2018)
+
+Number of seed layers: 0
+
+
+Annulus: radii 5671 to 6371 km, 30 degrees
+temperature (creation): 0.014064 s
+Velocity field (creation): 0.307878 s
+
+Swarm (creating)
+particles per element in x:  5
+particles per element in z:  4
+total particles per element: 20
+
+DM Object: 2 MPI processes
+  type: swarm
+DM_0x10a2a9ac0_4 in 2 dimensions:
+  Number of particles per rank: 235200 232400
+Swarm: done
+
+
+Viscosity range: 3.16e+21 3.16e+21
+
+
+Solving Stokes system:
+  Velocity field (building): 0.223243 s
+    Uzawa iteration: 0, denok = 7.64273e-06, its = 1
+    Uzawa iteration: 1, denok = 5.55942e-12, its = 1
+    Uzawa iteration: 2, denok = 2.52979e-16, its = 1
+    Velocity field (solution): 0.229648 s
+      Xi = nan 0
+
+
+
+Viscosity range: 3.16e+21 3.16e+21
+
+
+Solving Stokes system:
+  Velocity field (building): 0.128313 s
+    Uzawa iteration: 0, denok = 2.52979e-16, its = 0
+    Velocity field (solution): 0.089781 s
+      Xi = 0 0
+
+
+
+Viscosity range: 3.16e+20 3.16e+22
+
+
+Solving Stokes system:
+  Velocity field (building): 0.129669 s
+    Uzawa iteration: 0, denok = 4.28526e-10, its = 1
+    Uzawa iteration: 1, denok = 8.71383e-11, its = 1
+    Uzawa iteration: 2, denok = 7.70909e-12, its = 1
+    Uzawa iteration: 3, denok = 7.61619e-13, its = 1
+    Uzawa iteration: 4, denok = 3.50032e-13, its = 1
+    Uzawa iteration: 5, denok = 8.25428e-14, its = 1
+    Uzawa iteration: 6, denok = 1.06195e-14, its = 1
+    Uzawa iteration: 7, denok = 1.83309e-15, its = 1
+    Uzawa iteration: 8, denok = 6.44421e-16, its = 1
+    Velocity field (solution): 0.320510 s
+      Xi = 0.0395376 0
+
+  Velocity field (building): 0.123380 s
+    Uzawa iteration: 0, denok = 2.3838e-13, its = 1
+    Uzawa iteration: 1, denok = 9.32637e-14, its = 1
+    Uzawa iteration: 2, denok = 4.23875e-14, its = 1
+    Uzawa iteration: 3, denok = 5.78746e-15, its = 1
+    Uzawa iteration: 4, denok = 1.22839e-15, its = 1
+    Uzawa iteration: 5, denok = 4.44383e-16, its = 1
+    Velocity field (solution): 0.283982 s
+      Xi = 0.000317276 1
+
+  Velocity field (building): 0.165079 s
+    Uzawa iteration: 0, denok = 3.67884e-15, its = 1
+    Uzawa iteration: 1, denok = 1.77509e-15, its = 1
+    Uzawa iteration: 2, denok = 8.26843e-16, its = 1
+    Velocity field (solution): 0.194620 s
+      Xi = 1.35627e-05 2
+
+  Velocity field (building): 0.170736 s
+    Uzawa iteration: 0, denok = 1.4637e-15, its = 1
+    Uzawa iteration: 1, denok = 6.98766e-16, its = 1
+    Velocity field (solution): 0.168994 s
+      Xi = 1.09834e-06 3
+
+  Velocity field (building): 0.174945 s
+    Uzawa iteration: 0, denok = 8.32217e-16, its = 1
+    Velocity field (solution): 0.170556 s
+      Xi = 3.91898e-08 4
+
+
+
+Viscosity range: 3.16e+19 3.16e+23
+
+
+Solving Stokes system:
+  Velocity field (building): 0.178820 s
+    Uzawa iteration: 0, denok = 7.9672e-10, its = 1
+    Uzawa iteration: 1, denok = 7.3382e-10, its = 1
+    Uzawa iteration: 2, denok = 3.11238e-10, its = 1
+    Uzawa iteration: 3, denok = 5.73449e-11, its = 1
+    Uzawa iteration: 4, denok = 3.06073e-11, its = 1
+    Uzawa iteration: 5, denok = 2.35736e-11, its = 1
+    Uzawa iteration: 6, denok = 1.55019e-11, its = 1
+    Uzawa iteration: 7, denok = 8.41809e-12, its = 1
+    Uzawa iteration: 8, denok = 3.68615e-12, its = 1
+    Uzawa iteration: 9, denok = 2.62204e-12, its = 1
+    Uzawa iteration: 10, denok = 1.8546e-12, its = 1
+    Uzawa iteration: 11, denok = 1.33851e-12, its = 1
+    Uzawa iteration: 12, denok = 8.51832e-13, its = 1
+    Uzawa iteration: 13, denok = 6.02652e-13, its = 1
+    Uzawa iteration: 14, denok = 3.44559e-13, its = 1
+    Uzawa iteration: 15, denok = 2.02073e-13, its = 1
+    Uzawa iteration: 16, denok = 1.32012e-13, its = 1
+    Uzawa iteration: 17, denok = 9.65195e-14, its = 1
+    Uzawa iteration: 18, denok = 4.82589e-14, its = 1
+    Uzawa iteration: 19, denok = 2.22991e-14, its = 1
+    Uzawa iteration: 20, denok = 2.00734e-14, its = 1
+    Uzawa iteration: 21, denok = 1.12324e-14, its = 1
+    Uzawa iteration: 22, denok = 5.24034e-15, its = 1
+    Uzawa iteration: 23, denok = 3.21784e-15, its = 1
+    Uzawa iteration: 24, denok = 2.10554e-15, its = 1
+    Uzawa iteration: 25, denok = 1.29921e-15, its = 1
+    Uzawa iteration: 26, denok = 8.07116e-16, its = 1
+    Velocity field (solution): 1.079448 s
+      Xi = 0.227009 0
+
+  Velocity field (building): 0.171491 s
+    Uzawa iteration: 0, denok = 9.02087e-12, its = 1
+    Uzawa iteration: 1, denok = 3.3446e-12, its = 1
+    Uzawa iteration: 2, denok = 1.23194e-12, its = 1
+    Uzawa iteration: 3, denok = 1.44509e-12, its = 1
+    Uzawa iteration: 4, denok = 9.44869e-13, its = 1
+    Uzawa iteration: 5, denok = 5.44397e-13, its = 1
+    Uzawa iteration: 6, denok = 2.40465e-13, its = 1
+    Uzawa iteration: 7, denok = 6.5649e-14, its = 1
+    Uzawa iteration: 8, denok = 5.15892e-14, its = 1
+    Uzawa iteration: 9, denok = 3.48848e-14, its = 1
+    Uzawa iteration: 10, denok = 1.71105e-14, its = 1
+    Uzawa iteration: 11, denok = 7.01593e-15, its = 1
+    Uzawa iteration: 12, denok = 5.21778e-15, its = 1
+    Uzawa iteration: 13, denok = 3.53619e-15, its = 1
+    Uzawa iteration: 14, denok = 1.86742e-15, its = 1
+    Uzawa iteration: 15, denok = 6.53174e-16, its = 1
+    Velocity field (solution): 0.658092 s
+      Xi = 0.0005506 1
+
+  Velocity field (building): 0.209249 s
+    Uzawa iteration: 0, denok = 5.83528e-14, its = 1
+    Uzawa iteration: 1, denok = 5.34961e-14, its = 1
+    Uzawa iteration: 2, denok = 2.20277e-14, its = 1
+    Uzawa iteration: 3, denok = 1.31033e-14, its = 1
+    Uzawa iteration: 4, denok = 8.88204e-15, its = 1
+    Uzawa iteration: 5, denok = 4.56919e-15, its = 1
+    Uzawa iteration: 6, denok = 1.78667e-15, its = 1
+    Uzawa iteration: 7, denok = 1.18852e-15, its = 1
+    Uzawa iteration: 8, denok = 7.45942e-16, its = 1
+    Velocity field (solution): 0.476958 s
+      Xi = 2.93423e-05 2
+
+  Velocity field (building): 0.171235 s
+    Uzawa iteration: 0, denok = 1.0033e-14, its = 1
+    Uzawa iteration: 1, denok = 8.74475e-15, its = 1
+    Uzawa iteration: 2, denok = 3.49741e-15, its = 1
+    Uzawa iteration: 3, denok = 1.94139e-15, its = 1
+    Uzawa iteration: 4, denok = 1.42109e-15, its = 1
+    Uzawa iteration: 5, denok = 9.67027e-16, its = 1
+    Velocity field (solution): 0.375161 s
+      Xi = 3.33177e-06 3
+
+  Velocity field (building): 0.164318 s
+    Uzawa iteration: 0, denok = 3.11074e-15, its = 1
+    Uzawa iteration: 1, denok = 1.93415e-15, its = 1
+    Uzawa iteration: 2, denok = 1.29227e-15, its = 1
+    Uzawa iteration: 3, denok = 5.28265e-16, its = 1
+    Velocity field (solution): 0.230462 s
+      Xi = 5.53297e-07 4
+
+  Velocity field (building): 0.148655 s
+    Uzawa iteration: 0, denok = 1.1228e-15, its = 1
+    Uzawa iteration: 1, denok = 1.46997e-15, its = 1
+    Uzawa iteration: 2, denok = 1.11879e-15, its = 1
+    Uzawa iteration: 3, denok = 4.09891e-16, its = 1
+    Velocity field (solution): 0.238595 s
+      Xi = 1.24022e-07 5
+
+  Velocity field (building): 0.142180 s
+    Uzawa iteration: 0, denok = 5.71122e-16, its = 1
+    Velocity field (solution): 0.136940 s
+      Xi = 1.68476e-08 6
+
+
+
+Viscosity range: 3.16e+18 3.16e+24
+
+
+Solving Stokes system:
+  Velocity field (building): 0.163503 s
+    Uzawa iteration: 0, denok = 1.56702e-08, its = 1
+    Uzawa iteration: 1, denok = 1.66266e-08, its = 1
+    Uzawa iteration: 2, denok = 8.9529e-09, its = 1
+    Uzawa iteration: 3, denok = 4.42852e-09, its = 1
+    Uzawa iteration: 4, denok = 3.43002e-09, its = 1
+    Uzawa iteration: 5, denok = 2.86233e-09, its = 1
+    Uzawa iteration: 6, denok = 2.83623e-09, its = 1
+    Uzawa iteration: 7, denok = 2.46102e-09, its = 1
+    Uzawa iteration: 8, denok = 1.90248e-09, its = 1
+    Uzawa iteration: 9, denok = 1.31795e-09, its = 1
+    Uzawa iteration: 10, denok = 8.65943e-10, its = 1
+    Uzawa iteration: 11, denok = 7.77342e-10, its = 1
+    Uzawa iteration: 12, denok = 7.74253e-10, its = 1
+    Uzawa iteration: 13, denok = 5.99678e-10, its = 1
+    Uzawa iteration: 14, denok = 4.06864e-10, its = 1
+    Uzawa iteration: 15, denok = 2.6063e-10, its = 1
+    Uzawa iteration: 16, denok = 2.77056e-10, its = 1
+    Uzawa iteration: 17, denok = 2.77925e-10, its = 1
+    Uzawa iteration: 18, denok = 2.23776e-10, its = 1
+    Uzawa iteration: 19, denok = 1.47444e-10, its = 1
+    Uzawa iteration: 20, denok = 1.16857e-10, its = 1
+    Uzawa iteration: 21, denok = 1.16996e-10, its = 1
+    Uzawa iteration: 22, denok = 1.04047e-10, its = 1
+    Uzawa iteration: 23, denok = 7.27776e-11, its = 1
+    Uzawa iteration: 24, denok = 4.57543e-11, its = 1
+    Uzawa iteration: 25, denok = 4.08178e-11, its = 1
+    Uzawa iteration: 26, denok = 4.26845e-11, its = 1
+    Uzawa iteration: 27, denok = 3.66787e-11, its = 1
+    Uzawa iteration: 28, denok = 2.73017e-11, its = 1
+    Uzawa iteration: 29, denok = 2.05316e-11, its = 1
+    Uzawa iteration: 30, denok = 2.30017e-11, its = 1
+    Uzawa iteration: 31, denok = 2.44187e-11, its = 1
+    Uzawa iteration: 32, denok = 2.23474e-11, its = 1
+    Uzawa iteration: 33, denok = 2.02427e-11, its = 1
+    Uzawa iteration: 34, denok = 2.52674e-11, its = 1
+    Uzawa iteration: 35, denok = 3.3345e-11, its = 1
+    Uzawa iteration: 36, denok = 3.35512e-11, its = 1
+    Uzawa iteration: 37, denok = 2.30639e-11, its = 1
+    Uzawa iteration: 38, denok = 1.58763e-11, its = 1
+    Uzawa iteration: 39, denok = 1.36852e-11, its = 1
+    Uzawa iteration: 40, denok = 1.00325e-11, its = 1
+    Uzawa iteration: 41, denok = 4.60888e-12, its = 1
+    Uzawa iteration: 42, denok = 1.597e-12, its = 1
+    Uzawa iteration: 43, denok = 7.41409e-13, its = 1
+    Uzawa iteration: 44, denok = 3.70178e-13, its = 1
+    Uzawa iteration: 45, denok = 1.46487e-13, its = 1
+    Uzawa iteration: 46, denok = 4.74605e-14, its = 1
+    Uzawa iteration: 47, denok = 1.9211e-14, its = 1
+    Uzawa iteration: 48, denok = 7.69417e-15, its = 1
+    Uzawa iteration: 49, denok = 2.52566e-15, its = 1
+    Uzawa iteration: 50, denok = 4.86914e-16, its = 1
+    Velocity field (solution): 2.034126 s
+      Xi = 0.150375 0
+
+  Velocity field (building): 0.159749 s
+    Uzawa iteration: 0, denok = 3.26492e-11, its = 1
+    Uzawa iteration: 1, denok = 1.64365e-11, its = 1
+    Uzawa iteration: 2, denok = 2.10707e-11, its = 1
+    Uzawa iteration: 3, denok = 3.08305e-11, its = 1
+    Uzawa iteration: 4, denok = 3.14422e-11, its = 1
+    Uzawa iteration: 5, denok = 2.39009e-11, its = 1
+    Uzawa iteration: 6, denok = 2.23106e-11, its = 1
+    Uzawa iteration: 7, denok = 2.48143e-11, its = 1
+    Uzawa iteration: 8, denok = 1.32974e-11, its = 1
+    Uzawa iteration: 9, denok = 8.97235e-12, its = 1
+    Uzawa iteration: 10, denok = 8.17839e-12, its = 1
+    Uzawa iteration: 11, denok = 7.38915e-12, its = 1
+    Uzawa iteration: 12, denok = 6.94093e-12, its = 1
+    Uzawa iteration: 13, denok = 6.19937e-12, its = 1
+    Uzawa iteration: 14, denok = 4.64025e-12, its = 1
+    Uzawa iteration: 15, denok = 3.22352e-12, its = 1
+    Uzawa iteration: 16, denok = 4.33905e-12, its = 1
+    Uzawa iteration: 17, denok = 5.78463e-12, its = 1
+    Uzawa iteration: 18, denok = 6.04306e-12, its = 1
+    Uzawa iteration: 19, denok = 5.64318e-12, its = 1
+    Uzawa iteration: 20, denok = 3.69968e-12, its = 1
+    Uzawa iteration: 21, denok = 1.94283e-12, its = 1
+    Uzawa iteration: 22, denok = 1.26697e-12, its = 1
+    Uzawa iteration: 23, denok = 1.121e-12, its = 1
+    Uzawa iteration: 24, denok = 9.37798e-13, its = 1
+    Uzawa iteration: 25, denok = 6.70221e-13, its = 1
+    Uzawa iteration: 26, denok = 4.03056e-13, its = 1
+    Uzawa iteration: 27, denok = 2.19484e-13, its = 1
+    Uzawa iteration: 28, denok = 1.86526e-13, its = 1
+    Uzawa iteration: 29, denok = 1.58907e-13, its = 1
+    Uzawa iteration: 30, denok = 1.2809e-13, its = 1
+    Uzawa iteration: 31, denok = 9.05151e-14, its = 1
+    Uzawa iteration: 32, denok = 7.08229e-14, its = 1
+    Uzawa iteration: 33, denok = 5.53472e-14, its = 1
+    Uzawa iteration: 34, denok = 3.4957e-14, its = 1
+    Uzawa iteration: 35, denok = 1.8262e-14, its = 1
+    Uzawa iteration: 36, denok = 1.1101e-14, its = 1
+    Uzawa iteration: 37, denok = 8.33886e-15, its = 1
+    Uzawa iteration: 38, denok = 5.63399e-15, its = 1
+    Uzawa iteration: 39, denok = 2.9558e-15, its = 1
+    Uzawa iteration: 40, denok = 1.26484e-15, its = 1
+    Uzawa iteration: 41, denok = 8.73189e-16, its = 1
+    Velocity field (solution): 1.620622 s
+      Xi = 0.00119655 1
+
+  Velocity field (building): 0.167138 s
+    Uzawa iteration: 0, denok = 2.29469e-12, its = 1
+    Uzawa iteration: 1, denok = 2.43608e-12, its = 1
+    Uzawa iteration: 2, denok = 2.03092e-12, its = 1
+    Uzawa iteration: 3, denok = 2.61972e-12, its = 1
+    Uzawa iteration: 4, denok = 2.6983e-12, its = 1
+    Uzawa iteration: 5, denok = 1.52394e-12, its = 1
+    Uzawa iteration: 6, denok = 1.65642e-12, its = 1
+    Uzawa iteration: 7, denok = 1.87809e-12, its = 1
+    Uzawa iteration: 8, denok = 2.0659e-12, its = 1
+    Uzawa iteration: 9, denok = 1.84704e-12, its = 1
+    Uzawa iteration: 10, denok = 1.41401e-12, its = 1
+    Uzawa iteration: 11, denok = 1.01359e-12, its = 1
+    Uzawa iteration: 12, denok = 6.81018e-13, its = 1
+    Uzawa iteration: 13, denok = 4.47126e-13, its = 1
+    Uzawa iteration: 14, denok = 3.31326e-13, its = 1
+    Uzawa iteration: 15, denok = 3.68545e-13, its = 1
+    Uzawa iteration: 16, denok = 3.28944e-13, its = 1
+    Uzawa iteration: 17, denok = 2.99144e-13, its = 1
+    Uzawa iteration: 18, denok = 2.48625e-13, its = 1
+    Uzawa iteration: 19, denok = 2.25606e-13, its = 1
+    Uzawa iteration: 20, denok = 3.13746e-13, its = 1
+    Uzawa iteration: 21, denok = 3.18014e-13, its = 1
+    Uzawa iteration: 22, denok = 2.68197e-13, its = 1
+    Uzawa iteration: 23, denok = 1.58126e-13, its = 1
+    Uzawa iteration: 24, denok = 1.00142e-13, its = 1
+    Uzawa iteration: 25, denok = 9.48768e-14, its = 1
+    Uzawa iteration: 26, denok = 7.94342e-14, its = 1
+    Uzawa iteration: 27, denok = 5.57107e-14, its = 1
+    Uzawa iteration: 28, denok = 2.75588e-14, its = 1
+    Uzawa iteration: 29, denok = 1.75579e-14, its = 1
+    Uzawa iteration: 30, denok = 1.51989e-14, its = 1
+    Uzawa iteration: 31, denok = 1.16006e-14, its = 1
+    Uzawa iteration: 32, denok = 7.30259e-15, its = 1
+    Uzawa iteration: 33, denok = 3.33763e-15, its = 1
+    Uzawa iteration: 34, denok = 2.16552e-15, its = 1
+    Uzawa iteration: 35, denok = 1.68465e-15, its = 1
+    Uzawa iteration: 36, denok = 1.08347e-15, its = 1
+    Uzawa iteration: 37, denok = 6.14827e-16, its = 1
+    Velocity field (solution): 1.476066 s
+      Xi = 0.000121807 2
+
+  Velocity field (building): 0.170438 s
+    Uzawa iteration: 0, denok = 6.02393e-13, its = 1
+    Uzawa iteration: 1, denok = 5.84341e-13, its = 1
+    Uzawa iteration: 2, denok = 4.24198e-13, its = 1
+    Uzawa iteration: 3, denok = 4.23721e-13, its = 1
+    Uzawa iteration: 4, denok = 4.21843e-13, its = 1
+    Uzawa iteration: 5, denok = 2.86514e-13, its = 1
+    Uzawa iteration: 6, denok = 2.62296e-13, its = 1
+    Uzawa iteration: 7, denok = 2.66213e-13, its = 1
+    Uzawa iteration: 8, denok = 3.30285e-13, its = 1
+    Uzawa iteration: 9, denok = 3.22097e-13, its = 1
+    Uzawa iteration: 10, denok = 2.58173e-13, its = 1
+    Uzawa iteration: 11, denok = 1.77868e-13, its = 1
+    Uzawa iteration: 12, denok = 9.53769e-14, its = 1
+    Uzawa iteration: 13, denok = 9.164e-14, its = 1
+    Uzawa iteration: 14, denok = 8.40564e-14, its = 1
+    Uzawa iteration: 15, denok = 6.71888e-14, its = 1
+    Uzawa iteration: 16, denok = 4.56963e-14, its = 1
+    Uzawa iteration: 17, denok = 3.34491e-14, its = 1
+    Uzawa iteration: 18, denok = 3.31693e-14, its = 1
+    Uzawa iteration: 19, denok = 3.61409e-14, its = 1
+    Uzawa iteration: 20, denok = 3.19753e-14, its = 1
+    Uzawa iteration: 21, denok = 2.511e-14, its = 1
+    Uzawa iteration: 22, denok = 2.47778e-14, its = 1
+    Uzawa iteration: 23, denok = 2.47006e-14, its = 1
+    Uzawa iteration: 24, denok = 2.57022e-14, its = 1
+    Uzawa iteration: 25, denok = 2.23914e-14, its = 1
+    Uzawa iteration: 26, denok = 1.60899e-14, its = 1
+    Uzawa iteration: 27, denok = 1.23415e-14, its = 1
+    Uzawa iteration: 28, denok = 9.904e-15, its = 1
+    Uzawa iteration: 29, denok = 7.83039e-15, its = 1
+    Uzawa iteration: 30, denok = 5.66825e-15, its = 1
+    Uzawa iteration: 31, denok = 3.4018e-15, its = 1
+    Uzawa iteration: 32, denok = 2.04241e-15, its = 1
+    Uzawa iteration: 33, denok = 1.28637e-15, its = 1
+    Uzawa iteration: 34, denok = 8.24978e-16, its = 1
+    Velocity field (solution): 1.384808 s
+      Xi = 3.28844e-05 3
+
+  Velocity field (building): 0.171905 s
+    Uzawa iteration: 0, denok = 2.00963e-13, its = 1
+    Uzawa iteration: 1, denok = 1.80933e-13, its = 1
+    Uzawa iteration: 2, denok = 1.33387e-13, its = 1
+    Uzawa iteration: 3, denok = 1.13329e-13, its = 1
+    Uzawa iteration: 4, denok = 1.07162e-13, its = 1
+    Uzawa iteration: 5, denok = 7.47567e-14, its = 1
+    Uzawa iteration: 6, denok = 5.42631e-14, its = 1
+    Uzawa iteration: 7, denok = 4.73826e-14, its = 1
+    Uzawa iteration: 8, denok = 5.5209e-14, its = 1
+    Uzawa iteration: 9, denok = 5.49093e-14, its = 1
+    Uzawa iteration: 10, denok = 4.7589e-14, its = 1
+    Uzawa iteration: 11, denok = 3.92675e-14, its = 1
+    Uzawa iteration: 12, denok = 2.22824e-14, its = 1
+    Uzawa iteration: 13, denok = 2.07803e-14, its = 1
+    Uzawa iteration: 14, denok = 1.98284e-14, its = 1
+    Uzawa iteration: 15, denok = 1.62182e-14, its = 1
+    Uzawa iteration: 16, denok = 1.09803e-14, its = 1
+    Uzawa iteration: 17, denok = 7.13019e-15, its = 1
+    Uzawa iteration: 18, denok = 5.78883e-15, its = 1
+    Uzawa iteration: 19, denok = 5.18006e-15, its = 1
+    Uzawa iteration: 20, denok = 4.35766e-15, its = 1
+    Uzawa iteration: 21, denok = 3.70496e-15, its = 1
+    Uzawa iteration: 22, denok = 3.41255e-15, its = 1
+    Uzawa iteration: 23, denok = 3.02367e-15, its = 1
+    Uzawa iteration: 24, denok = 3.03013e-15, its = 1
+    Uzawa iteration: 25, denok = 2.91738e-15, its = 1
+    Uzawa iteration: 26, denok = 2.71585e-15, its = 1
+    Uzawa iteration: 27, denok = 2.76477e-15, its = 1
+    Uzawa iteration: 28, denok = 2.51428e-15, its = 1
+    Uzawa iteration: 29, denok = 2.05509e-15, its = 1
+    Uzawa iteration: 30, denok = 1.58652e-15, its = 1
+    Uzawa iteration: 31, denok = 1.09566e-15, its = 1
+    Uzawa iteration: 32, denok = 7.79302e-16, its = 1
+    Velocity field (solution): 1.386616 s
+      Xi = 1.24822e-05 4
+
+  Velocity field (building): 0.162160 s
+    Uzawa iteration: 0, denok = 7.7003e-14, its = 1
+    Uzawa iteration: 1, denok = 6.69396e-14, its = 1
+    Uzawa iteration: 2, denok = 5.16592e-14, its = 1
+    Uzawa iteration: 3, denok = 4.05171e-14, its = 1
+    Uzawa iteration: 4, denok = 3.57353e-14, its = 1
+    Uzawa iteration: 5, denok = 2.45051e-14, its = 1
+    Uzawa iteration: 6, denok = 1.49601e-14, its = 1
+    Uzawa iteration: 7, denok = 1.14254e-14, its = 1
+    Uzawa iteration: 8, denok = 1.2735e-14, its = 1
+    Uzawa iteration: 9, denok = 1.21315e-14, its = 1
+    Uzawa iteration: 10, denok = 1.02513e-14, its = 1
+    Uzawa iteration: 11, denok = 8.60786e-15, its = 1
+    Uzawa iteration: 12, denok = 5.15587e-15, its = 1
+    Uzawa iteration: 13, denok = 4.90219e-15, its = 1
+    Uzawa iteration: 14, denok = 4.91954e-15, its = 1
+    Uzawa iteration: 15, denok = 4.27068e-15, its = 1
+    Uzawa iteration: 16, denok = 3.16616e-15, its = 1
+    Uzawa iteration: 17, denok = 1.88551e-15, its = 1
+    Uzawa iteration: 18, denok = 1.43021e-15, its = 1
+    Uzawa iteration: 19, denok = 1.16992e-15, its = 1
+    Uzawa iteration: 20, denok = 9.02925e-16, its = 1
+    Velocity field (solution): 0.848520 s
+      Xi = 5.60451e-06 5
+
+  Velocity field (building): 0.160453 s
+    Uzawa iteration: 0, denok = 3.34003e-14, its = 1
+    Uzawa iteration: 1, denok = 2.86793e-14, its = 1
+    Uzawa iteration: 2, denok = 2.26181e-14, its = 1
+    Uzawa iteration: 3, denok = 1.7051e-14, its = 1
+    Uzawa iteration: 4, denok = 1.47834e-14, its = 1
+    Uzawa iteration: 5, denok = 9.97479e-15, its = 1
+    Uzawa iteration: 6, denok = 5.74574e-15, its = 1
+    Uzawa iteration: 7, denok = 3.77157e-15, its = 1
+    Uzawa iteration: 8, denok = 4.1493e-15, its = 1
+    Uzawa iteration: 9, denok = 4.0986e-15, its = 1
+    Uzawa iteration: 10, denok = 3.5806e-15, its = 1
+    Uzawa iteration: 11, denok = 3.06588e-15, its = 1
+    Uzawa iteration: 12, denok = 1.97165e-15, its = 1
+    Uzawa iteration: 13, denok = 1.96267e-15, its = 1
+    Uzawa iteration: 14, denok = 2.12215e-15, its = 1
+    Uzawa iteration: 15, denok = 1.94541e-15, its = 1
+    Uzawa iteration: 16, denok = 1.50493e-15, its = 1
+    Uzawa iteration: 17, denok = 9.35916e-16, its = 1
+    Velocity field (solution): 0.798896 s
+      Xi = 2.37049e-06 6
+
+  Velocity field (building): 0.159208 s
+    Uzawa iteration: 0, denok = 1.47451e-14, its = 1
+    Uzawa iteration: 1, denok = 1.24101e-14, its = 1
+    Uzawa iteration: 2, denok = 9.89553e-15, its = 1
+    Uzawa iteration: 3, denok = 7.17842e-15, its = 1
+    Uzawa iteration: 4, denok = 5.93514e-15, its = 1
+    Uzawa iteration: 5, denok = 3.84571e-15, its = 1
+    Uzawa iteration: 6, denok = 2.20122e-15, its = 1
+    Uzawa iteration: 7, denok = 1.48371e-15, its = 1
+    Uzawa iteration: 8, denok = 1.61471e-15, its = 1
+    Uzawa iteration: 9, denok = 1.58895e-15, its = 1
+    Uzawa iteration: 10, denok = 1.28422e-15, its = 1
+    Uzawa iteration: 11, denok = 1.08326e-15, its = 1
+    Uzawa iteration: 12, denok = 7.80916e-16, its = 1
+    Velocity field (solution): 0.558975 s
+      Xi = 1.0105e-06 7
+
+  Velocity field (building): 0.182963 s
+    Uzawa iteration: 0, denok = 5.73354e-15, its = 1
+    Uzawa iteration: 1, denok = 5.05514e-15, its = 1
+    Uzawa iteration: 2, denok = 3.97116e-15, its = 1
+    Uzawa iteration: 3, denok = 3.13105e-15, its = 1
+    Uzawa iteration: 4, denok = 2.73904e-15, its = 1
+    Uzawa iteration: 5, denok = 2.06704e-15, its = 1
+    Uzawa iteration: 6, denok = 1.65576e-15, its = 1
+    Uzawa iteration: 7, denok = 1.18003e-15, its = 1
+    Uzawa iteration: 8, denok = 1.31075e-15, its = 1
+    Uzawa iteration: 9, denok = 1.36055e-15, its = 1
+    Uzawa iteration: 10, denok = 1.05154e-15, its = 1
+    Uzawa iteration: 11, denok = 8.37938e-16, its = 1
+    Velocity field (solution): 0.474848 s
+      Xi = 5.08408e-07 8
+
+  Velocity field (building): 0.162414 s
+    Uzawa iteration: 0, denok = 1.91019e-15, its = 1
+    Uzawa iteration: 1, denok = 1.61716e-15, its = 1
+    Uzawa iteration: 2, denok = 1.33934e-15, its = 1
+    Uzawa iteration: 3, denok = 1.1331e-15, its = 1
+    Uzawa iteration: 4, denok = 1.09116e-15, its = 1
+    Uzawa iteration: 5, denok = 9.39263e-16, its = 1
+    Velocity field (solution): 0.350945 s
+      Xi = 7.73314e-08 9
+
+
+
+Viscosity range: 1e+18 1e+25
+
+
+Solving Stokes system:
+  Velocity field (building): 0.163812 s
+    Uzawa iteration: 0, denok = 8.53634e-09, its = 1
+    Uzawa iteration: 1, denok = 8.41989e-09, its = 1
+    Uzawa iteration: 2, denok = 6.18979e-09, its = 1
+    Uzawa iteration: 3, denok = 5.3969e-09, its = 1
+    Uzawa iteration: 4, denok = 4.36725e-09, its = 1
+    Uzawa iteration: 5, denok = 2.71964e-09, its = 1
+    Uzawa iteration: 6, denok = 1.90296e-09, its = 1
+    Uzawa iteration: 7, denok = 1.96779e-09, its = 1
+    Uzawa iteration: 8, denok = 2.02377e-09, its = 1
+    Uzawa iteration: 9, denok = 1.93529e-09, its = 1
+    Uzawa iteration: 10, denok = 1.92784e-09, its = 1
+    Uzawa iteration: 11, denok = 1.68694e-09, its = 1
+    Uzawa iteration: 12, denok = 1.43491e-09, its = 1
+    Uzawa iteration: 13, denok = 1.15662e-09, its = 1
+    Uzawa iteration: 14, denok = 8.78528e-10, its = 1
+    Uzawa iteration: 15, denok = 7.90678e-10, its = 1
+    Uzawa iteration: 16, denok = 7.85456e-10, its = 1
+    Uzawa iteration: 17, denok = 8.30293e-10, its = 1
+    Uzawa iteration: 18, denok = 8.00012e-10, its = 1
+    Uzawa iteration: 19, denok = 7.34892e-10, its = 1
+    Uzawa iteration: 20, denok = 6.10313e-10, its = 1
+    Uzawa iteration: 21, denok = 4.28553e-10, its = 1
+    Uzawa iteration: 22, denok = 4.58587e-10, its = 1
+    Uzawa iteration: 23, denok = 5.59632e-10, its = 1
+    Uzawa iteration: 24, denok = 6.03366e-10, its = 1
+    Uzawa iteration: 25, denok = 5.91557e-10, its = 1
+    Uzawa iteration: 26, denok = 5.05008e-10, its = 1
+    Uzawa iteration: 27, denok = 3.46814e-10, its = 1
+    Uzawa iteration: 28, denok = 2.89808e-10, its = 1
+    Uzawa iteration: 29, denok = 3.22572e-10, its = 1
+    Uzawa iteration: 30, denok = 3.30161e-10, its = 1
+    Uzawa iteration: 31, denok = 2.97468e-10, its = 1
+    Uzawa iteration: 32, denok = 2.24873e-10, its = 1
+    Uzawa iteration: 33, denok = 1.27567e-10, its = 1
+    Uzawa iteration: 34, denok = 7.23844e-11, its = 1
+    Uzawa iteration: 35, denok = 5.81186e-11, its = 1
+    Uzawa iteration: 36, denok = 5.02167e-11, its = 1
+    Uzawa iteration: 37, denok = 3.90901e-11, its = 1
+    Uzawa iteration: 38, denok = 2.65112e-11, its = 1
+    Uzawa iteration: 39, denok = 1.3953e-11, its = 1
+    Uzawa iteration: 40, denok = 4.65887e-12, its = 1
+    Uzawa iteration: 41, denok = 1.93858e-12, its = 1
+    Uzawa iteration: 42, denok = 1.39108e-12, its = 1
+    Uzawa iteration: 43, denok = 1.01068e-12, its = 1
+    Uzawa iteration: 44, denok = 6.23734e-13, its = 1
+    Uzawa iteration: 45, denok = 2.73749e-13, its = 1
+    Uzawa iteration: 46, denok = 8.73706e-14, its = 1
+    Uzawa iteration: 47, denok = 2.80613e-14, its = 1
+    Uzawa iteration: 48, denok = 1.04208e-14, its = 1
+    Uzawa iteration: 49, denok = 3.99549e-15, its = 1
+    Uzawa iteration: 50, denok = 1.3154e-15, its = 1
+    Uzawa iteration: 51, denok = 4.19835e-16, its = 1
+    Velocity field (solution): 2.770937 s
+      Xi = 0.0422843 0
+
+  Velocity field (building): 0.167919 s
+    Uzawa iteration: 0, denok = 2.63086e-11, its = 1
+    Uzawa iteration: 1, denok = 2.99545e-11, its = 1
+    Uzawa iteration: 2, denok = 3.13676e-11, its = 1
+    Uzawa iteration: 3, denok = 4.92907e-11, its = 1
+    Uzawa iteration: 4, denok = 4.27215e-11, its = 1
+    Uzawa iteration: 5, denok = 3.66938e-11, its = 1
+    Uzawa iteration: 6, denok = 3.64819e-11, its = 1
+    Uzawa iteration: 7, denok = 2.96377e-11, its = 1
+    Uzawa iteration: 8, denok = 3.23282e-11, its = 1
+    Uzawa iteration: 9, denok = 2.8416e-11, its = 1
+    Uzawa iteration: 10, denok = 2.66183e-11, its = 1
+    Uzawa iteration: 11, denok = 2.9288e-11, its = 1
+    Uzawa iteration: 12, denok = 2.47549e-11, its = 1
+    Uzawa iteration: 13, denok = 2.46315e-11, its = 1
+    Uzawa iteration: 14, denok = 2.37888e-11, its = 1
+    Uzawa iteration: 15, denok = 2.1633e-11, its = 1
+    Uzawa iteration: 16, denok = 1.94032e-11, its = 1
+    Uzawa iteration: 17, denok = 1.58815e-11, its = 1
+    Uzawa iteration: 18, denok = 1.13856e-11, its = 1
+    Uzawa iteration: 19, denok = 6.24293e-12, its = 1
+    Uzawa iteration: 20, denok = 4.82816e-12, its = 1
+    Uzawa iteration: 21, denok = 4.08078e-12, its = 1
+    Uzawa iteration: 22, denok = 4.05355e-12, its = 1
+    Uzawa iteration: 23, denok = 3.99188e-12, its = 1
+    Uzawa iteration: 24, denok = 3.54382e-12, its = 1
+    Uzawa iteration: 25, denok = 3.04669e-12, its = 1
+    Uzawa iteration: 26, denok = 2.36827e-12, its = 1
+    Uzawa iteration: 27, denok = 1.66095e-12, its = 1
+    Uzawa iteration: 28, denok = 1.08694e-12, its = 1
+    Uzawa iteration: 29, denok = 9.00435e-13, its = 1
+    Uzawa iteration: 30, denok = 8.85147e-13, its = 1
+    Uzawa iteration: 31, denok = 8.60655e-13, its = 1
+    Uzawa iteration: 32, denok = 7.66194e-13, its = 1
+    Uzawa iteration: 33, denok = 6.13762e-13, its = 1
+    Uzawa iteration: 34, denok = 4.33245e-13, its = 1
+    Uzawa iteration: 35, denok = 2.65095e-13, its = 1
+    Uzawa iteration: 36, denok = 2.30139e-13, its = 1
+    Uzawa iteration: 37, denok = 2.26977e-13, its = 1
+    Uzawa iteration: 38, denok = 2.06189e-13, its = 1
+    Uzawa iteration: 39, denok = 1.67502e-13, its = 1
+    Uzawa iteration: 40, denok = 1.08103e-13, its = 1
+    Uzawa iteration: 41, denok = 4.42581e-14, its = 1
+    Uzawa iteration: 42, denok = 1.87757e-14, its = 1
+    Uzawa iteration: 43, denok = 1.28823e-14, its = 1
+    Uzawa iteration: 44, denok = 9.67193e-15, its = 1
+    Uzawa iteration: 45, denok = 7.07574e-15, its = 1
+    Uzawa iteration: 46, denok = 4.5013e-15, its = 1
+    Uzawa iteration: 47, denok = 1.85935e-15, its = 1
+    Uzawa iteration: 48, denok = 5.75704e-16, its = 1
+    Velocity field (solution): 2.149973 s
+      Xi = 0.00442079 1
+
+  Velocity field (building): 0.177796 s
+    Uzawa iteration: 0, denok = 5.99525e-12, its = 1
+    Uzawa iteration: 1, denok = 5.56284e-12, its = 1
+    Uzawa iteration: 2, denok = 5.23472e-12, its = 1
+    Uzawa iteration: 3, denok = 7.0122e-12, its = 1
+    Uzawa iteration: 4, denok = 6.22588e-12, its = 1
+    Uzawa iteration: 5, denok = 5.97273e-12, its = 1
+    Uzawa iteration: 6, denok = 5.54359e-12, its = 1
+    Uzawa iteration: 7, denok = 4.4647e-12, its = 1
+    Uzawa iteration: 8, denok = 4.45315e-12, its = 1
+    Uzawa iteration: 9, denok = 3.36379e-12, its = 1
+    Uzawa iteration: 10, denok = 3.44103e-12, its = 1
+    Uzawa iteration: 11, denok = 3.65453e-12, its = 1
+    Uzawa iteration: 12, denok = 3.5401e-12, its = 1
+    Uzawa iteration: 13, denok = 4.01523e-12, its = 1
+    Uzawa iteration: 14, denok = 3.6624e-12, its = 1
+    Uzawa iteration: 15, denok = 3.46871e-12, its = 1
+    Uzawa iteration: 16, denok = 3.15332e-12, its = 1
+    Uzawa iteration: 17, denok = 2.48758e-12, its = 1
+    Uzawa iteration: 18, denok = 1.84341e-12, its = 1
+    Uzawa iteration: 19, denok = 1.07214e-12, its = 1
+    Uzawa iteration: 20, denok = 9.19234e-13, its = 1
+    Uzawa iteration: 21, denok = 9.28947e-13, its = 1
+    Uzawa iteration: 22, denok = 9.36822e-13, its = 1
+    Uzawa iteration: 23, denok = 8.68036e-13, its = 1
+    Uzawa iteration: 24, denok = 7.3996e-13, its = 1
+    Uzawa iteration: 25, denok = 5.74521e-13, its = 1
+    Uzawa iteration: 26, denok = 3.94034e-13, its = 1
+    Uzawa iteration: 27, denok = 2.57973e-13, its = 1
+    Uzawa iteration: 28, denok = 2.04633e-13, its = 1
+    Uzawa iteration: 29, denok = 2.08882e-13, its = 1
+    Uzawa iteration: 30, denok = 2.04943e-13, its = 1
+    Uzawa iteration: 31, denok = 1.95856e-13, its = 1
+    Uzawa iteration: 32, denok = 1.68734e-13, its = 1
+    Uzawa iteration: 33, denok = 1.30869e-13, its = 1
+    Uzawa iteration: 34, denok = 9.31548e-14, its = 1
+    Uzawa iteration: 35, denok = 6.27276e-14, its = 1
+    Uzawa iteration: 36, denok = 5.00321e-14, its = 1
+    Uzawa iteration: 37, denok = 4.62046e-14, its = 1
+    Uzawa iteration: 38, denok = 4.1468e-14, its = 1
+    Uzawa iteration: 39, denok = 3.40665e-14, its = 1
+    Uzawa iteration: 40, denok = 2.39316e-14, its = 1
+    Uzawa iteration: 41, denok = 1.33212e-14, its = 1
+    Uzawa iteration: 42, denok = 5.48508e-15, its = 1
+    Uzawa iteration: 43, denok = 2.20976e-15, its = 1
+    Uzawa iteration: 44, denok = 1.09704e-15, its = 1
+    Uzawa iteration: 45, denok = 6.54761e-16, its = 1
+    Velocity field (solution): 2.114179 s
+      Xi = 0.000668112 2
+
+  Velocity field (building): 0.172252 s
+    Uzawa iteration: 0, denok = 1.63089e-12, its = 1
+    Uzawa iteration: 1, denok = 1.39073e-12, its = 1
+    Uzawa iteration: 2, denok = 1.02094e-12, its = 1
+    Uzawa iteration: 3, denok = 1.15878e-12, its = 1
+    Uzawa iteration: 4, denok = 1.03704e-12, its = 1
+    Uzawa iteration: 5, denok = 9.65365e-13, its = 1
+    Uzawa iteration: 6, denok = 8.13788e-13, its = 1
+    Uzawa iteration: 7, denok = 6.71144e-13, its = 1
+    Uzawa iteration: 8, denok = 5.99093e-13, its = 1
+    Uzawa iteration: 9, denok = 4.52191e-13, its = 1
+    Uzawa iteration: 10, denok = 4.15756e-13, its = 1
+    Uzawa iteration: 11, denok = 3.76113e-13, its = 1
+    Uzawa iteration: 12, denok = 3.60664e-13, its = 1
+    Uzawa iteration: 13, denok = 4.2455e-13, its = 1
+    Uzawa iteration: 14, denok = 3.8806e-13, its = 1
+    Uzawa iteration: 15, denok = 3.83434e-13, its = 1
+    Uzawa iteration: 16, denok = 3.48772e-13, its = 1
+    Uzawa iteration: 17, denok = 2.80733e-13, its = 1
+    Uzawa iteration: 18, denok = 2.25574e-13, its = 1
+    Uzawa iteration: 19, denok = 1.54393e-13, its = 1
+    Uzawa iteration: 20, denok = 1.34799e-13, its = 1
+    Uzawa iteration: 21, denok = 1.43622e-13, its = 1
+    Uzawa iteration: 22, denok = 1.48469e-13, its = 1
+    Uzawa iteration: 23, denok = 1.46537e-13, its = 1
+    Uzawa iteration: 24, denok = 1.33657e-13, its = 1
+    Uzawa iteration: 25, denok = 1.08472e-13, its = 1
+    Uzawa iteration: 26, denok = 8.04869e-14, its = 1
+    Uzawa iteration: 27, denok = 5.41494e-14, its = 1
+    Uzawa iteration: 28, denok = 4.51572e-14, its = 1
+    Uzawa iteration: 29, denok = 4.81395e-14, its = 1
+    Uzawa iteration: 30, denok = 4.82948e-14, its = 1
+    Uzawa iteration: 31, denok = 4.69415e-14, its = 1
+    Uzawa iteration: 32, denok = 4.15029e-14, its = 1
+    Uzawa iteration: 33, denok = 3.30701e-14, its = 1
+    Uzawa iteration: 34, denok = 2.44911e-14, its = 1
+    Uzawa iteration: 35, denok = 1.76948e-14, its = 1
+    Uzawa iteration: 36, denok = 1.4118e-14, its = 1
+    Uzawa iteration: 37, denok = 1.21795e-14, its = 1
+    Uzawa iteration: 38, denok = 1.0726e-14, its = 1
+    Uzawa iteration: 39, denok = 8.96145e-15, its = 1
+    Uzawa iteration: 40, denok = 7.00418e-15, its = 1
+    Uzawa iteration: 41, denok = 4.78434e-15, its = 1
+    Uzawa iteration: 42, denok = 2.51933e-15, its = 1
+    Uzawa iteration: 43, denok = 1.17534e-15, its = 1
+    Uzawa iteration: 44, denok = 4.62574e-16, its = 1
+    Velocity field (solution): 1.881586 s
+      Xi = 0.000127508 3
+
+  Velocity field (building): 0.164700 s
+    Uzawa iteration: 0, denok = 5.75055e-13, its = 1
+    Uzawa iteration: 1, denok = 4.90579e-13, its = 1
+    Uzawa iteration: 2, denok = 3.28499e-13, its = 1
+    Uzawa iteration: 3, denok = 3.28609e-13, its = 1
+    Uzawa iteration: 4, denok = 2.89985e-13, its = 1
+    Uzawa iteration: 5, denok = 2.39694e-13, its = 1
+    Uzawa iteration: 6, denok = 2.03982e-13, its = 1
+    Uzawa iteration: 7, denok = 1.73787e-13, its = 1
+    Uzawa iteration: 8, denok = 1.48888e-13, its = 1
+    Uzawa iteration: 9, denok = 1.11938e-13, its = 1
+    Uzawa iteration: 10, denok = 8.40382e-14, its = 1
+    Uzawa iteration: 11, denok = 5.67572e-14, its = 1
+    Uzawa iteration: 12, denok = 4.98081e-14, its = 1
+    Uzawa iteration: 13, denok = 5.08616e-14, its = 1
+    Uzawa iteration: 14, denok = 4.72556e-14, its = 1
+    Uzawa iteration: 15, denok = 4.46505e-14, its = 1
+    Uzawa iteration: 16, denok = 4.02506e-14, its = 1
+    Uzawa iteration: 17, denok = 3.26496e-14, its = 1
+    Uzawa iteration: 18, denok = 2.51155e-14, its = 1
+    Uzawa iteration: 19, denok = 1.79836e-14, its = 1
+    Uzawa iteration: 20, denok = 1.32501e-14, its = 1
+    Uzawa iteration: 21, denok = 1.26338e-14, its = 1
+    Uzawa iteration: 22, denok = 1.3021e-14, its = 1
+    Uzawa iteration: 23, denok = 1.29299e-14, its = 1
+    Uzawa iteration: 24, denok = 1.21847e-14, its = 1
+    Uzawa iteration: 25, denok = 1.05019e-14, its = 1
+    Uzawa iteration: 26, denok = 8.26186e-15, its = 1
+    Uzawa iteration: 27, denok = 5.96468e-15, its = 1
+    Uzawa iteration: 28, denok = 4.61943e-15, its = 1
+    Uzawa iteration: 29, denok = 4.89969e-15, its = 1
+    Uzawa iteration: 30, denok = 5.25031e-15, its = 1
+    Uzawa iteration: 31, denok = 5.55971e-15, its = 1
+    Uzawa iteration: 32, denok = 5.51565e-15, its = 1
+    Uzawa iteration: 33, denok = 5.10284e-15, its = 1
+    Uzawa iteration: 34, denok = 4.3556e-15, its = 1
+    Uzawa iteration: 35, denok = 3.63175e-15, its = 1
+    Uzawa iteration: 36, denok = 3.06107e-15, its = 1
+    Uzawa iteration: 37, denok = 2.93084e-15, its = 1
+    Uzawa iteration: 38, denok = 2.84609e-15, its = 1
+    Uzawa iteration: 39, denok = 2.60819e-15, its = 1
+    Uzawa iteration: 40, denok = 2.20626e-15, its = 1
+    Uzawa iteration: 41, denok = 1.62319e-15, its = 1
+    Uzawa iteration: 42, denok = 9.8972e-16, its = 1
+    Velocity field (solution): 1.619236 s
+      Xi = 3.52037e-05 4
+
+  Velocity field (building): 0.156839 s
+    Uzawa iteration: 0, denok = 2.4106e-13, its = 1
+    Uzawa iteration: 1, denok = 2.11619e-13, its = 1
+    Uzawa iteration: 2, denok = 1.47525e-13, its = 1
+    Uzawa iteration: 3, denok = 1.33629e-13, its = 1
+    Uzawa iteration: 4, denok = 1.13553e-13, its = 1
+    Uzawa iteration: 5, denok = 8.98385e-14, its = 1
+    Uzawa iteration: 6, denok = 8.27519e-14, its = 1
+    Uzawa iteration: 7, denok = 7.21292e-14, its = 1
+    Uzawa iteration: 8, denok = 6.11282e-14, its = 1
+    Uzawa iteration: 9, denok = 4.4785e-14, its = 1
+    Uzawa iteration: 10, denok = 2.97996e-14, its = 1
+    Uzawa iteration: 11, denok = 1.83613e-14, its = 1
+    Uzawa iteration: 12, denok = 1.55479e-14, its = 1
+    Uzawa iteration: 13, denok = 1.42405e-14, its = 1
+    Uzawa iteration: 14, denok = 1.34574e-14, its = 1
+    Uzawa iteration: 15, denok = 1.23101e-14, its = 1
+    Uzawa iteration: 16, denok = 1.09345e-14, its = 1
+    Uzawa iteration: 17, denok = 8.98576e-15, its = 1
+    Uzawa iteration: 18, denok = 6.7231e-15, its = 1
+    Uzawa iteration: 19, denok = 4.59733e-15, its = 1
+    Uzawa iteration: 20, denok = 2.85363e-15, its = 1
+    Uzawa iteration: 21, denok = 2.1339e-15, its = 1
+    Uzawa iteration: 22, denok = 1.9074e-15, its = 1
+    Uzawa iteration: 23, denok = 1.74722e-15, its = 1
+    Uzawa iteration: 24, denok = 1.51644e-15, its = 1
+    Uzawa iteration: 25, denok = 1.22486e-15, its = 1
+    Uzawa iteration: 26, denok = 8.63586e-16, its = 1
+    Velocity field (solution): 1.027086 s
+      Xi = 1.25653e-05 5
+
+  Velocity field (building): 0.192284 s
+    Uzawa iteration: 0, denok = 1.17075e-13, its = 1
+    Uzawa iteration: 1, denok = 1.05401e-13, its = 1
+    Uzawa iteration: 2, denok = 7.45508e-14, its = 1
+    Uzawa iteration: 3, denok = 6.17889e-14, its = 1
+    Uzawa iteration: 4, denok = 5.08561e-14, its = 1
+    Uzawa iteration: 5, denok = 4.27174e-14, its = 1
+    Uzawa iteration: 6, denok = 4.10638e-14, its = 1
+    Uzawa iteration: 7, denok = 3.65203e-14, its = 1
+    Uzawa iteration: 8, denok = 3.13129e-14, its = 1
+    Uzawa iteration: 9, denok = 2.21856e-14, its = 1
+    Uzawa iteration: 10, denok = 1.52874e-14, its = 1
+    Uzawa iteration: 11, denok = 9.97695e-15, its = 1
+    Uzawa iteration: 12, denok = 8.48291e-15, its = 1
+    Uzawa iteration: 13, denok = 7.88495e-15, its = 1
+    Uzawa iteration: 14, denok = 7.64157e-15, its = 1
+    Uzawa iteration: 15, denok = 7.05548e-15, its = 1
+    Uzawa iteration: 16, denok = 6.23863e-15, its = 1
+    Uzawa iteration: 17, denok = 5.18388e-15, its = 1
+    Uzawa iteration: 18, denok = 3.77467e-15, its = 1
+    Uzawa iteration: 19, denok = 2.40016e-15, its = 1
+    Uzawa iteration: 20, denok = 1.38647e-15, its = 1
+    Uzawa iteration: 21, denok = 9.67788e-16, its = 1
+    Velocity field (solution): 1.054451 s
+      Xi = 5.8315e-06 6
+
+  Velocity field (building): 0.184106 s
+    Uzawa iteration: 0, denok = 6.1037e-14, its = 1
+    Uzawa iteration: 1, denok = 5.61255e-14, its = 1
+    Uzawa iteration: 2, denok = 3.91814e-14, its = 1
+    Uzawa iteration: 3, denok = 2.99535e-14, its = 1
+    Uzawa iteration: 4, denok = 2.48383e-14, its = 1
+    Uzawa iteration: 5, denok = 2.25646e-14, its = 1
+    Uzawa iteration: 6, denok = 2.26405e-14, its = 1
+    Uzawa iteration: 7, denok = 2.10074e-14, its = 1
+    Uzawa iteration: 8, denok = 1.86811e-14, its = 1
+    Uzawa iteration: 9, denok = 1.35436e-14, its = 1
+    Uzawa iteration: 10, denok = 9.58756e-15, its = 1
+    Uzawa iteration: 11, denok = 5.84025e-15, its = 1
+    Uzawa iteration: 12, denok = 4.85688e-15, its = 1
+    Uzawa iteration: 13, denok = 4.98414e-15, its = 1
+    Uzawa iteration: 14, denok = 5.05066e-15, its = 1
+    Uzawa iteration: 15, denok = 4.7897e-15, its = 1
+    Uzawa iteration: 16, denok = 4.27661e-15, its = 1
+    Uzawa iteration: 17, denok = 3.60674e-15, its = 1
+    Uzawa iteration: 18, denok = 2.68327e-15, its = 1
+    Uzawa iteration: 19, denok = 1.8181e-15, its = 1
+    Uzawa iteration: 20, denok = 1.23426e-15, its = 1
+    Uzawa iteration: 21, denok = 9.63523e-16, its = 1
+    Velocity field (solution): 1.062933 s
+      Xi = 2.85427e-06 7
+
+  Velocity field (building): 0.154918 s
+    Uzawa iteration: 0, denok = 3.3645e-14, its = 1
+    Uzawa iteration: 1, denok = 3.1374e-14, its = 1
+    Uzawa iteration: 2, denok = 2.16142e-14, its = 1
+    Uzawa iteration: 3, denok = 1.59013e-14, its = 1
+    Uzawa iteration: 4, denok = 1.28849e-14, its = 1
+    Uzawa iteration: 5, denok = 1.20375e-14, its = 1
+    Uzawa iteration: 6, denok = 1.23581e-14, its = 1
+    Uzawa iteration: 7, denok = 1.17805e-14, its = 1
+    Uzawa iteration: 8, denok = 1.08162e-14, its = 1
+    Uzawa iteration: 9, denok = 7.99848e-15, its = 1
+    Uzawa iteration: 10, denok = 5.79349e-15, its = 1
+    Uzawa iteration: 11, denok = 3.83817e-15, its = 1
+    Uzawa iteration: 12, denok = 3.33476e-15, its = 1
+    Uzawa iteration: 13, denok = 3.8499e-15, its = 1
+    Uzawa iteration: 14, denok = 4.10739e-15, its = 1
+    Uzawa iteration: 15, denok = 4.01704e-15, its = 1
+    Uzawa iteration: 16, denok = 3.70228e-15, its = 1
+    Uzawa iteration: 17, denok = 3.1802e-15, its = 1
+    Uzawa iteration: 18, denok = 2.4634e-15, its = 1
+    Uzawa iteration: 19, denok = 1.72042e-15, its = 1
+    Uzawa iteration: 20, denok = 1.32376e-15, its = 1
+    Uzawa iteration: 21, denok = 1.16526e-15, its = 1
+    Uzawa iteration: 22, denok = 1.29324e-15, its = 1
+    Uzawa iteration: 23, denok = 1.32587e-15, its = 1
+    Uzawa iteration: 24, denok = 1.29174e-15, its = 1
+    Uzawa iteration: 25, denok = 1.16778e-15, its = 1
+    Uzawa iteration: 26, denok = 9.41694e-16, its = 1
+    Velocity field (solution): 1.382556 s
+      Xi = 1.18766e-06 8
+
+  Velocity field (building): 0.164406 s
+    Uzawa iteration: 0, denok = 1.95922e-14, its = 1
+    Uzawa iteration: 1, denok = 1.8288e-14, its = 1
+    Uzawa iteration: 2, denok = 1.27941e-14, its = 1
+    Uzawa iteration: 3, denok = 9.3165e-15, its = 1
+    Uzawa iteration: 4, denok = 7.09058e-15, its = 1
+    Uzawa iteration: 5, denok = 6.41495e-15, its = 1
+    Uzawa iteration: 6, denok = 6.37281e-15, its = 1
+    Uzawa iteration: 7, denok = 5.99749e-15, its = 1
+    Uzawa iteration: 8, denok = 5.4764e-15, its = 1
+    Uzawa iteration: 9, denok = 4.1697e-15, its = 1
+    Uzawa iteration: 10, denok = 3.11223e-15, its = 1
+    Uzawa iteration: 11, denok = 2.17932e-15, its = 1
+    Uzawa iteration: 12, denok = 1.92841e-15, its = 1
+    Uzawa iteration: 13, denok = 2.07596e-15, its = 1
+    Uzawa iteration: 14, denok = 2.33901e-15, its = 1
+    Uzawa iteration: 15, denok = 2.39375e-15, its = 1
+    Uzawa iteration: 16, denok = 2.28758e-15, its = 1
+    Uzawa iteration: 17, denok = 2.04536e-15, its = 1
+    Uzawa iteration: 18, denok = 1.59369e-15, its = 1
+    Uzawa iteration: 19, denok = 1.07914e-15, its = 1
+    Uzawa iteration: 20, denok = 8.32113e-16, its = 1
+    Velocity field (solution): 1.008112 s
+      Xi = 6.988e-07 9
+
+  Velocity field (building): 0.155384 s
+    Uzawa iteration: 0, denok = 1.02661e-14, its = 1
+    Uzawa iteration: 1, denok = 9.8097e-15, its = 1
+    Uzawa iteration: 2, denok = 7.23991e-15, its = 1
+    Uzawa iteration: 3, denok = 5.31507e-15, its = 1
+    Uzawa iteration: 4, denok = 3.98682e-15, its = 1
+    Uzawa iteration: 5, denok = 3.7072e-15, its = 1
+    Uzawa iteration: 6, denok = 3.71989e-15, its = 1
+    Uzawa iteration: 7, denok = 3.64202e-15, its = 1
+    Uzawa iteration: 8, denok = 3.49957e-15, its = 1
+    Uzawa iteration: 9, denok = 2.93028e-15, its = 1
+    Uzawa iteration: 10, denok = 2.45799e-15, its = 1
+    Uzawa iteration: 11, denok = 1.55875e-15, its = 1
+    Uzawa iteration: 12, denok = 1.19437e-15, its = 1
+    Uzawa iteration: 13, denok = 1.38623e-15, its = 1
+    Uzawa iteration: 14, denok = 1.51263e-15, its = 1
+    Uzawa iteration: 15, denok = 1.56321e-15, its = 1
+    Uzawa iteration: 16, denok = 1.48698e-15, its = 1
+    Uzawa iteration: 17, denok = 1.33548e-15, its = 1
+    Uzawa iteration: 18, denok = 1.11516e-15, its = 1
+    Uzawa iteration: 19, denok = 8.08806e-16, its = 1
+    Velocity field (solution): 0.937686 s
+      Xi = 3.70209e-07 10
+
+  Velocity field (building): 0.186900 s
+    Uzawa iteration: 0, denok = 5.08351e-15, its = 1
+    Uzawa iteration: 1, denok = 5.07736e-15, its = 1
+    Uzawa iteration: 2, denok = 3.70444e-15, its = 1
+    Uzawa iteration: 3, denok = 2.8575e-15, its = 1
+    Uzawa iteration: 4, denok = 2.06056e-15, its = 1
+    Uzawa iteration: 5, denok = 1.84077e-15, its = 1
+    Uzawa iteration: 6, denok = 1.88528e-15, its = 1
+    Uzawa iteration: 7, denok = 1.87203e-15, its = 1
+    Uzawa iteration: 8, denok = 1.85812e-15, its = 1
+    Uzawa iteration: 9, denok = 1.66109e-15, its = 1
+    Uzawa iteration: 10, denok = 1.38161e-15, its = 1
+    Uzawa iteration: 11, denok = 9.04525e-16, its = 1
+    Velocity field (solution): 0.589045 s
+      Xi = 6.78849e-08 11
+
+Solution of the pressure and velocity fields: done
+
+Writing output files:
+velocity (writing): 0.141819 s
+bc_velocity (writing): 0.178435 s
+temperature (writing): 0.072510 s
+pressure (writing): 0.071713 s
+viscosity (writing): 0.056740 s
+density (writing): 0.064500 s
+heat (writing): 0.057314 s
+strain (writing): 0.097435 s
+strain_rate (writing): 0.082095 s
+
+
+step = 1, time = 5e+03 yr, dt = 5e+03 yr
+Thermal (building): 0.040498 s
+Thermal (solution): 0.003214 s
+
+Solving Stokes system:
+  Velocity field (building): 0.184724 s
+    Uzawa iteration: 0, denok = 6.85232e-10, its = 1
+    Uzawa iteration: 1, denok = 2.5511e-10, its = 1
+    Uzawa iteration: 2, denok = 8.2959e-11, its = 1
+    Uzawa iteration: 3, denok = 5.48385e-11, its = 1
+    Uzawa iteration: 4, denok = 6.20917e-11, its = 1
+    Uzawa iteration: 5, denok = 6.17503e-11, its = 1
+    Uzawa iteration: 6, denok = 4.73884e-11, its = 1
+    Uzawa iteration: 7, denok = 4.44875e-11, its = 1
+    Uzawa iteration: 8, denok = 4.427e-11, its = 1
+    Uzawa iteration: 9, denok = 4.06703e-11, its = 1
+    Uzawa iteration: 10, denok = 3.18332e-11, its = 1
+    Uzawa iteration: 11, denok = 2.59161e-11, its = 1
+    Uzawa iteration: 12, denok = 2.18824e-11, its = 1
+    Uzawa iteration: 13, denok = 1.8806e-11, its = 1
+    Uzawa iteration: 14, denok = 1.26386e-11, its = 1
+    Uzawa iteration: 15, denok = 1.13054e-11, its = 1
+    Uzawa iteration: 16, denok = 1.08754e-11, its = 1
+    Uzawa iteration: 17, denok = 1.0015e-11, its = 1
+    Uzawa iteration: 18, denok = 8.77685e-12, its = 1
+    Uzawa iteration: 19, denok = 8.70285e-12, its = 1
+    Uzawa iteration: 20, denok = 8.78388e-12, its = 1
+    Uzawa iteration: 21, denok = 8.17633e-12, its = 1
+    Uzawa iteration: 22, denok = 7.07625e-12, its = 1
+    Uzawa iteration: 23, denok = 6.15959e-12, its = 1
+    Uzawa iteration: 24, denok = 4.82688e-12, its = 1
+    Uzawa iteration: 25, denok = 2.88802e-12, its = 1
+    Uzawa iteration: 26, denok = 1.74581e-12, its = 1
+    Uzawa iteration: 27, denok = 1.54553e-12, its = 1
+    Uzawa iteration: 28, denok = 1.52462e-12, its = 1
+    Uzawa iteration: 29, denok = 1.44625e-12, its = 1
+    Uzawa iteration: 30, denok = 1.31402e-12, its = 1
+    Uzawa iteration: 31, denok = 1.11835e-12, its = 1
+    Uzawa iteration: 32, denok = 8.56665e-13, its = 1
+    Uzawa iteration: 33, denok = 5.35881e-13, its = 1
+    Uzawa iteration: 34, denok = 2.86662e-13, its = 1
+    Uzawa iteration: 35, denok = 1.63739e-13, its = 1
+    Uzawa iteration: 36, denok = 1.27449e-13, its = 1
+    Uzawa iteration: 37, denok = 1.07884e-13, its = 1
+    Uzawa iteration: 38, denok = 9.33473e-14, its = 1
+    Uzawa iteration: 39, denok = 7.82992e-14, its = 1
+    Uzawa iteration: 40, denok = 6.38976e-14, its = 1
+    Uzawa iteration: 41, denok = 4.62161e-14, its = 1
+    Uzawa iteration: 42, denok = 2.73987e-14, its = 1
+    Uzawa iteration: 43, denok = 1.135e-14, its = 1
+    Uzawa iteration: 44, denok = 4.58403e-15, its = 1
+    Uzawa iteration: 45, denok = 2.16652e-15, its = 1
+    Uzawa iteration: 46, denok = 1.51881e-15, its = 1
+    Uzawa iteration: 47, denok = 1.15389e-15, its = 1
+    Uzawa iteration: 48, denok = 9.03125e-16, its = 1
+    Velocity field (solution): 1.988677 s
+      Xi = 6.56655e-05 0
+
+  Velocity field (building): 0.216523 s
+    Uzawa iteration: 0, denok = 1.83321e-12, its = 1
+    Uzawa iteration: 1, denok = 3.11521e-12, its = 1
+    Uzawa iteration: 2, denok = 4.27388e-12, its = 1
+    Uzawa iteration: 3, denok = 5.23161e-12, its = 1
+    Uzawa iteration: 4, denok = 5.05245e-12, its = 1
+    Uzawa iteration: 5, denok = 4.39188e-12, its = 1
+    Uzawa iteration: 6, denok = 4.14223e-12, its = 1
+    Uzawa iteration: 7, denok = 4.53672e-12, its = 1
+    Uzawa iteration: 8, denok = 3.97439e-12, its = 1
+    Uzawa iteration: 9, denok = 2.25637e-12, its = 1
+    Uzawa iteration: 10, denok = 1.95725e-12, its = 1
+    Uzawa iteration: 11, denok = 2.13351e-12, its = 1
+    Uzawa iteration: 12, denok = 1.85493e-12, its = 1
+    Uzawa iteration: 13, denok = 1.62896e-12, its = 1
+    Uzawa iteration: 14, denok = 1.59997e-12, its = 1
+    Uzawa iteration: 15, denok = 1.48669e-12, its = 1
+    Uzawa iteration: 16, denok = 1.39343e-12, its = 1
+    Uzawa iteration: 17, denok = 1.28998e-12, its = 1
+    Uzawa iteration: 18, denok = 1.21671e-12, its = 1
+    Uzawa iteration: 19, denok = 1.08975e-12, its = 1
+    Uzawa iteration: 20, denok = 9.42551e-13, its = 1
+    Uzawa iteration: 21, denok = 7.32371e-13, its = 1
+    Uzawa iteration: 22, denok = 5.20149e-13, its = 1
+    Uzawa iteration: 23, denok = 3.41864e-13, its = 1
+    Uzawa iteration: 24, denok = 3.178e-13, its = 1
+    Uzawa iteration: 25, denok = 3.19014e-13, its = 1
+    Uzawa iteration: 26, denok = 3.0865e-13, its = 1
+    Uzawa iteration: 27, denok = 2.8756e-13, its = 1
+    Uzawa iteration: 28, denok = 2.53107e-13, its = 1
+    Uzawa iteration: 29, denok = 2.01095e-13, its = 1
+    Uzawa iteration: 30, denok = 1.29537e-13, its = 1
+    Uzawa iteration: 31, denok = 7.7412e-14, its = 1
+    Uzawa iteration: 32, denok = 5.12946e-14, its = 1
+    Uzawa iteration: 33, denok = 4.46709e-14, its = 1
+    Uzawa iteration: 34, denok = 3.93192e-14, its = 1
+    Uzawa iteration: 35, denok = 3.35351e-14, its = 1
+    Uzawa iteration: 36, denok = 2.71154e-14, its = 1
+    Uzawa iteration: 37, denok = 2.02578e-14, its = 1
+    Uzawa iteration: 38, denok = 1.27331e-14, its = 1
+    Uzawa iteration: 39, denok = 7.62899e-15, its = 1
+    Uzawa iteration: 40, denok = 4.04714e-15, its = 1
+    Uzawa iteration: 41, denok = 2.26855e-15, its = 1
+    Uzawa iteration: 42, denok = 1.47357e-15, its = 1
+    Uzawa iteration: 43, denok = 1.08708e-15, its = 1
+    Uzawa iteration: 44, denok = 8.12206e-16, its = 1
+    Velocity field (solution): 1.799456 s
+      Xi = 9.42164e-07 1
+
+  Velocity field (building): 0.155109 s
+    Uzawa iteration: 0, denok = 2.62002e-13, its = 1
+    Uzawa iteration: 1, denok = 4.56034e-13, its = 1
+    Uzawa iteration: 2, denok = 5.644e-13, its = 1
+    Uzawa iteration: 3, denok = 7.04184e-13, its = 1
+    Uzawa iteration: 4, denok = 6.87086e-13, its = 1
+    Uzawa iteration: 5, denok = 5.74162e-13, its = 1
+    Uzawa iteration: 6, denok = 5.20015e-13, its = 1
+    Uzawa iteration: 7, denok = 5.90035e-13, its = 1
+    Uzawa iteration: 8, denok = 5.05667e-13, its = 1
+    Uzawa iteration: 9, denok = 2.75298e-13, its = 1
+    Uzawa iteration: 10, denok = 2.46127e-13, its = 1
+    Uzawa iteration: 11, denok = 2.65725e-13, its = 1
+    Uzawa iteration: 12, denok = 2.51601e-13, its = 1
+    Uzawa iteration: 13, denok = 2.3571e-13, its = 1
+    Uzawa iteration: 14, denok = 2.33666e-13, its = 1
+    Uzawa iteration: 15, denok = 2.1865e-13, its = 1
+    Uzawa iteration: 16, denok = 2.02612e-13, its = 1
+    Uzawa iteration: 17, denok = 1.88959e-13, its = 1
+    Uzawa iteration: 18, denok = 1.73422e-13, its = 1
+    Uzawa iteration: 19, denok = 1.49046e-13, its = 1
+    Uzawa iteration: 20, denok = 1.18234e-13, its = 1
+    Uzawa iteration: 21, denok = 8.23082e-14, its = 1
+    Uzawa iteration: 22, denok = 6.24068e-14, its = 1
+    Uzawa iteration: 23, denok = 5.54277e-14, its = 1
+    Uzawa iteration: 24, denok = 5.67961e-14, its = 1
+    Uzawa iteration: 25, denok = 5.62517e-14, its = 1
+    Uzawa iteration: 26, denok = 5.34148e-14, its = 1
+    Uzawa iteration: 27, denok = 4.8753e-14, its = 1
+    Uzawa iteration: 28, denok = 4.09318e-14, its = 1
+    Uzawa iteration: 29, denok = 2.97004e-14, its = 1
+    Uzawa iteration: 30, denok = 1.73038e-14, its = 1
+    Uzawa iteration: 31, denok = 1.16883e-14, its = 1
+    Uzawa iteration: 32, denok = 9.93662e-15, its = 1
+    Uzawa iteration: 33, denok = 9.09666e-15, its = 1
+    Uzawa iteration: 34, denok = 7.80398e-15, its = 1
+    Uzawa iteration: 35, denok = 6.35366e-15, its = 1
+    Uzawa iteration: 36, denok = 4.51569e-15, its = 1
+    Uzawa iteration: 37, denok = 2.80138e-15, its = 1
+    Uzawa iteration: 38, denok = 1.37968e-15, its = 1
+    Uzawa iteration: 39, denok = 7.17552e-16, its = 1
+    Velocity field (solution): 1.524849 s
+      Xi = 2.30674e-06 2
+
+  Velocity field (building): 0.162091 s
+    Uzawa iteration: 0, denok = 6.22256e-14, its = 1
+    Uzawa iteration: 1, denok = 1.09997e-13, its = 1
+    Uzawa iteration: 2, denok = 1.17437e-13, its = 1
+    Uzawa iteration: 3, denok = 1.41157e-13, its = 1
+    Uzawa iteration: 4, denok = 1.41766e-13, its = 1
+    Uzawa iteration: 5, denok = 1.15288e-13, its = 1
+    Uzawa iteration: 6, denok = 7.96823e-14, its = 1
+    Uzawa iteration: 7, denok = 7.98716e-14, its = 1
+    Uzawa iteration: 8, denok = 7.74148e-14, its = 1
+    Uzawa iteration: 9, denok = 4.05714e-14, its = 1
+    Uzawa iteration: 10, denok = 4.29295e-14, its = 1
+    Uzawa iteration: 11, denok = 4.6228e-14, its = 1
+    Uzawa iteration: 12, denok = 4.728e-14, its = 1
+    Uzawa iteration: 13, denok = 4.59318e-14, its = 1
+    Uzawa iteration: 14, denok = 4.51207e-14, its = 1
+    Uzawa iteration: 15, denok = 4.12971e-14, its = 1
+    Uzawa iteration: 16, denok = 3.6556e-14, its = 1
+    Uzawa iteration: 17, denok = 3.14078e-14, its = 1
+    Uzawa iteration: 18, denok = 2.73917e-14, its = 1
+    Uzawa iteration: 19, denok = 2.21381e-14, its = 1
+    Uzawa iteration: 20, denok = 1.68223e-14, its = 1
+    Uzawa iteration: 21, denok = 1.31266e-14, its = 1
+    Uzawa iteration: 22, denok = 1.20016e-14, its = 1
+    Uzawa iteration: 23, denok = 1.19446e-14, its = 1
+    Uzawa iteration: 24, denok = 1.21734e-14, its = 1
+    Uzawa iteration: 25, denok = 1.17862e-14, its = 1
+    Uzawa iteration: 26, denok = 1.10837e-14, its = 1
+    Uzawa iteration: 27, denok = 1.01146e-14, its = 1
+    Uzawa iteration: 28, denok = 8.27584e-15, its = 1
+    Uzawa iteration: 29, denok = 5.59299e-15, its = 1
+    Uzawa iteration: 30, denok = 2.57819e-15, its = 1
+    Uzawa iteration: 31, denok = 1.09742e-15, its = 1
+    Uzawa iteration: 32, denok = 5.91645e-16, its = 1
+    Velocity field (solution): 1.367700 s
+      Xi = 2.05538e-06 3
+
+  Velocity field (building): 0.161538 s
+    Uzawa iteration: 0, denok = 2.19652e-14, its = 1
+    Uzawa iteration: 1, denok = 3.77815e-14, its = 1
+    Uzawa iteration: 2, denok = 3.81553e-14, its = 1
+    Uzawa iteration: 3, denok = 4.28897e-14, its = 1
+    Uzawa iteration: 4, denok = 4.08356e-14, its = 1
+    Uzawa iteration: 5, denok = 3.17368e-14, its = 1
+    Uzawa iteration: 6, denok = 2.25532e-14, its = 1
+    Uzawa iteration: 7, denok = 2.22283e-14, its = 1
+    Uzawa iteration: 8, denok = 2.27724e-14, its = 1
+    Uzawa iteration: 9, denok = 1.21116e-14, its = 1
+    Uzawa iteration: 10, denok = 9.79419e-15, its = 1
+    Uzawa iteration: 11, denok = 1.09807e-14, its = 1
+    Uzawa iteration: 12, denok = 1.15507e-14, its = 1
+    Uzawa iteration: 13, denok = 9.84101e-15, its = 1
+    Uzawa iteration: 14, denok = 1.03472e-14, its = 1
+    Uzawa iteration: 15, denok = 1.068e-14, its = 1
+    Uzawa iteration: 16, denok = 1.03163e-14, its = 1
+    Uzawa iteration: 17, denok = 9.67787e-15, its = 1
+    Uzawa iteration: 18, denok = 9.10485e-15, its = 1
+    Uzawa iteration: 19, denok = 8.02594e-15, its = 1
+    Uzawa iteration: 20, denok = 5.74533e-15, its = 1
+    Uzawa iteration: 21, denok = 3.71168e-15, its = 1
+    Uzawa iteration: 22, denok = 3.02681e-15, its = 1
+    Uzawa iteration: 23, denok = 3.18197e-15, its = 1
+    Uzawa iteration: 24, denok = 3.39024e-15, its = 1
+    Uzawa iteration: 25, denok = 3.35905e-15, its = 1
+    Uzawa iteration: 26, denok = 3.20925e-15, its = 1
+    Uzawa iteration: 27, denok = 2.96613e-15, its = 1
+    Uzawa iteration: 28, denok = 2.50925e-15, its = 1
+    Uzawa iteration: 29, denok = 1.88484e-15, its = 1
+    Uzawa iteration: 30, denok = 1.18923e-15, its = 1
+    Uzawa iteration: 31, denok = 7.52082e-16, its = 1
+    Velocity field (solution): 1.313910 s
+      Xi = 1.39692e-06 4
+
+  Velocity field (building): 0.167734 s
+    Uzawa iteration: 0, denok = 9.85555e-15, its = 1
+    Uzawa iteration: 1, denok = 1.60951e-14, its = 1
+    Uzawa iteration: 2, denok = 1.59386e-14, its = 1
+    Uzawa iteration: 3, denok = 1.68296e-14, its = 1
+    Uzawa iteration: 4, denok = 1.47682e-14, its = 1
+    Uzawa iteration: 5, denok = 1.13165e-14, its = 1
+    Uzawa iteration: 6, denok = 8.53538e-15, its = 1
+    Uzawa iteration: 7, denok = 8.34266e-15, its = 1
+    Uzawa iteration: 8, denok = 8.48184e-15, its = 1
+    Uzawa iteration: 9, denok = 5.18817e-15, its = 1
+    Uzawa iteration: 10, denok = 4.10118e-15, its = 1
+    Uzawa iteration: 11, denok = 4.52419e-15, its = 1
+    Uzawa iteration: 12, denok = 4.79667e-15, its = 1
+    Uzawa iteration: 13, denok = 3.79207e-15, its = 1
+    Uzawa iteration: 14, denok = 3.99701e-15, its = 1
+    Uzawa iteration: 15, denok = 4.20607e-15, its = 1
+    Uzawa iteration: 16, denok = 4.06877e-15, its = 1
+    Uzawa iteration: 17, denok = 3.79464e-15, its = 1
+    Uzawa iteration: 18, denok = 3.49171e-15, its = 1
+    Uzawa iteration: 19, denok = 2.95182e-15, its = 1
+    Uzawa iteration: 20, denok = 2.00008e-15, its = 1
+    Uzawa iteration: 21, denok = 1.36044e-15, its = 1
+    Uzawa iteration: 22, denok = 1.12971e-15, its = 1
+    Uzawa iteration: 23, denok = 1.11232e-15, its = 1
+    Uzawa iteration: 24, denok = 1.12117e-15, its = 1
+    Uzawa iteration: 25, denok = 1.08123e-15, its = 1
+    Uzawa iteration: 26, denok = 1.02528e-15, its = 1
+    Uzawa iteration: 27, denok = 9.73833e-16, its = 1
+    Velocity field (solution): 1.205866 s
+      Xi = 8.93359e-07 5
+
+  Velocity field (building): 0.136474 s
+    Uzawa iteration: 0, denok = 4.99272e-15, its = 1
+    Uzawa iteration: 1, denok = 7.80167e-15, its = 1
+    Uzawa iteration: 2, denok = 7.62366e-15, its = 1
+    Uzawa iteration: 3, denok = 7.46173e-15, its = 1
+    Uzawa iteration: 4, denok = 6.05823e-15, its = 1
+    Uzawa iteration: 5, denok = 4.59787e-15, its = 1
+    Uzawa iteration: 6, denok = 3.67017e-15, its = 1
+    Uzawa iteration: 7, denok = 3.63954e-15, its = 1
+    Uzawa iteration: 8, denok = 3.63145e-15, its = 1
+    Uzawa iteration: 9, denok = 2.49674e-15, its = 1
+    Uzawa iteration: 10, denok = 2.09457e-15, its = 1
+    Uzawa iteration: 11, denok = 2.30171e-15, its = 1
+    Uzawa iteration: 12, denok = 2.43981e-15, its = 1
+    Uzawa iteration: 13, denok = 1.91649e-15, its = 1
+    Uzawa iteration: 14, denok = 2.03685e-15, its = 1
+    Uzawa iteration: 15, denok = 2.25883e-15, its = 1
+    Uzawa iteration: 16, denok = 2.26632e-15, its = 1
+    Uzawa iteration: 17, denok = 2.18182e-15, its = 1
+    Uzawa iteration: 18, denok = 1.97413e-15, its = 1
+    Uzawa iteration: 19, denok = 1.51764e-15, its = 1
+    Uzawa iteration: 20, denok = 9.23002e-16, its = 1
+    Velocity field (solution): 0.956960 s
+      Xi = 5.48955e-07 6
+
+  Velocity field (building): 0.164248 s
+    Uzawa iteration: 0, denok = 2.31463e-15, its = 1
+    Uzawa iteration: 1, denok = 3.68443e-15, its = 1
+    Uzawa iteration: 2, denok = 3.53371e-15, its = 1
+    Uzawa iteration: 3, denok = 3.27752e-15, its = 1
+    Uzawa iteration: 4, denok = 2.71917e-15, its = 1
+    Uzawa iteration: 5, denok = 2.17385e-15, its = 1
+    Uzawa iteration: 6, denok = 1.94192e-15, its = 1
+    Uzawa iteration: 7, denok = 2.02268e-15, its = 1
+    Uzawa iteration: 8, denok = 2.03401e-15, its = 1
+    Uzawa iteration: 9, denok = 1.64912e-15, its = 1
+    Uzawa iteration: 10, denok = 1.47844e-15, its = 1
+    Uzawa iteration: 11, denok = 1.49107e-15, its = 1
+    Uzawa iteration: 12, denok = 1.29224e-15, its = 1
+    Uzawa iteration: 13, denok = 7.78453e-16, its = 1
+    Velocity field (solution): 0.666873 s
+      Xi = 1.25373e-07 7
+
+  Velocity field (building): 0.160682 s
+    Uzawa iteration: 0, denok = 2.54081e-15, its = 1
+    Uzawa iteration: 1, denok = 3.61395e-15, its = 1
+    Uzawa iteration: 2, denok = 3.50447e-15, its = 1
+    Uzawa iteration: 3, denok = 3.19547e-15, its = 1
+    Uzawa iteration: 4, denok = 2.76928e-15, its = 1
+    Uzawa iteration: 5, denok = 2.29308e-15, its = 1
+    Uzawa iteration: 6, denok = 2.08902e-15, its = 1
+    Uzawa iteration: 7, denok = 2.248e-15, its = 1
+    Uzawa iteration: 8, denok = 2.11112e-15, its = 1
+    Uzawa iteration: 9, denok = 1.31806e-15, its = 1
+    Uzawa iteration: 10, denok = 1.01535e-15, its = 1
+    Uzawa iteration: 11, denok = 1.0075e-15, its = 1
+    Uzawa iteration: 12, denok = 1.00123e-15, its = 1
+    Uzawa iteration: 13, denok = 7.49315e-16, its = 1
+    Velocity field (solution): 0.675087 s
+      Xi = 1.59315e-07 8
+
+  Velocity field (building): 0.212653 s
+    Uzawa iteration: 0, denok = 1.3691e-15, its = 1
+    Uzawa iteration: 1, denok = 1.7463e-15, its = 1
+    Uzawa iteration: 2, denok = 1.73091e-15, its = 1
+    Uzawa iteration: 3, denok = 1.67701e-15, its = 1
+    Uzawa iteration: 4, denok = 1.56921e-15, its = 1
+    Uzawa iteration: 5, denok = 1.36683e-15, its = 1
+    Uzawa iteration: 6, denok = 1.24519e-15, its = 1
+    Uzawa iteration: 7, denok = 1.25591e-15, its = 1
+    Uzawa iteration: 8, denok = 1.07949e-15, its = 1
+    Uzawa iteration: 9, denok = 7.12436e-16, its = 1
+    Velocity field (solution): 0.571029 s
+      Xi = 4.18482e-08 9
+
+Swarm advection: done
+
+
+
+step = 2, time = 1e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.038719 s
+Thermal (solution): 0.002957 s
+
+Solving Stokes system:
+  Velocity field (building): 0.156633 s
+    Uzawa iteration: 0, denok = 6.55816e-11, its = 1
+    Uzawa iteration: 1, denok = 2.82548e-11, its = 1
+    Uzawa iteration: 2, denok = 8.07611e-12, its = 1
+    Uzawa iteration: 3, denok = 5.50969e-12, its = 1
+    Uzawa iteration: 4, denok = 6.90001e-12, its = 1
+    Uzawa iteration: 5, denok = 6.98696e-12, its = 1
+    Uzawa iteration: 6, denok = 4.94684e-12, its = 1
+    Uzawa iteration: 7, denok = 4.58529e-12, its = 1
+    Uzawa iteration: 8, denok = 4.75956e-12, its = 1
+    Uzawa iteration: 9, denok = 4.64558e-12, its = 1
+    Uzawa iteration: 10, denok = 3.62368e-12, its = 1
+    Uzawa iteration: 11, denok = 2.99049e-12, its = 1
+    Uzawa iteration: 12, denok = 2.57202e-12, its = 1
+    Uzawa iteration: 13, denok = 2.2645e-12, its = 1
+    Uzawa iteration: 14, denok = 1.51126e-12, its = 1
+    Uzawa iteration: 15, denok = 1.26515e-12, its = 1
+    Uzawa iteration: 16, denok = 1.1308e-12, its = 1
+    Uzawa iteration: 17, denok = 1.05382e-12, its = 1
+    Uzawa iteration: 18, denok = 9.56197e-13, its = 1
+    Uzawa iteration: 19, denok = 9.53478e-13, its = 1
+    Uzawa iteration: 20, denok = 9.58099e-13, its = 1
+    Uzawa iteration: 21, denok = 9.04865e-13, its = 1
+    Uzawa iteration: 22, denok = 8.15589e-13, its = 1
+    Uzawa iteration: 23, denok = 7.19564e-13, its = 1
+    Uzawa iteration: 24, denok = 5.903e-13, its = 1
+    Uzawa iteration: 25, denok = 3.74043e-13, its = 1
+    Uzawa iteration: 26, denok = 2.09406e-13, its = 1
+    Uzawa iteration: 27, denok = 1.61459e-13, its = 1
+    Uzawa iteration: 28, denok = 1.57493e-13, its = 1
+    Uzawa iteration: 29, denok = 1.51592e-13, its = 1
+    Uzawa iteration: 30, denok = 1.40945e-13, its = 1
+    Uzawa iteration: 31, denok = 1.23426e-13, its = 1
+    Uzawa iteration: 32, denok = 1.02487e-13, its = 1
+    Uzawa iteration: 33, denok = 7.33788e-14, its = 1
+    Uzawa iteration: 34, denok = 4.33106e-14, its = 1
+    Uzawa iteration: 35, denok = 2.26339e-14, its = 1
+    Uzawa iteration: 36, denok = 1.41925e-14, its = 1
+    Uzawa iteration: 37, denok = 1.06445e-14, its = 1
+    Uzawa iteration: 38, denok = 9.16253e-15, its = 1
+    Uzawa iteration: 39, denok = 7.95217e-15, its = 1
+    Uzawa iteration: 40, denok = 6.7714e-15, its = 1
+    Uzawa iteration: 41, denok = 5.33871e-15, its = 1
+    Uzawa iteration: 42, denok = 3.52774e-15, its = 1
+    Uzawa iteration: 43, denok = 1.76225e-15, its = 1
+    Uzawa iteration: 44, denok = 6.46719e-16, its = 1
+    Velocity field (solution): 1.771820 s
+      Xi = 1.26821e-05 0
+
+  Velocity field (building): 0.296146 s
+    Uzawa iteration: 0, denok = 2.40902e-13, its = 1
+    Uzawa iteration: 1, denok = 4.02536e-13, its = 1
+    Uzawa iteration: 2, denok = 5.47143e-13, its = 1
+    Uzawa iteration: 3, denok = 6.75905e-13, its = 1
+    Uzawa iteration: 4, denok = 6.60855e-13, its = 1
+    Uzawa iteration: 5, denok = 5.75121e-13, its = 1
+    Uzawa iteration: 6, denok = 5.43797e-13, its = 1
+    Uzawa iteration: 7, denok = 5.89716e-13, its = 1
+    Uzawa iteration: 8, denok = 5.15833e-13, its = 1
+    Uzawa iteration: 9, denok = 3.18898e-13, its = 1
+    Uzawa iteration: 10, denok = 2.75751e-13, its = 1
+    Uzawa iteration: 11, denok = 2.99629e-13, its = 1
+    Uzawa iteration: 12, denok = 2.54322e-13, its = 1
+    Uzawa iteration: 13, denok = 1.97768e-13, its = 1
+    Uzawa iteration: 14, denok = 1.96348e-13, its = 1
+    Uzawa iteration: 15, denok = 1.87385e-13, its = 1
+    Uzawa iteration: 16, denok = 1.80327e-13, its = 1
+    Uzawa iteration: 17, denok = 1.66599e-13, its = 1
+    Uzawa iteration: 18, denok = 1.58211e-13, its = 1
+    Uzawa iteration: 19, denok = 1.45051e-13, its = 1
+    Uzawa iteration: 20, denok = 1.28335e-13, its = 1
+    Uzawa iteration: 21, denok = 1.04299e-13, its = 1
+    Uzawa iteration: 22, denok = 7.5165e-14, its = 1
+    Uzawa iteration: 23, denok = 4.39055e-14, its = 1
+    Uzawa iteration: 24, denok = 3.4093e-14, its = 1
+    Uzawa iteration: 25, denok = 3.31225e-14, its = 1
+    Uzawa iteration: 26, denok = 3.26474e-14, its = 1
+    Uzawa iteration: 27, denok = 3.12219e-14, its = 1
+    Uzawa iteration: 28, denok = 2.84272e-14, its = 1
+    Uzawa iteration: 29, denok = 2.47943e-14, its = 1
+    Uzawa iteration: 30, denok = 1.81822e-14, its = 1
+    Uzawa iteration: 31, denok = 1.15489e-14, its = 1
+    Uzawa iteration: 32, denok = 6.29648e-15, its = 1
+    Uzawa iteration: 33, denok = 4.3066e-15, its = 1
+    Uzawa iteration: 34, denok = 3.33193e-15, its = 1
+    Uzawa iteration: 35, denok = 2.70239e-15, its = 1
+    Uzawa iteration: 36, denok = 2.17719e-15, its = 1
+    Uzawa iteration: 37, denok = 1.70063e-15, its = 1
+    Uzawa iteration: 38, denok = 1.21127e-15, its = 1
+    Uzawa iteration: 39, denok = 8.23793e-16, its = 1
+    Velocity field (solution): 1.863648 s
+      Xi = 1.17747e-07 1
+
+  Velocity field (building): 0.179100 s
+    Uzawa iteration: 0, denok = 3.66709e-14, its = 1
+    Uzawa iteration: 1, denok = 6.24633e-14, its = 1
+    Uzawa iteration: 2, denok = 7.95234e-14, its = 1
+    Uzawa iteration: 3, denok = 9.88625e-14, its = 1
+    Uzawa iteration: 4, denok = 9.67308e-14, its = 1
+    Uzawa iteration: 5, denok = 8.08481e-14, its = 1
+    Uzawa iteration: 6, denok = 7.50805e-14, its = 1
+    Uzawa iteration: 7, denok = 8.44835e-14, its = 1
+    Uzawa iteration: 8, denok = 7.25476e-14, its = 1
+    Uzawa iteration: 9, denok = 4.45659e-14, its = 1
+    Uzawa iteration: 10, denok = 3.72186e-14, its = 1
+    Uzawa iteration: 11, denok = 4.04935e-14, its = 1
+    Uzawa iteration: 12, denok = 3.56448e-14, its = 1
+    Uzawa iteration: 13, denok = 2.99607e-14, its = 1
+    Uzawa iteration: 14, denok = 3.13231e-14, its = 1
+    Uzawa iteration: 15, denok = 3.08258e-14, its = 1
+    Uzawa iteration: 16, denok = 2.93972e-14, its = 1
+    Uzawa iteration: 17, denok = 2.82447e-14, its = 1
+    Uzawa iteration: 18, denok = 2.64365e-14, its = 1
+    Uzawa iteration: 19, denok = 2.36531e-14, its = 1
+    Uzawa iteration: 20, denok = 1.90464e-14, its = 1
+    Uzawa iteration: 21, denok = 1.32255e-14, its = 1
+    Uzawa iteration: 22, denok = 9.02273e-15, its = 1
+    Uzawa iteration: 23, denok = 6.32517e-15, its = 1
+    Uzawa iteration: 24, denok = 6.22225e-15, its = 1
+    Uzawa iteration: 25, denok = 6.27085e-15, its = 1
+    Uzawa iteration: 26, denok = 6.1602e-15, its = 1
+    Uzawa iteration: 27, denok = 5.86981e-15, its = 1
+    Uzawa iteration: 28, denok = 5.2582e-15, its = 1
+    Uzawa iteration: 29, denok = 4.32684e-15, its = 1
+    Uzawa iteration: 30, denok = 2.75631e-15, its = 1
+    Uzawa iteration: 31, denok = 1.44489e-15, its = 1
+    Uzawa iteration: 32, denok = 6.85731e-16, its = 1
+    Velocity field (solution): 1.365860 s
+      Xi = 3.34343e-07 2
+
+  Velocity field (building): 0.157541 s
+    Uzawa iteration: 0, denok = 9.12755e-15, its = 1
+    Uzawa iteration: 1, denok = 1.49561e-14, its = 1
+    Uzawa iteration: 2, denok = 1.62907e-14, its = 1
+    Uzawa iteration: 3, denok = 1.92958e-14, its = 1
+    Uzawa iteration: 4, denok = 1.96837e-14, its = 1
+    Uzawa iteration: 5, denok = 1.62716e-14, its = 1
+    Uzawa iteration: 6, denok = 1.25272e-14, its = 1
+    Uzawa iteration: 7, denok = 1.33408e-14, its = 1
+    Uzawa iteration: 8, denok = 1.36915e-14, its = 1
+    Uzawa iteration: 9, denok = 1.05898e-14, its = 1
+    Uzawa iteration: 10, denok = 1.07022e-14, its = 1
+    Uzawa iteration: 11, denok = 1.05964e-14, its = 1
+    Uzawa iteration: 12, denok = 1.02516e-14, its = 1
+    Uzawa iteration: 13, denok = 8.91461e-15, its = 1
+    Uzawa iteration: 14, denok = 8.51894e-15, its = 1
+    Uzawa iteration: 15, denok = 7.95778e-15, its = 1
+    Uzawa iteration: 16, denok = 7.28941e-15, its = 1
+    Uzawa iteration: 17, denok = 6.179e-15, its = 1
+    Uzawa iteration: 18, denok = 5.01056e-15, its = 1
+    Uzawa iteration: 19, denok = 3.87469e-15, its = 1
+    Uzawa iteration: 20, denok = 2.81381e-15, its = 1
+    Uzawa iteration: 21, denok = 2.63776e-15, its = 1
+    Uzawa iteration: 22, denok = 2.69804e-15, its = 1
+    Uzawa iteration: 23, denok = 2.49206e-15, its = 1
+    Uzawa iteration: 24, denok = 2.24876e-15, its = 1
+    Uzawa iteration: 25, denok = 1.8981e-15, its = 1
+    Uzawa iteration: 26, denok = 1.57256e-15, its = 1
+    Uzawa iteration: 27, denok = 1.3478e-15, its = 1
+    Uzawa iteration: 28, denok = 1.17638e-15, its = 1
+    Uzawa iteration: 29, denok = 1.10115e-15, its = 1
+    Uzawa iteration: 30, denok = 1.04532e-15, its = 1
+    Uzawa iteration: 31, denok = 9.56663e-16, its = 1
+    Velocity field (solution): 1.217547 s
+      Xi = 2.74384e-07 3
+
+  Velocity field (building): 0.149280 s
+    Uzawa iteration: 0, denok = 3.36206e-15, its = 1
+    Uzawa iteration: 1, denok = 4.93481e-15, its = 1
+    Uzawa iteration: 2, denok = 5.01095e-15, its = 1
+    Uzawa iteration: 3, denok = 5.24195e-15, its = 1
+    Uzawa iteration: 4, denok = 5.10103e-15, its = 1
+    Uzawa iteration: 5, denok = 4.08472e-15, its = 1
+    Uzawa iteration: 6, denok = 2.93417e-15, its = 1
+    Uzawa iteration: 7, denok = 3.00675e-15, its = 1
+    Uzawa iteration: 8, denok = 3.35898e-15, its = 1
+    Uzawa iteration: 9, denok = 2.9047e-15, its = 1
+    Uzawa iteration: 10, denok = 3.18386e-15, its = 1
+    Uzawa iteration: 11, denok = 3.2018e-15, its = 1
+    Uzawa iteration: 12, denok = 3.1029e-15, its = 1
+    Uzawa iteration: 13, denok = 2.68952e-15, its = 1
+    Uzawa iteration: 14, denok = 2.42563e-15, its = 1
+    Uzawa iteration: 15, denok = 2.21375e-15, its = 1
+    Uzawa iteration: 16, denok = 2.13721e-15, its = 1
+    Uzawa iteration: 17, denok = 2.29351e-15, its = 1
+    Uzawa iteration: 18, denok = 2.34716e-15, its = 1
+    Uzawa iteration: 19, denok = 2.02698e-15, its = 1
+    Uzawa iteration: 20, denok = 1.45387e-15, its = 1
+    Uzawa iteration: 21, denok = 1.00883e-15, its = 1
+    Uzawa iteration: 22, denok = 7.79285e-16, its = 1
+    Velocity field (solution): 1.045655 s
+      Xi = 2.73099e-07 4
+
+  Velocity field (building): 0.169475 s
+    Uzawa iteration: 0, denok = 1.26789e-15, its = 1
+    Uzawa iteration: 1, denok = 1.716e-15, its = 1
+    Uzawa iteration: 2, denok = 1.70675e-15, its = 1
+    Uzawa iteration: 3, denok = 1.69383e-15, its = 1
+    Uzawa iteration: 4, denok = 1.55945e-15, its = 1
+    Uzawa iteration: 5, denok = 1.2706e-15, its = 1
+    Uzawa iteration: 6, denok = 9.85105e-16, its = 1
+    Velocity field (solution): 0.353105 s
+      Xi = 6.59201e-08 5
+
+Swarm advection: done
+
+
+
+step = 3, time = 1.5e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.054499 s
+Thermal (solution): 0.001545 s
+
+Solving Stokes system:
+  Velocity field (building): 0.168103 s
+    Uzawa iteration: 0, denok = 4.43128e-11, its = 1
+    Uzawa iteration: 1, denok = 1.8656e-11, its = 1
+    Uzawa iteration: 2, denok = 5.22962e-12, its = 1
+    Uzawa iteration: 3, denok = 3.58694e-12, its = 1
+    Uzawa iteration: 4, denok = 4.53454e-12, its = 1
+    Uzawa iteration: 5, denok = 4.58352e-12, its = 1
+    Uzawa iteration: 6, denok = 3.19753e-12, its = 1
+    Uzawa iteration: 7, denok = 2.96458e-12, its = 1
+    Uzawa iteration: 8, denok = 3.08409e-12, its = 1
+    Uzawa iteration: 9, denok = 3.03255e-12, its = 1
+    Uzawa iteration: 10, denok = 2.39824e-12, its = 1
+    Uzawa iteration: 11, denok = 2.01078e-12, its = 1
+    Uzawa iteration: 12, denok = 1.74744e-12, its = 1
+    Uzawa iteration: 13, denok = 1.54022e-12, its = 1
+    Uzawa iteration: 14, denok = 1.02512e-12, its = 1
+    Uzawa iteration: 15, denok = 8.49511e-13, its = 1
+    Uzawa iteration: 16, denok = 7.5918e-13, its = 1
+    Uzawa iteration: 17, denok = 7.07603e-13, its = 1
+    Uzawa iteration: 18, denok = 6.4721e-13, its = 1
+    Uzawa iteration: 19, denok = 6.48535e-13, its = 1
+    Uzawa iteration: 20, denok = 6.5355e-13, its = 1
+    Uzawa iteration: 21, denok = 6.17899e-13, its = 1
+    Uzawa iteration: 22, denok = 5.57997e-13, its = 1
+    Uzawa iteration: 23, denok = 4.93425e-13, its = 1
+    Uzawa iteration: 24, denok = 4.05649e-13, its = 1
+    Uzawa iteration: 25, denok = 2.58843e-13, its = 1
+    Uzawa iteration: 26, denok = 1.4755e-13, its = 1
+    Uzawa iteration: 27, denok = 1.154e-13, its = 1
+    Uzawa iteration: 28, denok = 1.13205e-13, its = 1
+    Uzawa iteration: 29, denok = 1.09205e-13, its = 1
+    Uzawa iteration: 30, denok = 1.01779e-13, its = 1
+    Uzawa iteration: 31, denok = 8.92557e-14, its = 1
+    Uzawa iteration: 32, denok = 7.39913e-14, its = 1
+    Uzawa iteration: 33, denok = 5.31254e-14, its = 1
+    Uzawa iteration: 34, denok = 3.1565e-14, its = 1
+    Uzawa iteration: 35, denok = 1.67739e-14, its = 1
+    Uzawa iteration: 36, denok = 1.06216e-14, its = 1
+    Uzawa iteration: 37, denok = 8.11941e-15, its = 1
+    Uzawa iteration: 38, denok = 7.1398e-15, its = 1
+    Uzawa iteration: 39, denok = 6.24089e-15, its = 1
+    Uzawa iteration: 40, denok = 5.32674e-15, its = 1
+    Uzawa iteration: 41, denok = 4.20237e-15, its = 1
+    Uzawa iteration: 42, denok = 2.71402e-15, its = 1
+    Uzawa iteration: 43, denok = 1.27582e-15, its = 1
+    Uzawa iteration: 44, denok = 4.51552e-16, its = 1
+    Velocity field (solution): 1.770907 s
+      Xi = 1.05301e-05 0
+
+  Velocity field (building): 0.159150 s
+    Uzawa iteration: 0, denok = 1.61423e-13, its = 1
+    Uzawa iteration: 1, denok = 2.70617e-13, its = 1
+    Uzawa iteration: 2, denok = 3.64729e-13, its = 1
+    Uzawa iteration: 3, denok = 4.52872e-13, its = 1
+    Uzawa iteration: 4, denok = 4.43832e-13, its = 1
+    Uzawa iteration: 5, denok = 3.84497e-13, its = 1
+    Uzawa iteration: 6, denok = 3.64779e-13, its = 1
+    Uzawa iteration: 7, denok = 3.9702e-13, its = 1
+    Uzawa iteration: 8, denok = 3.46781e-13, its = 1
+    Uzawa iteration: 9, denok = 2.20371e-13, its = 1
+    Uzawa iteration: 10, denok = 1.918e-13, its = 1
+    Uzawa iteration: 11, denok = 2.07478e-13, its = 1
+    Uzawa iteration: 12, denok = 1.7536e-13, its = 1
+    Uzawa iteration: 13, denok = 1.33127e-13, its = 1
+    Uzawa iteration: 14, denok = 1.33352e-13, its = 1
+    Uzawa iteration: 15, denok = 1.27286e-13, its = 1
+    Uzawa iteration: 16, denok = 1.23438e-13, its = 1
+    Uzawa iteration: 17, denok = 1.14232e-13, its = 1
+    Uzawa iteration: 18, denok = 1.08631e-13, its = 1
+    Uzawa iteration: 19, denok = 9.99989e-14, its = 1
+    Uzawa iteration: 20, denok = 8.87613e-14, its = 1
+    Uzawa iteration: 21, denok = 7.19783e-14, its = 1
+    Uzawa iteration: 22, denok = 5.22743e-14, its = 1
+    Uzawa iteration: 23, denok = 3.07511e-14, its = 1
+    Uzawa iteration: 24, denok = 2.34031e-14, its = 1
+    Uzawa iteration: 25, denok = 2.27776e-14, its = 1
+    Uzawa iteration: 26, denok = 2.24887e-14, its = 1
+    Uzawa iteration: 27, denok = 2.15725e-14, its = 1
+    Uzawa iteration: 28, denok = 1.96328e-14, its = 1
+    Uzawa iteration: 29, denok = 1.70764e-14, its = 1
+    Uzawa iteration: 30, denok = 1.26514e-14, its = 1
+    Uzawa iteration: 31, denok = 8.10198e-15, its = 1
+    Uzawa iteration: 32, denok = 4.46773e-15, its = 1
+    Uzawa iteration: 33, denok = 3.09265e-15, its = 1
+    Uzawa iteration: 34, denok = 2.40204e-15, its = 1
+    Uzawa iteration: 35, denok = 1.96823e-15, its = 1
+    Uzawa iteration: 36, denok = 1.60956e-15, its = 1
+    Uzawa iteration: 37, denok = 1.25745e-15, its = 1
+    Uzawa iteration: 38, denok = 9.00956e-16, its = 1
+    Velocity field (solution): 1.614599 s
+      Xi = 1.29143e-07 1
+
+  Velocity field (building): 0.158903 s
+    Uzawa iteration: 0, denok = 2.52436e-14, its = 1
+    Uzawa iteration: 1, denok = 4.25536e-14, its = 1
+    Uzawa iteration: 2, denok = 5.4471e-14, its = 1
+    Uzawa iteration: 3, denok = 6.78988e-14, its = 1
+    Uzawa iteration: 4, denok = 6.66294e-14, its = 1
+    Uzawa iteration: 5, denok = 5.52787e-14, its = 1
+    Uzawa iteration: 6, denok = 5.24012e-14, its = 1
+    Uzawa iteration: 7, denok = 5.81489e-14, its = 1
+    Uzawa iteration: 8, denok = 4.96031e-14, its = 1
+    Uzawa iteration: 9, denok = 3.29791e-14, its = 1
+    Uzawa iteration: 10, denok = 2.84035e-14, its = 1
+    Uzawa iteration: 11, denok = 3.12236e-14, its = 1
+    Uzawa iteration: 12, denok = 2.51488e-14, its = 1
+    Uzawa iteration: 13, denok = 2.0449e-14, its = 1
+    Uzawa iteration: 14, denok = 2.17333e-14, its = 1
+    Uzawa iteration: 15, denok = 2.16618e-14, its = 1
+    Uzawa iteration: 16, denok = 2.08742e-14, its = 1
+    Uzawa iteration: 17, denok = 2.01833e-14, its = 1
+    Uzawa iteration: 18, denok = 1.89386e-14, its = 1
+    Uzawa iteration: 19, denok = 1.7028e-14, its = 1
+    Uzawa iteration: 20, denok = 1.39242e-14, its = 1
+    Uzawa iteration: 21, denok = 1.00247e-14, its = 1
+    Uzawa iteration: 22, denok = 6.87607e-15, its = 1
+    Uzawa iteration: 23, denok = 4.56121e-15, its = 1
+    Uzawa iteration: 24, denok = 4.38219e-15, its = 1
+    Uzawa iteration: 25, denok = 4.40348e-15, its = 1
+    Uzawa iteration: 26, denok = 4.34288e-15, its = 1
+    Uzawa iteration: 27, denok = 4.12356e-15, its = 1
+    Uzawa iteration: 28, denok = 3.67944e-15, its = 1
+    Uzawa iteration: 29, denok = 3.04677e-15, its = 1
+    Uzawa iteration: 30, denok = 2.07645e-15, its = 1
+    Uzawa iteration: 31, denok = 1.2859e-15, its = 1
+    Uzawa iteration: 32, denok = 7.82418e-16, its = 1
+    Velocity field (solution): 1.355308 s
+      Xi = 2.48562e-07 2
+
+  Velocity field (building): 0.181518 s
+    Uzawa iteration: 0, denok = 6.27173e-15, its = 1
+    Uzawa iteration: 1, denok = 9.95194e-15, its = 1
+    Uzawa iteration: 2, denok = 1.09254e-14, its = 1
+    Uzawa iteration: 3, denok = 1.31191e-14, its = 1
+    Uzawa iteration: 4, denok = 1.33298e-14, its = 1
+    Uzawa iteration: 5, denok = 1.073e-14, its = 1
+    Uzawa iteration: 6, denok = 9.08382e-15, its = 1
+    Uzawa iteration: 7, denok = 9.73403e-15, its = 1
+    Uzawa iteration: 8, denok = 8.98519e-15, its = 1
+    Uzawa iteration: 9, denok = 6.11456e-15, its = 1
+    Uzawa iteration: 10, denok = 5.6136e-15, its = 1
+    Uzawa iteration: 11, denok = 6.30012e-15, its = 1
+    Uzawa iteration: 12, denok = 6.2004e-15, its = 1
+    Uzawa iteration: 13, denok = 6.11658e-15, its = 1
+    Uzawa iteration: 14, denok = 6.46911e-15, its = 1
+    Uzawa iteration: 15, denok = 6.30368e-15, its = 1
+    Uzawa iteration: 16, denok = 5.90275e-15, its = 1
+    Uzawa iteration: 17, denok = 5.15456e-15, its = 1
+    Uzawa iteration: 18, denok = 4.34943e-15, its = 1
+    Uzawa iteration: 19, denok = 3.50526e-15, its = 1
+    Uzawa iteration: 20, denok = 2.50503e-15, its = 1
+    Uzawa iteration: 21, denok = 1.86607e-15, its = 1
+    Uzawa iteration: 22, denok = 1.64928e-15, its = 1
+    Uzawa iteration: 23, denok = 1.43631e-15, its = 1
+    Uzawa iteration: 24, denok = 1.34181e-15, its = 1
+    Uzawa iteration: 25, denok = 1.20662e-15, its = 1
+    Uzawa iteration: 26, denok = 1.08181e-15, its = 1
+    Uzawa iteration: 27, denok = 9.61535e-16, its = 1
+    Velocity field (solution): 1.102332 s
+      Xi = 2.76852e-07 3
+
+  Velocity field (building): 0.155284 s
+    Uzawa iteration: 0, denok = 2.04714e-15, its = 1
+    Uzawa iteration: 1, denok = 2.87354e-15, its = 1
+    Uzawa iteration: 2, denok = 2.97829e-15, its = 1
+    Uzawa iteration: 3, denok = 3.24272e-15, its = 1
+    Uzawa iteration: 4, denok = 3.29636e-15, its = 1
+    Uzawa iteration: 5, denok = 2.58939e-15, its = 1
+    Uzawa iteration: 6, denok = 1.87332e-15, its = 1
+    Uzawa iteration: 7, denok = 1.90943e-15, its = 1
+    Uzawa iteration: 8, denok = 2.04236e-15, its = 1
+    Uzawa iteration: 9, denok = 1.72763e-15, its = 1
+    Uzawa iteration: 10, denok = 1.88151e-15, its = 1
+    Uzawa iteration: 11, denok = 2.24032e-15, its = 1
+    Uzawa iteration: 12, denok = 2.41267e-15, its = 1
+    Uzawa iteration: 13, denok = 2.31179e-15, its = 1
+    Uzawa iteration: 14, denok = 2.17295e-15, its = 1
+    Uzawa iteration: 15, denok = 1.88832e-15, its = 1
+    Uzawa iteration: 16, denok = 1.6632e-15, its = 1
+    Uzawa iteration: 17, denok = 1.41148e-15, its = 1
+    Uzawa iteration: 18, denok = 1.17073e-15, its = 1
+    Uzawa iteration: 19, denok = 9.09147e-16, its = 1
+    Velocity field (solution): 0.830952 s
+      Xi = 2.97221e-07 4
+
+  Velocity field (building): 0.154555 s
+    Uzawa iteration: 0, denok = 9.87849e-16, its = 1
+    Velocity field (solution): 0.155176 s
+      Xi = 3.4937e-08 5
+
+Swarm advection: done
+
+
+
+step = 4, time = 2e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.041523 s
+Thermal (solution): 0.001501 s
+
+Solving Stokes system:
+  Velocity field (building): 0.150731 s
+    Uzawa iteration: 0, denok = 3.52162e-11, its = 1
+    Uzawa iteration: 1, denok = 1.44885e-11, its = 1
+    Uzawa iteration: 2, denok = 3.98188e-12, its = 1
+    Uzawa iteration: 3, denok = 2.73746e-12, its = 1
+    Uzawa iteration: 4, denok = 3.47892e-12, its = 1
+    Uzawa iteration: 5, denok = 3.51813e-12, its = 1
+    Uzawa iteration: 6, denok = 2.41614e-12, its = 1
+    Uzawa iteration: 7, denok = 2.24031e-12, its = 1
+    Uzawa iteration: 8, denok = 2.33513e-12, its = 1
+    Uzawa iteration: 9, denok = 2.31092e-12, its = 1
+    Uzawa iteration: 10, denok = 1.85757e-12, its = 1
+    Uzawa iteration: 11, denok = 1.57422e-12, its = 1
+    Uzawa iteration: 12, denok = 1.37671e-12, its = 1
+    Uzawa iteration: 13, denok = 1.21538e-12, its = 1
+    Uzawa iteration: 14, denok = 8.01972e-13, its = 1
+    Uzawa iteration: 15, denok = 6.44033e-13, its = 1
+    Uzawa iteration: 16, denok = 5.64178e-13, its = 1
+    Uzawa iteration: 17, denok = 5.22512e-13, its = 1
+    Uzawa iteration: 18, denok = 4.77878e-13, its = 1
+    Uzawa iteration: 19, denok = 4.81351e-13, its = 1
+    Uzawa iteration: 20, denok = 4.87878e-13, its = 1
+    Uzawa iteration: 21, denok = 4.6339e-13, its = 1
+    Uzawa iteration: 22, denok = 4.22392e-13, its = 1
+    Uzawa iteration: 23, denok = 3.77332e-13, its = 1
+    Uzawa iteration: 24, denok = 3.16117e-13, its = 1
+    Uzawa iteration: 25, denok = 2.04889e-13, its = 1
+    Uzawa iteration: 26, denok = 1.17295e-13, its = 1
+    Uzawa iteration: 27, denok = 8.70795e-14, its = 1
+    Uzawa iteration: 28, denok = 8.38245e-14, its = 1
+    Uzawa iteration: 29, denok = 8.00581e-14, its = 1
+    Uzawa iteration: 30, denok = 7.43994e-14, its = 1
+    Uzawa iteration: 31, denok = 6.53217e-14, its = 1
+    Uzawa iteration: 32, denok = 5.44074e-14, its = 1
+    Uzawa iteration: 33, denok = 3.96828e-14, its = 1
+    Uzawa iteration: 34, denok = 2.45796e-14, its = 1
+    Uzawa iteration: 35, denok = 1.33106e-14, its = 1
+    Uzawa iteration: 36, denok = 8.21746e-15, its = 1
+    Uzawa iteration: 37, denok = 6.11485e-15, its = 1
+    Uzawa iteration: 38, denok = 5.43909e-15, its = 1
+    Uzawa iteration: 39, denok = 4.79408e-15, its = 1
+    Uzawa iteration: 40, denok = 4.11487e-15, its = 1
+    Uzawa iteration: 41, denok = 3.23965e-15, its = 1
+    Uzawa iteration: 42, denok = 2.07952e-15, its = 1
+    Uzawa iteration: 43, denok = 9.68409e-16, its = 1
+    Velocity field (solution): 1.658394 s
+      Xi = 1.10988e-05 0
+
+  Velocity field (building): 0.151971 s
+    Uzawa iteration: 0, denok = 1.25601e-13, its = 1
+    Uzawa iteration: 1, denok = 2.10513e-13, its = 1
+    Uzawa iteration: 2, denok = 2.81088e-13, its = 1
+    Uzawa iteration: 3, denok = 3.50985e-13, its = 1
+    Uzawa iteration: 4, denok = 3.44745e-13, its = 1
+    Uzawa iteration: 5, denok = 2.9866e-13, its = 1
+    Uzawa iteration: 6, denok = 2.83747e-13, its = 1
+    Uzawa iteration: 7, denok = 3.08413e-13, its = 1
+    Uzawa iteration: 8, denok = 2.70573e-13, its = 1
+    Uzawa iteration: 9, denok = 1.74083e-13, its = 1
+    Uzawa iteration: 10, denok = 1.51504e-13, its = 1
+    Uzawa iteration: 11, denok = 1.64301e-13, its = 1
+    Uzawa iteration: 12, denok = 1.38505e-13, its = 1
+    Uzawa iteration: 13, denok = 1.04821e-13, its = 1
+    Uzawa iteration: 14, denok = 1.06613e-13, its = 1
+    Uzawa iteration: 15, denok = 1.01941e-13, its = 1
+    Uzawa iteration: 16, denok = 9.96439e-14, its = 1
+    Uzawa iteration: 17, denok = 9.24282e-14, its = 1
+    Uzawa iteration: 18, denok = 8.7888e-14, its = 1
+    Uzawa iteration: 19, denok = 8.09858e-14, its = 1
+    Uzawa iteration: 20, denok = 7.16754e-14, its = 1
+    Uzawa iteration: 21, denok = 5.77761e-14, its = 1
+    Uzawa iteration: 22, denok = 4.13789e-14, its = 1
+    Uzawa iteration: 23, denok = 2.3809e-14, its = 1
+    Uzawa iteration: 24, denok = 1.74829e-14, its = 1
+    Uzawa iteration: 25, denok = 1.67827e-14, its = 1
+    Uzawa iteration: 26, denok = 1.676e-14, its = 1
+    Uzawa iteration: 27, denok = 1.62498e-14, its = 1
+    Uzawa iteration: 28, denok = 1.49565e-14, its = 1
+    Uzawa iteration: 29, denok = 1.316e-14, its = 1
+    Uzawa iteration: 30, denok = 1.00039e-14, its = 1
+    Uzawa iteration: 31, denok = 6.4724e-15, its = 1
+    Uzawa iteration: 32, denok = 3.22945e-15, its = 1
+    Uzawa iteration: 33, denok = 1.79088e-15, its = 1
+    Uzawa iteration: 34, denok = 1.08542e-15, its = 1
+    Uzawa iteration: 35, denok = 7.85277e-16, its = 1
+    Velocity field (solution): 1.465881 s
+      Xi = 1.99409e-07 1
+
+  Velocity field (building): 0.178911 s
+    Uzawa iteration: 0, denok = 1.97494e-14, its = 1
+    Uzawa iteration: 1, denok = 3.31186e-14, its = 1
+    Uzawa iteration: 2, denok = 4.27488e-14, its = 1
+    Uzawa iteration: 3, denok = 5.32753e-14, its = 1
+    Uzawa iteration: 4, denok = 5.22695e-14, its = 1
+    Uzawa iteration: 5, denok = 4.34165e-14, its = 1
+    Uzawa iteration: 6, denok = 4.1613e-14, its = 1
+    Uzawa iteration: 7, denok = 4.64009e-14, its = 1
+    Uzawa iteration: 8, denok = 3.9862e-14, its = 1
+    Uzawa iteration: 9, denok = 2.70865e-14, its = 1
+    Uzawa iteration: 10, denok = 2.37926e-14, its = 1
+    Uzawa iteration: 11, denok = 2.63389e-14, its = 1
+    Uzawa iteration: 12, denok = 2.04832e-14, its = 1
+    Uzawa iteration: 13, denok = 1.64041e-14, its = 1
+    Uzawa iteration: 14, denok = 1.75774e-14, its = 1
+    Uzawa iteration: 15, denok = 1.75575e-14, its = 1
+    Uzawa iteration: 16, denok = 1.69546e-14, its = 1
+    Uzawa iteration: 17, denok = 1.63757e-14, its = 1
+    Uzawa iteration: 18, denok = 1.52431e-14, its = 1
+    Uzawa iteration: 19, denok = 1.36299e-14, its = 1
+    Uzawa iteration: 20, denok = 1.14879e-14, its = 1
+    Uzawa iteration: 21, denok = 8.31145e-15, its = 1
+    Uzawa iteration: 22, denok = 5.7955e-15, its = 1
+    Uzawa iteration: 23, denok = 3.84715e-15, its = 1
+    Uzawa iteration: 24, denok = 3.54871e-15, its = 1
+    Uzawa iteration: 25, denok = 3.54566e-15, its = 1
+    Uzawa iteration: 26, denok = 3.45332e-15, its = 1
+    Uzawa iteration: 27, denok = 3.25973e-15, its = 1
+    Uzawa iteration: 28, denok = 2.87741e-15, its = 1
+    Uzawa iteration: 29, denok = 2.3855e-15, its = 1
+    Uzawa iteration: 30, denok = 1.68269e-15, its = 1
+    Uzawa iteration: 31, denok = 1.20311e-15, its = 1
+    Uzawa iteration: 32, denok = 9.22133e-16, its = 1
+    Velocity field (solution): 1.401267 s
+      Xi = 1.5091e-07 2
+
+  Velocity field (building): 0.148102 s
+    Uzawa iteration: 0, denok = 4.92124e-15, its = 1
+    Uzawa iteration: 1, denok = 7.63323e-15, its = 1
+    Uzawa iteration: 2, denok = 8.42668e-15, its = 1
+    Uzawa iteration: 3, denok = 1.01761e-14, its = 1
+    Uzawa iteration: 4, denok = 1.02483e-14, its = 1
+    Uzawa iteration: 5, denok = 8.27148e-15, its = 1
+    Uzawa iteration: 6, denok = 7.41674e-15, its = 1
+    Uzawa iteration: 7, denok = 8.00998e-15, its = 1
+    Uzawa iteration: 8, denok = 7.24061e-15, its = 1
+    Uzawa iteration: 9, denok = 5.06988e-15, its = 1
+    Uzawa iteration: 10, denok = 4.46406e-15, its = 1
+    Uzawa iteration: 11, denok = 4.97584e-15, its = 1
+    Uzawa iteration: 12, denok = 4.69695e-15, its = 1
+    Uzawa iteration: 13, denok = 4.85586e-15, its = 1
+    Uzawa iteration: 14, denok = 5.4205e-15, its = 1
+    Uzawa iteration: 15, denok = 5.34434e-15, its = 1
+    Uzawa iteration: 16, denok = 5.01009e-15, its = 1
+    Uzawa iteration: 17, denok = 4.40175e-15, its = 1
+    Uzawa iteration: 18, denok = 3.736e-15, its = 1
+    Uzawa iteration: 19, denok = 2.98751e-15, its = 1
+    Uzawa iteration: 20, denok = 2.21795e-15, its = 1
+    Uzawa iteration: 21, denok = 1.81301e-15, its = 1
+    Uzawa iteration: 22, denok = 1.67498e-15, its = 1
+    Uzawa iteration: 23, denok = 1.43013e-15, its = 1
+    Uzawa iteration: 24, denok = 1.21142e-15, its = 1
+    Uzawa iteration: 25, denok = 9.80616e-16, its = 1
+    Velocity field (solution): 1.117602 s
+      Xi = 2.25468e-07 3
+
+  Velocity field (building): 0.171336 s
+    Uzawa iteration: 0, denok = 1.63359e-15, its = 1
+    Uzawa iteration: 1, denok = 2.15205e-15, its = 1
+    Uzawa iteration: 2, denok = 2.20338e-15, its = 1
+    Uzawa iteration: 3, denok = 2.3843e-15, its = 1
+    Uzawa iteration: 4, denok = 2.37903e-15, its = 1
+    Uzawa iteration: 5, denok = 1.9094e-15, its = 1
+    Uzawa iteration: 6, denok = 1.58099e-15, its = 1
+    Uzawa iteration: 7, denok = 1.62185e-15, its = 1
+    Uzawa iteration: 8, denok = 1.55203e-15, its = 1
+    Uzawa iteration: 9, denok = 1.26993e-15, its = 1
+    Uzawa iteration: 10, denok = 1.29927e-15, its = 1
+    Uzawa iteration: 11, denok = 1.56212e-15, its = 1
+    Uzawa iteration: 12, denok = 1.64013e-15, its = 1
+    Uzawa iteration: 13, denok = 1.6176e-15, its = 1
+    Uzawa iteration: 14, denok = 1.76901e-15, its = 1
+    Uzawa iteration: 15, denok = 1.71958e-15, its = 1
+    Uzawa iteration: 16, denok = 1.58194e-15, its = 1
+    Uzawa iteration: 17, denok = 1.32547e-15, its = 1
+    Uzawa iteration: 18, denok = 1.11159e-15, its = 1
+    Uzawa iteration: 19, denok = 8.10981e-16, its = 1
+    Velocity field (solution): 0.852787 s
+      Xi = 2.73237e-07 4
+
+  Velocity field (building): 0.203761 s
+    Uzawa iteration: 0, denok = 8.29299e-16, its = 1
+    Velocity field (solution): 0.160559 s
+      Xi = 2.92044e-08 5
+
+Swarm advection: done
+
+
+
+step = 5, time = 2.5e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.050313 s
+Thermal (solution): 0.005139 s
+
+Solving Stokes system:
+  Velocity field (building): 0.150403 s
+    Uzawa iteration: 0, denok = 2.85172e-11, its = 1
+    Uzawa iteration: 1, denok = 1.14528e-11, its = 1
+    Uzawa iteration: 2, denok = 3.09172e-12, its = 1
+    Uzawa iteration: 3, denok = 2.12389e-12, its = 1
+    Uzawa iteration: 4, denok = 2.7134e-12, its = 1
+    Uzawa iteration: 5, denok = 2.74505e-12, its = 1
+    Uzawa iteration: 6, denok = 1.84712e-12, its = 1
+    Uzawa iteration: 7, denok = 1.71339e-12, its = 1
+    Uzawa iteration: 8, denok = 1.79106e-12, its = 1
+    Uzawa iteration: 9, denok = 1.77659e-12, its = 1
+    Uzawa iteration: 10, denok = 1.45038e-12, its = 1
+    Uzawa iteration: 11, denok = 1.24989e-12, its = 1
+    Uzawa iteration: 12, denok = 1.10635e-12, its = 1
+    Uzawa iteration: 13, denok = 9.78455e-13, its = 1
+    Uzawa iteration: 14, denok = 6.40078e-13, its = 1
+    Uzawa iteration: 15, denok = 5.01796e-13, its = 1
+    Uzawa iteration: 16, denok = 4.34818e-13, its = 1
+    Uzawa iteration: 17, denok = 4.01017e-13, its = 1
+    Uzawa iteration: 18, denok = 3.68159e-13, its = 1
+    Uzawa iteration: 19, denok = 3.73543e-13, its = 1
+    Uzawa iteration: 20, denok = 3.80681e-13, its = 1
+    Uzawa iteration: 21, denok = 3.62394e-13, its = 1
+    Uzawa iteration: 22, denok = 3.30752e-13, its = 1
+    Uzawa iteration: 23, denok = 2.97518e-13, its = 1
+    Uzawa iteration: 24, denok = 2.50424e-13, its = 1
+    Uzawa iteration: 25, denok = 1.60988e-13, its = 1
+    Uzawa iteration: 26, denok = 9.05256e-14, its = 1
+    Uzawa iteration: 27, denok = 6.54152e-14, its = 1
+    Uzawa iteration: 28, denok = 6.20362e-14, its = 1
+    Uzawa iteration: 29, denok = 5.89737e-14, its = 1
+    Uzawa iteration: 30, denok = 5.50158e-14, its = 1
+    Uzawa iteration: 31, denok = 4.87764e-14, its = 1
+    Uzawa iteration: 32, denok = 4.09946e-14, its = 1
+    Uzawa iteration: 33, denok = 3.0582e-14, its = 1
+    Uzawa iteration: 34, denok = 1.95704e-14, its = 1
+    Uzawa iteration: 35, denok = 1.06893e-14, its = 1
+    Uzawa iteration: 36, denok = 6.21789e-15, its = 1
+    Uzawa iteration: 37, denok = 4.35704e-15, its = 1
+    Uzawa iteration: 38, denok = 3.85649e-15, its = 1
+    Uzawa iteration: 39, denok = 3.41087e-15, its = 1
+    Uzawa iteration: 40, denok = 2.94219e-15, its = 1
+    Uzawa iteration: 41, denok = 2.33993e-15, its = 1
+    Uzawa iteration: 42, denok = 1.5373e-15, its = 1
+    Uzawa iteration: 43, denok = 7.42847e-16, its = 1
+    Velocity field (solution): 1.695668 s
+      Xi = 1.13167e-05 0
+
+  Velocity field (building): 0.154473 s
+    Uzawa iteration: 0, denok = 9.94492e-14, its = 1
+    Uzawa iteration: 1, denok = 1.67289e-13, its = 1
+    Uzawa iteration: 2, denok = 2.21368e-13, its = 1
+    Uzawa iteration: 3, denok = 2.78347e-13, its = 1
+    Uzawa iteration: 4, denok = 2.73592e-13, its = 1
+    Uzawa iteration: 5, denok = 2.36359e-13, its = 1
+    Uzawa iteration: 6, denok = 2.2492e-13, its = 1
+    Uzawa iteration: 7, denok = 2.44849e-13, its = 1
+    Uzawa iteration: 8, denok = 2.15896e-13, its = 1
+    Uzawa iteration: 9, denok = 1.41796e-13, its = 1
+    Uzawa iteration: 10, denok = 1.24286e-13, its = 1
+    Uzawa iteration: 11, denok = 1.33911e-13, its = 1
+    Uzawa iteration: 12, denok = 1.11276e-13, its = 1
+    Uzawa iteration: 13, denok = 8.32518e-14, its = 1
+    Uzawa iteration: 14, denok = 8.53304e-14, its = 1
+    Uzawa iteration: 15, denok = 8.17474e-14, its = 1
+    Uzawa iteration: 16, denok = 8.03672e-14, its = 1
+    Uzawa iteration: 17, denok = 7.46879e-14, its = 1
+    Uzawa iteration: 18, denok = 7.11178e-14, its = 1
+    Uzawa iteration: 19, denok = 6.55737e-14, its = 1
+    Uzawa iteration: 20, denok = 5.80041e-14, its = 1
+    Uzawa iteration: 21, denok = 4.65366e-14, its = 1
+    Uzawa iteration: 22, denok = 3.28076e-14, its = 1
+    Uzawa iteration: 23, denok = 1.88663e-14, its = 1
+    Uzawa iteration: 24, denok = 1.40591e-14, its = 1
+    Uzawa iteration: 25, denok = 1.36356e-14, its = 1
+    Uzawa iteration: 26, denok = 1.36149e-14, its = 1
+    Uzawa iteration: 27, denok = 1.31887e-14, its = 1
+    Uzawa iteration: 28, denok = 1.21341e-14, its = 1
+    Uzawa iteration: 29, denok = 1.05493e-14, its = 1
+    Uzawa iteration: 30, denok = 7.95035e-15, its = 1
+    Uzawa iteration: 31, denok = 5.11765e-15, its = 1
+    Uzawa iteration: 32, denok = 2.49364e-15, its = 1
+    Uzawa iteration: 33, denok = 1.38832e-15, its = 1
+    Uzawa iteration: 34, denok = 8.62741e-16, its = 1
+    Velocity field (solution): 1.447252 s
+      Xi = 2.38182e-07 1
+
+  Velocity field (building): 0.164806 s
+    Uzawa iteration: 0, denok = 1.60464e-14, its = 1
+    Uzawa iteration: 1, denok = 2.68668e-14, its = 1
+    Uzawa iteration: 2, denok = 3.46632e-14, its = 1
+    Uzawa iteration: 3, denok = 4.32772e-14, its = 1
+    Uzawa iteration: 4, denok = 4.24162e-14, its = 1
+    Uzawa iteration: 5, denok = 3.52336e-14, its = 1
+    Uzawa iteration: 6, denok = 3.39665e-14, its = 1
+    Uzawa iteration: 7, denok = 3.74212e-14, its = 1
+    Uzawa iteration: 8, denok = 3.23484e-14, its = 1
+    Uzawa iteration: 9, denok = 2.27058e-14, its = 1
+    Uzawa iteration: 10, denok = 2.05282e-14, its = 1
+    Uzawa iteration: 11, denok = 2.26766e-14, its = 1
+    Uzawa iteration: 12, denok = 1.70709e-14, its = 1
+    Uzawa iteration: 13, denok = 1.42014e-14, its = 1
+    Uzawa iteration: 14, denok = 1.54953e-14, its = 1
+    Uzawa iteration: 15, denok = 1.55338e-14, its = 1
+    Uzawa iteration: 16, denok = 1.51295e-14, its = 1
+    Uzawa iteration: 17, denok = 1.45513e-14, its = 1
+    Uzawa iteration: 18, denok = 1.34859e-14, its = 1
+    Uzawa iteration: 19, denok = 1.20212e-14, its = 1
+    Uzawa iteration: 20, denok = 1.00115e-14, its = 1
+    Uzawa iteration: 21, denok = 7.09971e-15, its = 1
+    Uzawa iteration: 22, denok = 4.88073e-15, its = 1
+    Uzawa iteration: 23, denok = 3.09253e-15, its = 1
+    Uzawa iteration: 24, denok = 2.86142e-15, its = 1
+    Uzawa iteration: 25, denok = 2.85308e-15, its = 1
+    Uzawa iteration: 26, denok = 2.79163e-15, its = 1
+    Uzawa iteration: 27, denok = 2.62897e-15, its = 1
+    Uzawa iteration: 28, denok = 2.31557e-15, its = 1
+    Uzawa iteration: 29, denok = 1.89772e-15, its = 1
+    Uzawa iteration: 30, denok = 1.3518e-15, its = 1
+    Uzawa iteration: 31, denok = 9.98809e-16, its = 1
+    Velocity field (solution): 1.318792 s
+      Xi = 1.38359e-07 2
+
+  Velocity field (building): 0.174402 s
+    Uzawa iteration: 0, denok = 3.93846e-15, its = 1
+    Uzawa iteration: 1, denok = 6.02825e-15, its = 1
+    Uzawa iteration: 2, denok = 6.80698e-15, its = 1
+    Uzawa iteration: 3, denok = 8.35598e-15, its = 1
+    Uzawa iteration: 4, denok = 8.29835e-15, its = 1
+    Uzawa iteration: 5, denok = 6.55994e-15, its = 1
+    Uzawa iteration: 6, denok = 6.11417e-15, its = 1
+    Uzawa iteration: 7, denok = 6.70217e-15, its = 1
+    Uzawa iteration: 8, denok = 5.80651e-15, its = 1
+    Uzawa iteration: 9, denok = 4.118e-15, its = 1
+    Uzawa iteration: 10, denok = 3.65772e-15, its = 1
+    Uzawa iteration: 11, denok = 4.31572e-15, its = 1
+    Uzawa iteration: 12, denok = 4.04681e-15, its = 1
+    Uzawa iteration: 13, denok = 4.42621e-15, its = 1
+    Uzawa iteration: 14, denok = 5.09086e-15, its = 1
+    Uzawa iteration: 15, denok = 5.06944e-15, its = 1
+    Uzawa iteration: 16, denok = 4.65607e-15, its = 1
+    Uzawa iteration: 17, denok = 4.13696e-15, its = 1
+    Uzawa iteration: 18, denok = 3.61426e-15, its = 1
+    Uzawa iteration: 19, denok = 2.70033e-15, its = 1
+    Uzawa iteration: 20, denok = 1.82501e-15, its = 1
+    Uzawa iteration: 21, denok = 1.21324e-15, its = 1
+    Uzawa iteration: 22, denok = 9.65033e-16, its = 1
+    Velocity field (solution): 1.046476 s
+      Xi = 2.69603e-07 3
+
+  Velocity field (building): 0.168061 s
+    Uzawa iteration: 0, denok = 1.30053e-15, its = 1
+    Uzawa iteration: 1, denok = 1.64484e-15, its = 1
+    Uzawa iteration: 2, denok = 1.66424e-15, its = 1
+    Uzawa iteration: 3, denok = 1.80975e-15, its = 1
+    Uzawa iteration: 4, denok = 1.75163e-15, its = 1
+    Uzawa iteration: 5, denok = 1.44297e-15, its = 1
+    Uzawa iteration: 6, denok = 1.29424e-15, its = 1
+    Uzawa iteration: 7, denok = 1.39461e-15, its = 1
+    Uzawa iteration: 8, denok = 1.30765e-15, its = 1
+    Uzawa iteration: 9, denok = 1.04873e-15, its = 1
+    Uzawa iteration: 10, denok = 1.06047e-15, its = 1
+    Uzawa iteration: 11, denok = 1.26482e-15, its = 1
+    Uzawa iteration: 12, denok = 1.3715e-15, its = 1
+    Uzawa iteration: 13, denok = 1.12869e-15, its = 1
+    Uzawa iteration: 14, denok = 1.12702e-15, its = 1
+    Uzawa iteration: 15, denok = 9.79465e-16, its = 1
+    Velocity field (solution): 0.690191 s
+      Xi = 1.49335e-07 4
+
+  Velocity field (building): 0.151389 s
+    Uzawa iteration: 0, denok = 1.15817e-15, its = 1
+    Uzawa iteration: 1, denok = 1.21436e-15, its = 1
+    Uzawa iteration: 2, denok = 1.13672e-15, its = 1
+    Uzawa iteration: 3, denok = 9.47764e-16, its = 1
+    Velocity field (solution): 0.288031 s
+      Xi = 2.85666e-08 5
+
+Swarm advection: done
+
+
+Writing output files:
+temperature (writing): 0.060973 s
+viscosity (writing): 0.066732 s
+density (writing): 0.087854 s
+heat (writing): 0.068528 s
+strain (writing): 0.076970 s
+strain_rate (writing): 0.075579 s
+velocity (writing): 0.135728 s
+pressure (writing): 0.069089 s
+
+
+step = 6, time = 3e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.051415 s
+Thermal (solution): 0.005176 s
+
+Solving Stokes system:
+  Velocity field (building): 0.197168 s
+    Uzawa iteration: 0, denok = 2.33981e-11, its = 1
+    Uzawa iteration: 1, denok = 9.16754e-12, its = 1
+    Uzawa iteration: 2, denok = 2.43894e-12, its = 1
+    Uzawa iteration: 3, denok = 1.67262e-12, its = 1
+    Uzawa iteration: 4, denok = 2.14951e-12, its = 1
+    Uzawa iteration: 5, denok = 2.17295e-12, its = 1
+    Uzawa iteration: 6, denok = 1.42724e-12, its = 1
+    Uzawa iteration: 7, denok = 1.32315e-12, its = 1
+    Uzawa iteration: 8, denok = 1.38805e-12, its = 1
+    Uzawa iteration: 9, denok = 1.37805e-12, its = 1
+    Uzawa iteration: 10, denok = 1.14143e-12, its = 1
+    Uzawa iteration: 11, denok = 1.00054e-12, its = 1
+    Uzawa iteration: 12, denok = 8.97594e-13, its = 1
+    Uzawa iteration: 13, denok = 7.96464e-13, its = 1
+    Uzawa iteration: 14, denok = 5.17632e-13, its = 1
+    Uzawa iteration: 15, denok = 4.01003e-13, its = 1
+    Uzawa iteration: 16, denok = 3.49738e-13, its = 1
+    Uzawa iteration: 17, denok = 3.23625e-13, its = 1
+    Uzawa iteration: 18, denok = 2.9971e-13, its = 1
+    Uzawa iteration: 19, denok = 3.06224e-13, its = 1
+    Uzawa iteration: 20, denok = 3.1333e-13, its = 1
+    Uzawa iteration: 21, denok = 2.98132e-13, its = 1
+    Uzawa iteration: 22, denok = 2.70644e-13, its = 1
+    Uzawa iteration: 23, denok = 2.43257e-13, its = 1
+    Uzawa iteration: 24, denok = 2.02436e-13, its = 1
+    Uzawa iteration: 25, denok = 1.26487e-13, its = 1
+    Uzawa iteration: 26, denok = 6.91535e-14, its = 1
+    Uzawa iteration: 27, denok = 5.09088e-14, its = 1
+    Uzawa iteration: 28, denok = 4.86399e-14, its = 1
+    Uzawa iteration: 29, denok = 4.66846e-14, its = 1
+    Uzawa iteration: 30, denok = 4.41016e-14, its = 1
+    Uzawa iteration: 31, denok = 3.97896e-14, its = 1
+    Uzawa iteration: 32, denok = 3.38474e-14, its = 1
+    Uzawa iteration: 33, denok = 2.57465e-14, its = 1
+    Uzawa iteration: 34, denok = 1.67874e-14, its = 1
+    Uzawa iteration: 35, denok = 8.86279e-15, its = 1
+    Uzawa iteration: 36, denok = 4.57169e-15, its = 1
+    Uzawa iteration: 37, denok = 2.7798e-15, its = 1
+    Uzawa iteration: 38, denok = 2.34493e-15, its = 1
+    Uzawa iteration: 39, denok = 2.03226e-15, its = 1
+    Uzawa iteration: 40, denok = 1.7515e-15, its = 1
+    Uzawa iteration: 41, denok = 1.42951e-15, its = 1
+    Uzawa iteration: 42, denok = 1.01175e-15, its = 1
+    Uzawa iteration: 43, denok = 5.50589e-16, its = 1
+    Velocity field (solution): 1.666493 s
+      Xi = 1.10483e-05 0
+
+  Velocity field (building): 0.165114 s
+    Uzawa iteration: 0, denok = 7.92253e-14, its = 1
+    Uzawa iteration: 1, denok = 1.33839e-13, its = 1
+    Uzawa iteration: 2, denok = 1.75934e-13, its = 1
+    Uzawa iteration: 3, denok = 2.22643e-13, its = 1
+    Uzawa iteration: 4, denok = 2.18825e-13, its = 1
+    Uzawa iteration: 5, denok = 1.88464e-13, its = 1
+    Uzawa iteration: 6, denok = 1.79863e-13, its = 1
+    Uzawa iteration: 7, denok = 1.96073e-13, its = 1
+    Uzawa iteration: 8, denok = 1.73624e-13, its = 1
+    Uzawa iteration: 9, denok = 1.1635e-13, its = 1
+    Uzawa iteration: 10, denok = 1.02215e-13, its = 1
+    Uzawa iteration: 11, denok = 1.09168e-13, its = 1
+    Uzawa iteration: 12, denok = 8.97071e-14, its = 1
+    Uzawa iteration: 13, denok = 6.63755e-14, its = 1
+    Uzawa iteration: 14, denok = 6.81433e-14, its = 1
+    Uzawa iteration: 15, denok = 6.54482e-14, its = 1
+    Uzawa iteration: 16, denok = 6.44843e-14, its = 1
+    Uzawa iteration: 17, denok = 6.00738e-14, its = 1
+    Uzawa iteration: 18, denok = 5.73402e-14, its = 1
+    Uzawa iteration: 19, denok = 5.28485e-14, its = 1
+    Uzawa iteration: 20, denok = 4.68344e-14, its = 1
+    Uzawa iteration: 21, denok = 3.75205e-14, its = 1
+    Uzawa iteration: 22, denok = 2.61419e-14, its = 1
+    Uzawa iteration: 23, denok = 1.50509e-14, its = 1
+    Uzawa iteration: 24, denok = 1.13678e-14, its = 1
+    Uzawa iteration: 25, denok = 1.10952e-14, its = 1
+    Uzawa iteration: 26, denok = 1.10308e-14, its = 1
+    Uzawa iteration: 27, denok = 1.06648e-14, its = 1
+    Uzawa iteration: 28, denok = 9.76741e-15, its = 1
+    Uzawa iteration: 29, denok = 8.40143e-15, its = 1
+    Uzawa iteration: 30, denok = 6.25955e-15, its = 1
+    Uzawa iteration: 31, denok = 4.03171e-15, its = 1
+    Uzawa iteration: 32, denok = 2.04381e-15, its = 1
+    Uzawa iteration: 33, denok = 1.18875e-15, its = 1
+    Uzawa iteration: 34, denok = 7.70805e-16, its = 1
+    Velocity field (solution): 1.497082 s
+      Xi = 3.18357e-07 1
+
+  Velocity field (building): 0.160493 s
+    Uzawa iteration: 0, denok = 1.32061e-14, its = 1
+    Uzawa iteration: 1, denok = 2.21507e-14, its = 1
+    Uzawa iteration: 2, denok = 2.85789e-14, its = 1
+    Uzawa iteration: 3, denok = 3.56716e-14, its = 1
+    Uzawa iteration: 4, denok = 3.48983e-14, its = 1
+    Uzawa iteration: 5, denok = 2.89812e-14, its = 1
+    Uzawa iteration: 6, denok = 2.80789e-14, its = 1
+    Uzawa iteration: 7, denok = 3.09445e-14, its = 1
+    Uzawa iteration: 8, denok = 2.67863e-14, its = 1
+    Uzawa iteration: 9, denok = 1.88718e-14, its = 1
+    Uzawa iteration: 10, denok = 1.72357e-14, its = 1
+    Uzawa iteration: 11, denok = 1.90135e-14, its = 1
+    Uzawa iteration: 12, denok = 1.41783e-14, its = 1
+    Uzawa iteration: 13, denok = 1.21224e-14, its = 1
+    Uzawa iteration: 14, denok = 1.33462e-14, its = 1
+    Uzawa iteration: 15, denok = 1.33854e-14, its = 1
+    Uzawa iteration: 16, denok = 1.3046e-14, its = 1
+    Uzawa iteration: 17, denok = 1.25071e-14, its = 1
+    Uzawa iteration: 18, denok = 1.157e-14, its = 1
+    Uzawa iteration: 19, denok = 1.02357e-14, its = 1
+    Uzawa iteration: 20, denok = 8.44086e-15, its = 1
+    Uzawa iteration: 21, denok = 5.898e-15, its = 1
+    Uzawa iteration: 22, denok = 4.03542e-15, its = 1
+    Uzawa iteration: 23, denok = 2.62581e-15, its = 1
+    Uzawa iteration: 24, denok = 2.42408e-15, its = 1
+    Uzawa iteration: 25, denok = 2.38328e-15, its = 1
+    Uzawa iteration: 26, denok = 2.32115e-15, its = 1
+    Uzawa iteration: 27, denok = 2.16588e-15, its = 1
+    Uzawa iteration: 28, denok = 1.87405e-15, its = 1
+    Uzawa iteration: 29, denok = 1.51613e-15, its = 1
+    Uzawa iteration: 30, denok = 1.11765e-15, its = 1
+    Uzawa iteration: 31, denok = 8.7468e-16, its = 1
+    Velocity field (solution): 1.507670 s
+      Xi = 1.29094e-07 2
+
+  Velocity field (building): 0.181546 s
+    Uzawa iteration: 0, denok = 3.29685e-15, its = 1
+    Uzawa iteration: 1, denok = 5.03411e-15, its = 1
+    Uzawa iteration: 2, denok = 5.74588e-15, its = 1
+    Uzawa iteration: 3, denok = 7.06477e-15, its = 1
+    Uzawa iteration: 4, denok = 6.99808e-15, its = 1
+    Uzawa iteration: 5, denok = 5.50063e-15, its = 1
+    Uzawa iteration: 6, denok = 5.17724e-15, its = 1
+    Uzawa iteration: 7, denok = 5.67554e-15, its = 1
+    Uzawa iteration: 8, denok = 4.87006e-15, its = 1
+    Uzawa iteration: 9, denok = 3.45828e-15, its = 1
+    Uzawa iteration: 10, denok = 3.10792e-15, its = 1
+    Uzawa iteration: 11, denok = 3.71164e-15, its = 1
+    Uzawa iteration: 12, denok = 3.53266e-15, its = 1
+    Uzawa iteration: 13, denok = 3.91198e-15, its = 1
+    Uzawa iteration: 14, denok = 4.48298e-15, its = 1
+    Uzawa iteration: 15, denok = 4.48217e-15, its = 1
+    Uzawa iteration: 16, denok = 4.13563e-15, its = 1
+    Uzawa iteration: 17, denok = 3.6778e-15, its = 1
+    Uzawa iteration: 18, denok = 3.17042e-15, its = 1
+    Uzawa iteration: 19, denok = 2.31713e-15, its = 1
+    Uzawa iteration: 20, denok = 1.50705e-15, its = 1
+    Uzawa iteration: 21, denok = 9.50259e-16, its = 1
+    Velocity field (solution): 0.916312 s
+      Xi = 4.11582e-07 3
+
+  Velocity field (building): 0.199613 s
+    Uzawa iteration: 0, denok = 1.18986e-15, its = 1
+    Uzawa iteration: 1, denok = 1.51622e-15, its = 1
+    Uzawa iteration: 2, denok = 1.57012e-15, its = 1
+    Uzawa iteration: 3, denok = 1.72692e-15, its = 1
+    Uzawa iteration: 4, denok = 1.7134e-15, its = 1
+    Uzawa iteration: 5, denok = 1.45816e-15, its = 1
+    Uzawa iteration: 6, denok = 1.31949e-15, its = 1
+    Uzawa iteration: 7, denok = 1.37686e-15, its = 1
+    Uzawa iteration: 8, denok = 1.30694e-15, its = 1
+    Uzawa iteration: 9, denok = 1.03311e-15, its = 1
+    Uzawa iteration: 10, denok = 9.97563e-16, its = 1
+    Velocity field (solution): 0.478751 s
+      Xi = 1.27138e-07 4
+
+  Velocity field (building): 0.151167 s
+    Uzawa iteration: 0, denok = 1.62516e-15, its = 1
+    Uzawa iteration: 1, denok = 2.15145e-15, its = 1
+    Uzawa iteration: 2, denok = 2.29823e-15, its = 1
+    Uzawa iteration: 3, denok = 2.53332e-15, its = 1
+    Uzawa iteration: 4, denok = 2.51785e-15, its = 1
+    Uzawa iteration: 5, denok = 2.16848e-15, its = 1
+    Uzawa iteration: 6, denok = 1.77286e-15, its = 1
+    Uzawa iteration: 7, denok = 2.02269e-15, its = 1
+    Uzawa iteration: 8, denok = 1.69926e-15, its = 1
+    Uzawa iteration: 9, denok = 1.68912e-15, its = 1
+    Uzawa iteration: 10, denok = 1.66525e-15, its = 1
+    Uzawa iteration: 11, denok = 1.49734e-15, its = 1
+    Uzawa iteration: 12, denok = 1.20289e-15, its = 1
+    Uzawa iteration: 13, denok = 8.94772e-16, its = 1
+    Velocity field (solution): 0.643265 s
+      Xi = 1.56799e-07 5
+
+  Velocity field (building): 0.175495 s
+    Uzawa iteration: 0, denok = 8.31516e-16, its = 1
+    Velocity field (solution): 0.137366 s
+      Xi = 4.73465e-09 6
+
+Swarm advection: done
+
+
+
+step = 7, time = 3.5e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.053395 s
+Thermal (solution): 0.002699 s
+
+Solving Stokes system:
+  Velocity field (building): 0.186422 s
+    Uzawa iteration: 0, denok = 1.90612e-11, its = 1
+    Uzawa iteration: 1, denok = 7.28478e-12, its = 1
+    Uzawa iteration: 2, denok = 1.89511e-12, its = 1
+    Uzawa iteration: 3, denok = 1.29442e-12, its = 1
+    Uzawa iteration: 4, denok = 1.67043e-12, its = 1
+    Uzawa iteration: 5, denok = 1.68626e-12, its = 1
+    Uzawa iteration: 6, denok = 1.08114e-12, its = 1
+    Uzawa iteration: 7, denok = 1.00242e-12, its = 1
+    Uzawa iteration: 8, denok = 1.05586e-12, its = 1
+    Uzawa iteration: 9, denok = 1.04986e-12, its = 1
+    Uzawa iteration: 10, denok = 8.81371e-13, its = 1
+    Uzawa iteration: 11, denok = 7.82285e-13, its = 1
+    Uzawa iteration: 12, denok = 7.10983e-13, its = 1
+    Uzawa iteration: 13, denok = 6.35635e-13, its = 1
+    Uzawa iteration: 14, denok = 4.1254e-13, its = 1
+    Uzawa iteration: 15, denok = 3.12784e-13, its = 1
+    Uzawa iteration: 16, denok = 2.66501e-13, its = 1
+    Uzawa iteration: 17, denok = 2.42388e-13, its = 1
+    Uzawa iteration: 18, denok = 2.22898e-13, its = 1
+    Uzawa iteration: 19, denok = 2.28373e-13, its = 1
+    Uzawa iteration: 20, denok = 2.33946e-13, its = 1
+    Uzawa iteration: 21, denok = 2.22214e-13, its = 1
+    Uzawa iteration: 22, denok = 2.02103e-13, its = 1
+    Uzawa iteration: 23, denok = 1.82209e-13, its = 1
+    Uzawa iteration: 24, denok = 1.53108e-13, its = 1
+    Uzawa iteration: 25, denok = 9.87103e-14, its = 1
+    Uzawa iteration: 26, denok = 5.79654e-14, its = 1
+    Uzawa iteration: 27, denok = 4.56812e-14, its = 1
+    Uzawa iteration: 28, denok = 4.44022e-14, its = 1
+    Uzawa iteration: 29, denok = 4.21958e-14, its = 1
+    Uzawa iteration: 30, denok = 3.9227e-14, its = 1
+    Uzawa iteration: 31, denok = 3.43081e-14, its = 1
+    Uzawa iteration: 32, denok = 2.77705e-14, its = 1
+    Uzawa iteration: 33, denok = 1.98508e-14, its = 1
+    Uzawa iteration: 34, denok = 1.25454e-14, its = 1
+    Uzawa iteration: 35, denok = 7.11861e-15, its = 1
+    Uzawa iteration: 36, denok = 4.82391e-15, its = 1
+    Uzawa iteration: 37, denok = 3.88468e-15, its = 1
+    Uzawa iteration: 38, denok = 3.5105e-15, its = 1
+    Uzawa iteration: 39, denok = 3.06281e-15, its = 1
+    Uzawa iteration: 40, denok = 2.50305e-15, its = 1
+    Uzawa iteration: 41, denok = 1.77803e-15, its = 1
+    Uzawa iteration: 42, denok = 9.87407e-16, its = 1
+    Velocity field (solution): 1.704930 s
+      Xi = 1.27887e-05 0
+
+  Velocity field (building): 0.149540 s
+    Uzawa iteration: 0, denok = 6.39482e-14, its = 1
+    Uzawa iteration: 1, denok = 1.07671e-13, its = 1
+    Uzawa iteration: 2, denok = 1.39998e-13, its = 1
+    Uzawa iteration: 3, denok = 1.77756e-13, its = 1
+    Uzawa iteration: 4, denok = 1.74663e-13, its = 1
+    Uzawa iteration: 5, denok = 1.50239e-13, its = 1
+    Uzawa iteration: 6, denok = 1.43377e-13, its = 1
+    Uzawa iteration: 7, denok = 1.55944e-13, its = 1
+    Uzawa iteration: 8, denok = 1.38532e-13, its = 1
+    Uzawa iteration: 9, denok = 9.4095e-14, its = 1
+    Uzawa iteration: 10, denok = 8.29875e-14, its = 1
+    Uzawa iteration: 11, denok = 8.79034e-14, its = 1
+    Uzawa iteration: 12, denok = 7.33668e-14, its = 1
+    Uzawa iteration: 13, denok = 5.58011e-14, its = 1
+    Uzawa iteration: 14, denok = 5.83834e-14, its = 1
+    Uzawa iteration: 15, denok = 5.65419e-14, its = 1
+    Uzawa iteration: 16, denok = 5.57996e-14, its = 1
+    Uzawa iteration: 17, denok = 5.20836e-14, its = 1
+    Uzawa iteration: 18, denok = 4.96088e-14, its = 1
+    Uzawa iteration: 19, denok = 4.5336e-14, its = 1
+    Uzawa iteration: 20, denok = 3.97698e-14, its = 1
+    Uzawa iteration: 21, denok = 3.08189e-14, its = 1
+    Uzawa iteration: 22, denok = 2.05545e-14, its = 1
+    Uzawa iteration: 23, denok = 1.17003e-14, its = 1
+    Uzawa iteration: 24, denok = 9.17938e-15, its = 1
+    Uzawa iteration: 25, denok = 9.21172e-15, its = 1
+    Uzawa iteration: 26, denok = 9.22315e-15, its = 1
+    Uzawa iteration: 27, denok = 8.96922e-15, its = 1
+    Uzawa iteration: 28, denok = 8.2623e-15, its = 1
+    Uzawa iteration: 29, denok = 7.07834e-15, its = 1
+    Uzawa iteration: 30, denok = 5.15694e-15, its = 1
+    Uzawa iteration: 31, denok = 3.10508e-15, its = 1
+    Uzawa iteration: 32, denok = 1.32928e-15, its = 1
+    Uzawa iteration: 33, denok = 5.2588e-16, its = 1
+    Velocity field (solution): 1.283774 s
+      Xi = 3.80139e-07 1
+
+  Velocity field (building): 0.162769 s
+    Uzawa iteration: 0, denok = 1.06637e-14, its = 1
+    Uzawa iteration: 1, denok = 1.7886e-14, its = 1
+    Uzawa iteration: 2, denok = 2.31368e-14, its = 1
+    Uzawa iteration: 3, denok = 2.88032e-14, its = 1
+    Uzawa iteration: 4, denok = 2.83384e-14, its = 1
+    Uzawa iteration: 5, denok = 2.36481e-14, its = 1
+    Uzawa iteration: 6, denok = 2.2981e-14, its = 1
+    Uzawa iteration: 7, denok = 2.49911e-14, its = 1
+    Uzawa iteration: 8, denok = 2.16949e-14, its = 1
+    Uzawa iteration: 9, denok = 1.56942e-14, its = 1
+    Uzawa iteration: 10, denok = 1.44518e-14, its = 1
+    Uzawa iteration: 11, denok = 1.56727e-14, its = 1
+    Uzawa iteration: 12, denok = 1.19464e-14, its = 1
+    Uzawa iteration: 13, denok = 1.05646e-14, its = 1
+    Uzawa iteration: 14, denok = 1.18457e-14, its = 1
+    Uzawa iteration: 15, denok = 1.19471e-14, its = 1
+    Uzawa iteration: 16, denok = 1.16053e-14, its = 1
+    Uzawa iteration: 17, denok = 1.10187e-14, its = 1
+    Uzawa iteration: 18, denok = 1.01211e-14, its = 1
+    Uzawa iteration: 19, denok = 8.89446e-15, its = 1
+    Uzawa iteration: 20, denok = 7.08872e-15, its = 1
+    Uzawa iteration: 21, denok = 4.93721e-15, its = 1
+    Uzawa iteration: 22, denok = 3.17964e-15, its = 1
+    Uzawa iteration: 23, denok = 1.96461e-15, its = 1
+    Uzawa iteration: 24, denok = 1.80622e-15, its = 1
+    Uzawa iteration: 25, denok = 1.79319e-15, its = 1
+    Uzawa iteration: 26, denok = 1.75307e-15, its = 1
+    Uzawa iteration: 27, denok = 1.65574e-15, its = 1
+    Uzawa iteration: 28, denok = 1.4494e-15, its = 1
+    Uzawa iteration: 29, denok = 1.17138e-15, its = 1
+    Uzawa iteration: 30, denok = 8.2637e-16, its = 1
+    Velocity field (solution): 1.272684 s
+      Xi = 5.10084e-08 2
+
+Swarm advection: done
+
+
+
+step = 8, time = 4e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.044590 s
+Thermal (solution): 0.003883 s
+
+Solving Stokes system:
+  Velocity field (building): 0.158506 s
+    Uzawa iteration: 0, denok = 1.598e-11, its = 1
+    Uzawa iteration: 1, denok = 6.10925e-12, its = 1
+    Uzawa iteration: 2, denok = 1.64195e-12, its = 1
+    Uzawa iteration: 3, denok = 1.14077e-12, its = 1
+    Uzawa iteration: 4, denok = 1.48215e-12, its = 1
+    Uzawa iteration: 5, denok = 1.49173e-12, its = 1
+    Uzawa iteration: 6, denok = 9.5488e-13, its = 1
+    Uzawa iteration: 7, denok = 8.8452e-13, its = 1
+    Uzawa iteration: 8, denok = 9.31648e-13, its = 1
+    Uzawa iteration: 9, denok = 9.26515e-13, its = 1
+    Uzawa iteration: 10, denok = 7.76672e-13, its = 1
+    Uzawa iteration: 11, denok = 6.87552e-13, its = 1
+    Uzawa iteration: 12, denok = 6.20933e-13, its = 1
+    Uzawa iteration: 13, denok = 5.53025e-13, its = 1
+    Uzawa iteration: 14, denok = 3.55333e-13, its = 1
+    Uzawa iteration: 15, denok = 2.79172e-13, its = 1
+    Uzawa iteration: 16, denok = 2.60712e-13, its = 1
+    Uzawa iteration: 17, denok = 2.48621e-13, its = 1
+    Uzawa iteration: 18, denok = 2.35097e-13, its = 1
+    Uzawa iteration: 19, denok = 2.40125e-13, its = 1
+    Uzawa iteration: 20, denok = 2.435e-13, its = 1
+    Uzawa iteration: 21, denok = 2.29749e-13, its = 1
+    Uzawa iteration: 22, denok = 2.05722e-13, its = 1
+    Uzawa iteration: 23, denok = 1.78305e-13, its = 1
+    Uzawa iteration: 24, denok = 1.40561e-13, its = 1
+    Uzawa iteration: 25, denok = 8.39231e-14, its = 1
+    Uzawa iteration: 26, denok = 5.22779e-14, its = 1
+    Uzawa iteration: 27, denok = 4.66744e-14, its = 1
+    Uzawa iteration: 28, denok = 4.68721e-14, its = 1
+    Uzawa iteration: 29, denok = 4.50818e-14, its = 1
+    Uzawa iteration: 30, denok = 4.21315e-14, its = 1
+    Uzawa iteration: 31, denok = 3.68665e-14, its = 1
+    Uzawa iteration: 32, denok = 2.95246e-14, its = 1
+    Uzawa iteration: 33, denok = 2.0187e-14, its = 1
+    Uzawa iteration: 34, denok = 1.19522e-14, its = 1
+    Uzawa iteration: 35, denok = 6.61581e-15, its = 1
+    Uzawa iteration: 36, denok = 4.79919e-15, its = 1
+    Uzawa iteration: 37, denok = 4.06382e-15, its = 1
+    Uzawa iteration: 38, denok = 3.70228e-15, its = 1
+    Uzawa iteration: 39, denok = 3.2112e-15, its = 1
+    Uzawa iteration: 40, denok = 2.63289e-15, its = 1
+    Uzawa iteration: 41, denok = 1.87434e-15, its = 1
+    Uzawa iteration: 42, denok = 1.02201e-15, its = 1
+    Uzawa iteration: 43, denok = 3.81556e-16, its = 1
+    Velocity field (solution): 1.843927 s
+      Xi = 1.18887e-05 0
+
+  Velocity field (building): 0.148613 s
+    Uzawa iteration: 0, denok = 5.9774e-14, its = 1
+    Uzawa iteration: 1, denok = 1.02051e-13, its = 1
+    Uzawa iteration: 2, denok = 1.31474e-13, its = 1
+    Uzawa iteration: 3, denok = 1.67759e-13, its = 1
+    Uzawa iteration: 4, denok = 1.64708e-13, its = 1
+    Uzawa iteration: 5, denok = 1.40557e-13, its = 1
+    Uzawa iteration: 6, denok = 1.34761e-13, its = 1
+    Uzawa iteration: 7, denok = 1.47406e-13, its = 1
+    Uzawa iteration: 8, denok = 1.31128e-13, its = 1
+    Uzawa iteration: 9, denok = 9.06208e-14, its = 1
+    Uzawa iteration: 10, denok = 8.07098e-14, its = 1
+    Uzawa iteration: 11, denok = 8.49152e-14, its = 1
+    Uzawa iteration: 12, denok = 6.88996e-14, its = 1
+    Uzawa iteration: 13, denok = 5.15518e-14, its = 1
+    Uzawa iteration: 14, denok = 5.41901e-14, its = 1
+    Uzawa iteration: 15, denok = 5.26747e-14, its = 1
+    Uzawa iteration: 16, denok = 5.18447e-14, its = 1
+    Uzawa iteration: 17, denok = 4.87153e-14, its = 1
+    Uzawa iteration: 18, denok = 4.64043e-14, its = 1
+    Uzawa iteration: 19, denok = 4.246e-14, its = 1
+    Uzawa iteration: 20, denok = 3.71262e-14, its = 1
+    Uzawa iteration: 21, denok = 2.85727e-14, its = 1
+    Uzawa iteration: 22, denok = 1.91454e-14, its = 1
+    Uzawa iteration: 23, denok = 1.15397e-14, its = 1
+    Uzawa iteration: 24, denok = 9.71694e-15, its = 1
+    Uzawa iteration: 25, denok = 9.83599e-15, its = 1
+    Uzawa iteration: 26, denok = 9.70387e-15, its = 1
+    Uzawa iteration: 27, denok = 9.24798e-15, its = 1
+    Uzawa iteration: 28, denok = 8.2932e-15, its = 1
+    Uzawa iteration: 29, denok = 6.82859e-15, its = 1
+    Uzawa iteration: 30, denok = 4.74811e-15, its = 1
+    Uzawa iteration: 31, denok = 2.98905e-15, its = 1
+    Uzawa iteration: 32, denok = 1.7594e-15, its = 1
+    Uzawa iteration: 33, denok = 1.31696e-15, its = 1
+    Uzawa iteration: 34, denok = 1.06928e-15, its = 1
+    Uzawa iteration: 35, denok = 8.80876e-16, its = 1
+    Velocity field (solution): 1.441864 s
+      Xi = 4.21671e-07 1
+
+  Velocity field (building): 0.197533 s
+    Uzawa iteration: 0, denok = 1.06588e-14, its = 1
+    Uzawa iteration: 1, denok = 1.7744e-14, its = 1
+    Uzawa iteration: 2, denok = 2.2664e-14, its = 1
+    Uzawa iteration: 3, denok = 2.85115e-14, its = 1
+    Uzawa iteration: 4, denok = 2.78203e-14, its = 1
+    Uzawa iteration: 5, denok = 2.28765e-14, its = 1
+    Uzawa iteration: 6, denok = 2.25273e-14, its = 1
+    Uzawa iteration: 7, denok = 2.49612e-14, its = 1
+    Uzawa iteration: 8, denok = 2.15153e-14, its = 1
+    Uzawa iteration: 9, denok = 1.51953e-14, its = 1
+    Uzawa iteration: 10, denok = 1.39948e-14, its = 1
+    Uzawa iteration: 11, denok = 1.54968e-14, its = 1
+    Uzawa iteration: 12, denok = 1.12906e-14, its = 1
+    Uzawa iteration: 13, denok = 9.99685e-15, its = 1
+    Uzawa iteration: 14, denok = 1.10002e-14, its = 1
+    Uzawa iteration: 15, denok = 1.09618e-14, its = 1
+    Uzawa iteration: 16, denok = 1.06023e-14, its = 1
+    Uzawa iteration: 17, denok = 1.00833e-14, its = 1
+    Uzawa iteration: 18, denok = 9.28394e-15, its = 1
+    Uzawa iteration: 19, denok = 8.04156e-15, its = 1
+    Uzawa iteration: 20, denok = 6.57008e-15, its = 1
+    Uzawa iteration: 21, denok = 4.55054e-15, its = 1
+    Uzawa iteration: 22, denok = 3.2846e-15, its = 1
+    Uzawa iteration: 23, denok = 2.68946e-15, its = 1
+    Uzawa iteration: 24, denok = 2.67115e-15, its = 1
+    Uzawa iteration: 25, denok = 2.62781e-15, its = 1
+    Uzawa iteration: 26, denok = 2.45992e-15, its = 1
+    Uzawa iteration: 27, denok = 2.16583e-15, its = 1
+    Uzawa iteration: 28, denok = 1.69581e-15, its = 1
+    Uzawa iteration: 29, denok = 1.23053e-15, its = 1
+    Uzawa iteration: 30, denok = 9.21769e-16, its = 1
+    Velocity field (solution): 1.209003 s
+      Xi = 2.46811e-07 2
+
+  Velocity field (building): 0.173142 s
+    Uzawa iteration: 0, denok = 2.8809e-15, its = 1
+    Uzawa iteration: 1, denok = 4.24661e-15, its = 1
+    Uzawa iteration: 2, denok = 4.91522e-15, its = 1
+    Uzawa iteration: 3, denok = 6.02433e-15, its = 1
+    Uzawa iteration: 4, denok = 5.97521e-15, its = 1
+    Uzawa iteration: 5, denok = 4.71355e-15, its = 1
+    Uzawa iteration: 6, denok = 4.46347e-15, its = 1
+    Uzawa iteration: 7, denok = 4.87461e-15, its = 1
+    Uzawa iteration: 8, denok = 4.19627e-15, its = 1
+    Uzawa iteration: 9, denok = 2.98233e-15, its = 1
+    Uzawa iteration: 10, denok = 2.69052e-15, its = 1
+    Uzawa iteration: 11, denok = 3.23209e-15, its = 1
+    Uzawa iteration: 12, denok = 3.24858e-15, its = 1
+    Uzawa iteration: 13, denok = 3.70514e-15, its = 1
+    Uzawa iteration: 14, denok = 4.22697e-15, its = 1
+    Uzawa iteration: 15, denok = 4.25633e-15, its = 1
+    Uzawa iteration: 16, denok = 4.02879e-15, its = 1
+    Uzawa iteration: 17, denok = 3.61621e-15, its = 1
+    Uzawa iteration: 18, denok = 3.12805e-15, its = 1
+    Uzawa iteration: 19, denok = 2.20938e-15, its = 1
+    Uzawa iteration: 20, denok = 1.35914e-15, its = 1
+    Uzawa iteration: 21, denok = 5.97704e-16, its = 1
+    Velocity field (solution): 0.973842 s
+      Xi = 4.76905e-07 3
+
+  Velocity field (building): 0.164452 s
+    Uzawa iteration: 0, denok = 8.55356e-16, its = 1
+    Velocity field (solution): 0.131035 s
+      Xi = 1.32336e-07 4
+
+  Velocity field (building): 0.152809 s
+    Uzawa iteration: 0, denok = 1.4547e-15, its = 1
+    Uzawa iteration: 1, denok = 2.28469e-15, its = 1
+    Uzawa iteration: 2, denok = 2.50345e-15, its = 1
+    Uzawa iteration: 3, denok = 3.15752e-15, its = 1
+    Uzawa iteration: 4, denok = 3.21411e-15, its = 1
+    Uzawa iteration: 5, denok = 2.70162e-15, its = 1
+    Uzawa iteration: 6, denok = 2.50848e-15, its = 1
+    Uzawa iteration: 7, denok = 2.65719e-15, its = 1
+    Uzawa iteration: 8, denok = 2.47111e-15, its = 1
+    Uzawa iteration: 9, denok = 1.94433e-15, its = 1
+    Uzawa iteration: 10, denok = 1.88762e-15, its = 1
+    Uzawa iteration: 11, denok = 2.29784e-15, its = 1
+    Uzawa iteration: 12, denok = 2.04388e-15, its = 1
+    Uzawa iteration: 13, denok = 1.30586e-15, its = 1
+    Uzawa iteration: 14, denok = 1.26602e-15, its = 1
+    Uzawa iteration: 15, denok = 1.1234e-15, its = 1
+    Uzawa iteration: 16, denok = 1.03106e-15, its = 1
+    Uzawa iteration: 17, denok = 8.66752e-16, its = 1
+    Velocity field (solution): 0.858850 s
+      Xi = 4.06824e-07 5
+
+  Velocity field (building): 0.181067 s
+    Uzawa iteration: 0, denok = 8.64726e-16, its = 1
+    Velocity field (solution): 0.136750 s
+      Xi = 3.49274e-09 6
+
+Swarm advection: done
+
+
+
+step = 9, time = 4.5e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.039374 s
+Thermal (solution): 0.001506 s
+
+Solving Stokes system:
+  Velocity field (building): 0.168383 s
+    Uzawa iteration: 0, denok = 1.31423e-11, its = 1
+    Uzawa iteration: 1, denok = 4.8063e-12, its = 1
+    Uzawa iteration: 2, denok = 1.22613e-12, its = 1
+    Uzawa iteration: 3, denok = 8.36214e-13, its = 1
+    Uzawa iteration: 4, denok = 1.09256e-12, its = 1
+    Uzawa iteration: 5, denok = 1.09411e-12, its = 1
+    Uzawa iteration: 6, denok = 6.65916e-13, its = 1
+    Uzawa iteration: 7, denok = 6.16827e-13, its = 1
+    Uzawa iteration: 8, denok = 6.55232e-13, its = 1
+    Uzawa iteration: 9, denok = 6.52429e-13, its = 1
+    Uzawa iteration: 10, denok = 5.58224e-13, its = 1
+    Uzawa iteration: 11, denok = 5.04301e-13, its = 1
+    Uzawa iteration: 12, denok = 4.65216e-13, its = 1
+    Uzawa iteration: 13, denok = 4.19253e-13, its = 1
+    Uzawa iteration: 14, denok = 2.70369e-13, its = 1
+    Uzawa iteration: 15, denok = 2.01329e-13, its = 1
+    Uzawa iteration: 16, denok = 1.75674e-13, its = 1
+    Uzawa iteration: 17, denok = 1.62639e-13, its = 1
+    Uzawa iteration: 18, denok = 1.52511e-13, its = 1
+    Uzawa iteration: 19, denok = 1.58196e-13, its = 1
+    Uzawa iteration: 20, denok = 1.62756e-13, its = 1
+    Uzawa iteration: 21, denok = 1.54696e-13, its = 1
+    Uzawa iteration: 22, denok = 1.40051e-13, its = 1
+    Uzawa iteration: 23, denok = 1.24422e-13, its = 1
+    Uzawa iteration: 24, denok = 1.02143e-13, its = 1
+    Uzawa iteration: 25, denok = 6.36486e-14, its = 1
+    Uzawa iteration: 26, denok = 3.4197e-14, its = 1
+    Uzawa iteration: 27, denok = 2.61425e-14, its = 1
+    Uzawa iteration: 28, denok = 2.56042e-14, its = 1
+    Uzawa iteration: 29, denok = 2.49175e-14, its = 1
+    Uzawa iteration: 30, denok = 2.3731e-14, its = 1
+    Uzawa iteration: 31, denok = 2.16766e-14, its = 1
+    Uzawa iteration: 32, denok = 1.86936e-14, its = 1
+    Uzawa iteration: 33, denok = 1.4265e-14, its = 1
+    Uzawa iteration: 34, denok = 9.0853e-15, its = 1
+    Uzawa iteration: 35, denok = 4.59931e-15, its = 1
+    Uzawa iteration: 36, denok = 2.13213e-15, its = 1
+    Uzawa iteration: 37, denok = 1.13314e-15, its = 1
+    Uzawa iteration: 38, denok = 9.22395e-16, its = 1
+    Velocity field (solution): 1.549921 s
+      Xi = 1.24537e-05 0
+
+  Velocity field (building): 0.162355 s
+    Uzawa iteration: 0, denok = 4.15451e-14, its = 1
+    Uzawa iteration: 1, denok = 6.99875e-14, its = 1
+    Uzawa iteration: 2, denok = 8.97953e-14, its = 1
+    Uzawa iteration: 3, denok = 1.15677e-13, its = 1
+    Uzawa iteration: 4, denok = 1.13531e-13, its = 1
+    Uzawa iteration: 5, denok = 9.74343e-14, its = 1
+    Uzawa iteration: 6, denok = 9.3285e-14, its = 1
+    Uzawa iteration: 7, denok = 1.00866e-13, its = 1
+    Uzawa iteration: 8, denok = 9.02914e-14, its = 1
+    Uzawa iteration: 9, denok = 6.39714e-14, its = 1
+    Uzawa iteration: 10, denok = 5.65744e-14, its = 1
+    Uzawa iteration: 11, denok = 5.90223e-14, its = 1
+    Uzawa iteration: 12, denok = 4.91025e-14, its = 1
+    Uzawa iteration: 13, denok = 3.63374e-14, its = 1
+    Uzawa iteration: 14, denok = 3.82022e-14, its = 1
+    Uzawa iteration: 15, denok = 3.70643e-14, its = 1
+    Uzawa iteration: 16, denok = 3.66509e-14, its = 1
+    Uzawa iteration: 17, denok = 3.43552e-14, its = 1
+    Uzawa iteration: 18, denok = 3.27424e-14, its = 1
+    Uzawa iteration: 19, denok = 2.99677e-14, its = 1
+    Uzawa iteration: 20, denok = 2.62122e-14, its = 1
+    Uzawa iteration: 21, denok = 1.99042e-14, its = 1
+    Uzawa iteration: 22, denok = 1.26378e-14, its = 1
+    Uzawa iteration: 23, denok = 7.55183e-15, its = 1
+    Uzawa iteration: 24, denok = 6.06533e-15, its = 1
+    Uzawa iteration: 25, denok = 6.0541e-15, its = 1
+    Uzawa iteration: 26, denok = 6.07848e-15, its = 1
+    Uzawa iteration: 27, denok = 5.86141e-15, its = 1
+    Uzawa iteration: 28, denok = 5.37322e-15, its = 1
+    Uzawa iteration: 29, denok = 4.55555e-15, its = 1
+    Uzawa iteration: 30, denok = 3.42974e-15, its = 1
+    Uzawa iteration: 31, denok = 2.06993e-15, its = 1
+    Uzawa iteration: 32, denok = 9.81118e-16, its = 1
+    Velocity field (solution): 1.412505 s
+      Xi = 7.26915e-07 1
+
+  Velocity field (building): 0.146823 s
+    Uzawa iteration: 0, denok = 7.68022e-15, its = 1
+    Uzawa iteration: 1, denok = 1.25385e-14, its = 1
+    Uzawa iteration: 2, denok = 1.61487e-14, its = 1
+    Uzawa iteration: 3, denok = 1.99277e-14, its = 1
+    Uzawa iteration: 4, denok = 1.94927e-14, its = 1
+    Uzawa iteration: 5, denok = 1.64029e-14, its = 1
+    Uzawa iteration: 6, denok = 1.59072e-14, its = 1
+    Uzawa iteration: 7, denok = 1.71469e-14, its = 1
+    Uzawa iteration: 8, denok = 1.49856e-14, its = 1
+    Uzawa iteration: 9, denok = 1.0776e-14, its = 1
+    Uzawa iteration: 10, denok = 1.02037e-14, its = 1
+    Uzawa iteration: 11, denok = 1.15573e-14, its = 1
+    Uzawa iteration: 12, denok = 9.8474e-15, its = 1
+    Uzawa iteration: 13, denok = 9.14385e-15, its = 1
+    Uzawa iteration: 14, denok = 1.07224e-14, its = 1
+    Uzawa iteration: 15, denok = 1.08785e-14, its = 1
+    Uzawa iteration: 16, denok = 1.05977e-14, its = 1
+    Uzawa iteration: 17, denok = 9.81768e-15, its = 1
+    Uzawa iteration: 18, denok = 9.01284e-15, its = 1
+    Uzawa iteration: 19, denok = 7.62131e-15, its = 1
+    Uzawa iteration: 20, denok = 5.73039e-15, its = 1
+    Uzawa iteration: 21, denok = 3.65641e-15, its = 1
+    Uzawa iteration: 22, denok = 1.95356e-15, its = 1
+    Uzawa iteration: 23, denok = 1.23866e-15, its = 1
+    Uzawa iteration: 24, denok = 1.11093e-15, its = 1
+    Uzawa iteration: 25, denok = 1.06863e-15, its = 1
+    Uzawa iteration: 26, denok = 1.03869e-15, its = 1
+    Uzawa iteration: 27, denok = 9.53463e-16, its = 1
+    Velocity field (solution): 1.123559 s
+      Xi = 9.38635e-08 2
+
+Swarm advection: done
+
+
+
+step = 10, time = 5e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.045382 s
+Thermal (solution): 0.006305 s
+
+Solving Stokes system:
+  Velocity field (building): 0.205932 s
+    Uzawa iteration: 0, denok = 1.10511e-11, its = 1
+    Uzawa iteration: 1, denok = 4.05403e-12, its = 1
+    Uzawa iteration: 2, denok = 1.07231e-12, its = 1
+    Uzawa iteration: 3, denok = 7.44904e-13, its = 1
+    Uzawa iteration: 4, denok = 9.75953e-13, its = 1
+    Uzawa iteration: 5, denok = 9.74537e-13, its = 1
+    Uzawa iteration: 6, denok = 5.97737e-13, its = 1
+    Uzawa iteration: 7, denok = 5.53461e-13, its = 1
+    Uzawa iteration: 8, denok = 5.88037e-13, its = 1
+    Uzawa iteration: 9, denok = 5.85058e-13, its = 1
+    Uzawa iteration: 10, denok = 4.99589e-13, its = 1
+    Uzawa iteration: 11, denok = 4.5006e-13, its = 1
+    Uzawa iteration: 12, denok = 4.13153e-13, its = 1
+    Uzawa iteration: 13, denok = 3.69646e-13, its = 1
+    Uzawa iteration: 14, denok = 2.33443e-13, its = 1
+    Uzawa iteration: 15, denok = 1.78904e-13, its = 1
+    Uzawa iteration: 16, denok = 1.68091e-13, its = 1
+    Uzawa iteration: 17, denok = 1.60107e-13, its = 1
+    Uzawa iteration: 18, denok = 1.51767e-13, its = 1
+    Uzawa iteration: 19, denok = 1.5588e-13, its = 1
+    Uzawa iteration: 20, denok = 1.58166e-13, its = 1
+    Uzawa iteration: 21, denok = 1.49067e-13, its = 1
+    Uzawa iteration: 22, denok = 1.3281e-13, its = 1
+    Uzawa iteration: 23, denok = 1.13847e-13, its = 1
+    Uzawa iteration: 24, denok = 8.93174e-14, its = 1
+    Uzawa iteration: 25, denok = 5.58338e-14, its = 1
+    Uzawa iteration: 26, denok = 3.63243e-14, its = 1
+    Uzawa iteration: 27, denok = 3.44507e-14, its = 1
+    Uzawa iteration: 28, denok = 3.47546e-14, its = 1
+    Uzawa iteration: 29, denok = 3.32549e-14, its = 1
+    Uzawa iteration: 30, denok = 3.05302e-14, its = 1
+    Uzawa iteration: 31, denok = 2.59868e-14, its = 1
+    Uzawa iteration: 32, denok = 1.99858e-14, its = 1
+    Uzawa iteration: 33, denok = 1.28753e-14, its = 1
+    Uzawa iteration: 34, denok = 7.39246e-15, its = 1
+    Uzawa iteration: 35, denok = 4.54856e-15, its = 1
+    Uzawa iteration: 36, denok = 3.67224e-15, its = 1
+    Uzawa iteration: 37, denok = 3.2292e-15, its = 1
+    Uzawa iteration: 38, denok = 2.92753e-15, its = 1
+    Uzawa iteration: 39, denok = 2.52879e-15, its = 1
+    Uzawa iteration: 40, denok = 2.00612e-15, its = 1
+    Uzawa iteration: 41, denok = 1.31245e-15, its = 1
+    Uzawa iteration: 42, denok = 6.41572e-16, its = 1
+    Velocity field (solution): 1.820437 s
+      Xi = 1.39693e-05 0
+
+  Velocity field (building): 0.158183 s
+    Uzawa iteration: 0, denok = 3.99315e-14, its = 1
+    Uzawa iteration: 1, denok = 6.78135e-14, its = 1
+    Uzawa iteration: 2, denok = 8.61273e-14, its = 1
+    Uzawa iteration: 3, denok = 1.10814e-13, its = 1
+    Uzawa iteration: 4, denok = 1.08455e-13, its = 1
+    Uzawa iteration: 5, denok = 9.2538e-14, its = 1
+    Uzawa iteration: 6, denok = 8.87678e-14, its = 1
+    Uzawa iteration: 7, denok = 9.64963e-14, its = 1
+    Uzawa iteration: 8, denok = 8.66736e-14, its = 1
+    Uzawa iteration: 9, denok = 6.12963e-14, its = 1
+    Uzawa iteration: 10, denok = 5.46121e-14, its = 1
+    Uzawa iteration: 11, denok = 5.73737e-14, its = 1
+    Uzawa iteration: 12, denok = 4.7196e-14, its = 1
+    Uzawa iteration: 13, denok = 3.59183e-14, its = 1
+    Uzawa iteration: 14, denok = 3.86376e-14, its = 1
+    Uzawa iteration: 15, denok = 3.76634e-14, its = 1
+    Uzawa iteration: 16, denok = 3.71653e-14, its = 1
+    Uzawa iteration: 17, denok = 3.4968e-14, its = 1
+    Uzawa iteration: 18, denok = 3.31658e-14, its = 1
+    Uzawa iteration: 19, denok = 3.01647e-14, its = 1
+    Uzawa iteration: 20, denok = 2.58913e-14, its = 1
+    Uzawa iteration: 21, denok = 1.92284e-14, its = 1
+    Uzawa iteration: 22, denok = 1.22479e-14, its = 1
+    Uzawa iteration: 23, denok = 7.32578e-15, its = 1
+    Uzawa iteration: 24, denok = 6.49248e-15, its = 1
+    Uzawa iteration: 25, denok = 6.61277e-15, its = 1
+    Uzawa iteration: 26, denok = 6.54385e-15, its = 1
+    Uzawa iteration: 27, denok = 6.24936e-15, its = 1
+    Uzawa iteration: 28, denok = 5.57464e-15, its = 1
+    Uzawa iteration: 29, denok = 4.45299e-15, its = 1
+    Uzawa iteration: 30, denok = 3.08773e-15, its = 1
+    Uzawa iteration: 31, denok = 1.85495e-15, its = 1
+    Uzawa iteration: 32, denok = 1.08575e-15, its = 1
+    Uzawa iteration: 33, denok = 7.74436e-16, its = 1
+    Velocity field (solution): 1.406205 s
+      Xi = 7.05873e-07 1
+
+  Velocity field (building): 0.121608 s
+    Uzawa iteration: 0, denok = 7.39776e-15, its = 1
+    Uzawa iteration: 1, denok = 1.22221e-14, its = 1
+    Uzawa iteration: 2, denok = 1.54565e-14, its = 1
+    Uzawa iteration: 3, denok = 1.93396e-14, its = 1
+    Uzawa iteration: 4, denok = 1.89937e-14, its = 1
+    Uzawa iteration: 5, denok = 1.59778e-14, its = 1
+    Uzawa iteration: 6, denok = 1.55901e-14, its = 1
+    Uzawa iteration: 7, denok = 1.68654e-14, its = 1
+    Uzawa iteration: 8, denok = 1.488e-14, its = 1
+    Uzawa iteration: 9, denok = 1.06654e-14, its = 1
+    Uzawa iteration: 10, denok = 9.97778e-15, its = 1
+    Uzawa iteration: 11, denok = 1.10232e-14, its = 1
+    Uzawa iteration: 12, denok = 8.77041e-15, its = 1
+    Uzawa iteration: 13, denok = 8.25668e-15, its = 1
+    Uzawa iteration: 14, denok = 9.23955e-15, its = 1
+    Uzawa iteration: 15, denok = 9.21982e-15, its = 1
+    Uzawa iteration: 16, denok = 8.8499e-15, its = 1
+    Uzawa iteration: 17, denok = 8.18646e-15, its = 1
+    Uzawa iteration: 18, denok = 7.38109e-15, its = 1
+    Uzawa iteration: 19, denok = 6.26038e-15, its = 1
+    Uzawa iteration: 20, denok = 4.84428e-15, its = 1
+    Uzawa iteration: 21, denok = 3.32231e-15, its = 1
+    Uzawa iteration: 22, denok = 2.35602e-15, its = 1
+    Uzawa iteration: 23, denok = 1.85729e-15, its = 1
+    Uzawa iteration: 24, denok = 1.77086e-15, its = 1
+    Uzawa iteration: 25, denok = 1.67623e-15, its = 1
+    Uzawa iteration: 26, denok = 1.54244e-15, its = 1
+    Uzawa iteration: 27, denok = 1.30017e-15, its = 1
+    Uzawa iteration: 28, denok = 9.67268e-16, its = 1
+    Velocity field (solution): 1.102767 s
+      Xi = 1.17088e-07 2
+
+  Velocity field (building): 0.146597 s
+    Uzawa iteration: 0, denok = 2.10366e-15, its = 1
+    Uzawa iteration: 1, denok = 2.93946e-15, its = 1
+    Uzawa iteration: 2, denok = 3.45563e-15, its = 1
+    Uzawa iteration: 3, denok = 4.12898e-15, its = 1
+    Uzawa iteration: 4, denok = 4.11707e-15, its = 1
+    Uzawa iteration: 5, denok = 3.38394e-15, its = 1
+    Uzawa iteration: 6, denok = 3.23596e-15, its = 1
+    Uzawa iteration: 7, denok = 3.45983e-15, its = 1
+    Uzawa iteration: 8, denok = 3.01038e-15, its = 1
+    Uzawa iteration: 9, denok = 2.28234e-15, its = 1
+    Uzawa iteration: 10, denok = 2.14918e-15, its = 1
+    Uzawa iteration: 11, denok = 2.6162e-15, its = 1
+    Uzawa iteration: 12, denok = 2.79004e-15, its = 1
+    Uzawa iteration: 13, denok = 3.07061e-15, its = 1
+    Uzawa iteration: 14, denok = 3.3587e-15, its = 1
+    Uzawa iteration: 15, denok = 3.37595e-15, its = 1
+    Uzawa iteration: 16, denok = 3.17787e-15, its = 1
+    Uzawa iteration: 17, denok = 2.83707e-15, its = 1
+    Uzawa iteration: 18, denok = 2.36719e-15, its = 1
+    Uzawa iteration: 19, denok = 1.72954e-15, its = 1
+    Uzawa iteration: 20, denok = 1.01476e-15, its = 1
+    Uzawa iteration: 21, denok = 5.4562e-16, its = 1
+    Velocity field (solution): 0.717822 s
+      Xi = 7.93922e-07 3
+
+  Velocity field (building): 0.144628 s
+    Uzawa iteration: 0, denok = 7.60608e-16, its = 1
+    Velocity field (solution): 0.098599 s
+      Xi = 1.32646e-07 4
+
+  Velocity field (building): 0.153623 s
+    Uzawa iteration: 0, denok = 1.18799e-15, its = 1
+    Uzawa iteration: 1, denok = 1.72961e-15, its = 1
+    Uzawa iteration: 2, denok = 1.96719e-15, its = 1
+    Uzawa iteration: 3, denok = 2.42323e-15, its = 1
+    Uzawa iteration: 4, denok = 2.42898e-15, its = 1
+    Uzawa iteration: 5, denok = 2.03981e-15, its = 1
+    Uzawa iteration: 6, denok = 1.94168e-15, its = 1
+    Uzawa iteration: 7, denok = 2.0573e-15, its = 1
+    Uzawa iteration: 8, denok = 1.83512e-15, its = 1
+    Uzawa iteration: 9, denok = 1.4198e-15, its = 1
+    Uzawa iteration: 10, denok = 1.36437e-15, its = 1
+    Uzawa iteration: 11, denok = 1.67131e-15, its = 1
+    Uzawa iteration: 12, denok = 1.39252e-15, its = 1
+    Uzawa iteration: 13, denok = 1.19067e-15, its = 1
+    Uzawa iteration: 14, denok = 1.28035e-15, its = 1
+    Uzawa iteration: 15, denok = 1.2944e-15, its = 1
+    Uzawa iteration: 16, denok = 1.24679e-15, its = 1
+    Uzawa iteration: 17, denok = 1.08752e-15, its = 1
+    Uzawa iteration: 18, denok = 9.3632e-16, its = 1
+    Velocity field (solution): 0.569145 s
+      Xi = 8.60588e-07 5
+
+  Velocity field (building): 0.134071 s
+    Uzawa iteration: 0, denok = 9.75537e-16, its = 1
+    Velocity field (solution): 0.094084 s
+      Xi = 4.67672e-09 6
+
+Swarm advection: done
+
+
+Writing output files:
+temperature (writing): 0.052569 s
+viscosity (writing): 0.069138 s
+density (writing): 0.065941 s
+heat (writing): 0.072272 s
+strain (writing): 0.065343 s
+strain_rate (writing): 0.065885 s
+velocity (writing): 0.103909 s
+pressure (writing): 0.063901 s
+write
+Thermal (destroying): 0.000075
+Velocity field (destroying): 0.000194 s

@@ -429,8 +429,11 @@ double Calc_dt_calor(int rank) {
 
 	if (dimensions == 2) {
 		dh_v_mod = dx_const; //check: only in 2d
-		if (geometry_annulus == 1) dh_v_mod = dx_const/annulus_metric_x(-depth); // arc length at the inner radius
 		if (ind_v_mod%2==1) dh_v_mod = dz_const; //check: only in 2d
+		// annulus: the smallest element size (arc length at the inner radius or dz), whatever the component; the
+		// choice by ind_v_mod above can take the wrong component (bug 11), and in the annulus a particle then moves
+		// more than the 2 ghost elements in one RK4 stage
+		if (geometry_annulus == 1) dh_v_mod = PetscMin(dx_const/annulus_metric_x(-depth), dz_const);
 		dt_calor = 0.1*(dh_v_mod/max_mod_v)/(seg_per_ano*sub_division_time_step);
 	} else {
 		if (ind_v_mod%3==0) dh_v_mod = dx_const;
