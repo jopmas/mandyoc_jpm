@@ -10,6 +10,13 @@ PetscReal montaKeVeloc_simplif_2d(PetscReal *Ke,PetscReal *KeG, PetscReal *geoq_
 PetscReal montaKeVeloc_simplif_3d(PetscReal *Ke,PetscReal *KeG, PetscReal *geoq_ele);
 
 PetscErrorCode write_veloc(int cont, PetscInt binary_out);
+
+// annulus.cpp: matrices of the row of elements ek
+extern PetscInt geometry_annulus;
+PetscReal *annulus_Ke_general(PetscInt ek);
+PetscReal *annulus_Ce(PetscInt ek);
+PetscReal *annulus_fMe(PetscInt ek);
+PetscReal annulus_arc_dx(PetscInt ek);
 PetscErrorCode write_veloc_cond(int cont, PetscInt binary_out);
 
 PetscErrorCode ascii2bin(char *s1, char *s2);
@@ -268,8 +275,12 @@ PetscErrorCode AssembleA_Veloc_2d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 
 			for (i=0;i<T_NE;i++) geoq_ele[i]=qq[indr[i].j][indr[i].i];
 
+			// annulus: the matrices of the row of elements; the arc length in the FSSA term
+			PetscReal *KeG_e = geometry_annulus ? annulus_Ke_general(ek) : Ke_veloc_general;
+			PetscReal *Ce_e = geometry_annulus ? annulus_Ce(ek) : VCe;
+			PetscReal dx_e = geometry_annulus ? annulus_arc_dx(ek) : dx_const;
 
-			montaKeVeloc_simplif_2d(Ke_veloc,Ke_veloc_general,geoq_ele);
+			montaKeVeloc_simplif_2d(Ke_veloc,KeG_e,geoq_ele);
 
 
 			for (i=0;i<V_GT*V_GT;i++) Ke_veloc_final[i]=Ke_veloc[i]*volume;
@@ -281,7 +292,7 @@ PetscErrorCode AssembleA_Veloc_2d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 				for (i=0;i<T_NE;i++) rho_ele[i]=rr[indr[i].j][indr[i].i];
 
 				rho_mean_bottom = (-rho_ele[0] - rho_ele[1] + rho_ele[2] + rho_ele[3])/2.0;
-				traction_bottom = theta_FSSA*dt_calor_sec*rho_mean_bottom*gravity*dx_const/2.0;
+				traction_bottom = theta_FSSA*dt_calor_sec*rho_mean_bottom*gravity*dx_e/2.0;
 
 				Ke_veloc_final[1*9] += traction_bottom;
 				Ke_veloc_final[3*9] += traction_bottom;
@@ -337,13 +348,13 @@ PetscErrorCode AssembleA_Veloc_2d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 			if (Verif_VG==0){
 				indp[0].i=ei  ; indp[0].j=ek  ; indp[0].c=0;
 
-				ierr = MatSetValuesStencil(AG,V_GT,ind,1,indp,VCe,ADD_VALUES);
+				ierr = MatSetValuesStencil(AG,V_GT,ind,1,indp,Ce_e,ADD_VALUES);
 			}
 
 
 			//preconditioner construction
 			for (n=0;n<V_GT;n++){
-				pc[ek][ei].u+=VCe[n]*VCe[n]/Ke_veloc_final[n*V_GT+n];
+				pc[ek][ei].u+=Ce_e[n]*Ce_e[n]/Ke_veloc_final[n*V_GT+n];
 			}
 		}
 	}
@@ -482,13 +493,15 @@ PetscErrorCode AssembleF_Veloc_2d(Vec F,DM veloc_da,DM drho_da,Vec FP){
 
 			for (i=0;i<T_NE;i++) dr[i] = rr[indr[i].j][indr[i].i];
 
+			PetscReal *fMe_e = geometry_annulus ? annulus_fMe(ek) : VfMe;
+			PetscReal *Ce_e = geometry_annulus ? annulus_Ce(ek) : VCe;
 
 			for (i=0;i<V_GT;i++){
 				Vfe[i] = 0.0;
 				for (j=0;j<T_NE;j++){
-					Vfe[i]+=VfMe[i*T_NE+j]*dr[j];
+					Vfe[i]+=fMe_e[i*T_NE+j]*dr[j];
 				}
-				Vfe_P[i] = Vfe[i] - VCe[i]*pp[ek][ei].u;
+				Vfe_P[i] = Vfe[i] - Ce_e[i]*pp[ek][ei].u;
 			}
 
 			n=0;
