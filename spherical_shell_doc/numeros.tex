@@ -1,5 +1,5 @@
 \newcommand{\DIFV}{9e-7}\newcommand{\DIFT}{2e-6}
-\newcommand{\CPPONE}{2,6}\newcommand{\CPPFIFTY}{16,4}\newcommand{\CPPSTEP}{0,28}
-\newcommand{\JLONE}{18,3}\newcommand{\JLFIFTY}{28,7}\newcommand{\JLSTEP}{0,21}
-\newcommand{\RATIO}{0,75}
-\newcommand{\PERFNOTE}{Por passo, o Julia é cerca de 25\% mais rápido que o C++ (\SI{0.21}{s} contra \SI{0.28}{s}). O custo do Julia está na partida: \SI{18}{s} para 1 passo, dos quais cerca de \SI{11}{s} carregando e compilando o pacote (a imagem compilada estava desatualizada nesta máquina; com \code{make} esse tempo cai) e \SI{7}{s} na simulação, que inclui a compilação JIT do primeiro solve. O C++ parte em \SI{2.6}{s}. Para rodadas longas, a partida fica irrelevante e o Julia sai na frente; para rodadas curtas, o C++ ganha. O exemplo de 400 passos levou cerca de \SI{105}{s} no Julia.}
+\newcommand{\CPPONE}{2,65}\newcommand{\CPPFIFTY}{16,12}\newcommand{\CPPSTEP}{0,27}
+\newcommand{\JLONE}{3,20}\newcommand{\JLFIFTY}{14,05}\newcommand{\JLSTEP}{0,22}
+\newcommand{\RATIO}{0,81}
+\newcommand{\PERFNOTE}{Medianas de 3 rodadas, alternando C++ e Julia, com a imagem compilada do \code{mandyocjll} atualizada (\code{make}). Por passo, o Julia é cerca de 20\% mais rápido que o C++ (\SI{0.22}{s} contra \SI{0.27}{s}); o tempo que o próprio Julia mede dentro da simulação dá o mesmo (\SI{11.6}{s} para 51 passos contra \SI{0.8}{s} para 1). A partida também fica próxima: \SI{3.2}{s} no Julia contra \SI{2.65}{s} no C++. A primeira rodada do Julia depois de compilar a imagem levou \SI{5.9}{s} (cache do disco frio) e ficou fora da mediana. Sem a imagem atualizada, a partida do Julia sobe para cerca de \SI{18}{s}, porque o pacote é carregado e compilado a cada execução; o custo por passo quase não muda (\SI{0.21}{s}). O exemplo de 400 passos levou cerca de \SI{105}{s} no Julia, sem a imagem.}
