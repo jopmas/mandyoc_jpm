@@ -292,7 +292,16 @@ PetscErrorCode AssembleA_Veloc_2d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 				for (i=0;i<T_NE;i++) rho_ele[i]=rr[indr[i].j][indr[i].i];
 
 				rho_mean_bottom = (-rho_ele[0] - rho_ele[1] + rho_ele[2] + rho_ele[3])/2.0;
-				traction_bottom = theta_FSSA*dt_calor_sec*rho_mean_bottom*gravity*dx_const/2.0;
+				// >>> FSSA FIX (ported from geojobueno/mandyoc@bbaace4, branch sedimentation_parameters;
+				//     see mandyocjll docs/bugs_mandyoc_cpp, items 7 and 8)
+				// - rho_mean_bottom comes from dRho, which already holds the body force (-g*rho):
+				//   the extra "*gravity" of the old line is removed.
+				// - Kaus (2010) volume term per node: theta*dt*d(rho*g)/dz * dx*dz/4 = theta*dt*rho_mean_bottom*dx/4.
+				//   Ke_veloc, VCe and VfMe are 4 times larger here (they omit the 1/4 Jacobian), so the
+				//   consistent weight is dx_const, not dx_const/4 as in bbaace4 (that gives theta/4).
+				// old: traction_bottom = theta_FSSA*dt_calor_sec*rho_mean_bottom*gravity*dx_const/2.0;
+				traction_bottom = theta_FSSA*dt_calor_sec*rho_mean_bottom*dx_const;
+				// <<< FSSA FIX
 
 				Ke_veloc_final[1*9] += traction_bottom;
 				Ke_veloc_final[3*9] += traction_bottom;

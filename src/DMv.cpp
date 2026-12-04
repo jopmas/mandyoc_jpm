@@ -531,17 +531,27 @@ PetscErrorCode build_veloc(int dimensions)
 
 	if (dimensions == 2) {
 		ierr = Swarm2Mesh_2d();
+		// >>> FSSA FIX (geojobueno/mandyoc@bbaace4): dRho is computed after Swarm2Mesh (which
+		//     updates geoq_rho) and before AssembleA, so the FSSA term in the matrix uses the same
+		//     density as the force vector (it used the dRho of the previous assembly).
+		ierr = calc_drho();CHKERRQ(ierr);
+		// <<< FSSA FIX
 
 		ierr = AssembleA_Veloc_2d(VA,VG,da_Veloc,da_Thermal); CHKERRQ(ierr);
 	} else {
 		ierr = Swarm2Mesh_3d();
+		// >>> FSSA FIX (geojobueno/mandyoc@bbaace4): same reordering as in 2D
+		ierr = calc_drho();CHKERRQ(ierr);
+		// <<< FSSA FIX
 
 		ierr = AssembleA_Veloc_3d(VA,VG,da_Veloc,da_Thermal); CHKERRQ(ierr);
 	}
 
 	ierr = VecReciprocal(Precon);
 
-	ierr = calc_drho();CHKERRQ(ierr);
+	// >>> FSSA FIX (geojobueno/mandyoc@bbaace4): calc_drho() moved above, before AssembleA
+	// old: ierr = calc_drho();CHKERRQ(ierr);
+	// <<< FSSA FIX
 
 	if (dimensions == 2) {
 
