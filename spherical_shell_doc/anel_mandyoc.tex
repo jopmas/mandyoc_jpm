@@ -1,0 +1,328 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,},group-separator={.},per-mode=symbol}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{mantle}{HTML}{C9A66B}
+\definecolor{core}{HTML}{B5523B}
+\definecolor{trac}{HTML}{C8102E}
+\definecolor{logi}{HTML}{2F5D8A}
+\definecolor{codebg}{HTML}{F2F2EE}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},frame=none,
+  columns=fullflexible,keepspaces=true,breaklines=true,xleftmargin=4pt,xrightmargin=4pt,
+  aboveskip=6pt,belowskip=6pt,language=C++,showstringspaces=false}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=2pt,topsep=4pt}
+\emergencystretch=3em
+
+\input{numeros}
+
+\title{\textbf{Geometria em anel no Mandyoc}\\[4pt]
+\large Manto inteiro em 2D, em elementos finitos, no C++ e no Julia}
+\author{João Pedro Macedo, com Claude\\
+\small para Victor Sacek}
+\date{4 de dezembro de 2026\\\small Branch \code{spherical_shell} de \code{jopmas/mandyoc_jpm} e de \code{jopmas/mandyocjll}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent O mandyoc passa a resolver Stokes, calor e partículas num anel (360°) ou num setor de anel, como o StagYY faz em 2D para o manto inteiro (Tackley, 2008; Hernlund \& Tackley, 2008). A malha continua a mesma malha estruturada do PETSc (DMDA): $x$ é o comprimento de arco no raio externo e $z=r-R$. A geometria entra só nas matrizes dos elementos, que passam a depender da linha de elementos, e no movimento das partículas. No Julia, oito testes com soluções manufaturadas convergem com ordem 2,00 em 1, 2 e 4 processos. O C++ reproduz o Julia no mesmo cenário de convecção com diferença relativa de \num{\DIFV} na velocidade e \num{\DIFT} na temperatura, que é o limite da saída ascii. No caso Cartesiano nada muda: a suíte de regressão do C++ falha nos mesmos 36 testes que o \code{main}. A casca esférica 3D não foi feita: pede outra malha (yin-yang ou \emph{cubed sphere}).
+\end{abstract}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  % logical mesh
+  \begin{scope}[shift={(0,0)}]
+    \fill[mantle!60] (0,0) rectangle (5.4,2.2);
+    \foreach \x in {0,0.6,...,5.41} \draw[logi!60] (\x,0) -- (\x,2.2);
+    \foreach \z in {0,0.55,...,2.21} \draw[logi!60] (0,\z) -- (5.4,\z);
+    \draw[thick] (0,0) rectangle (5.4,2.2);
+    \node[below] at (2.7,0) {$x$: arco no raio externo, de 0 a $L_x = R\,\Delta\theta$};
+    \node[rotate=90,above] at (0,1.1) {$z=r-R$};
+    \node[above] at (2.7,2.2) {malha lógica (DMDA)};
+    \draw[-{Stealth},thick,trac] (2.7,1.1) -- ++(0.7,0) node[right] {$u$};
+    \draw[-{Stealth},thick,trac] (2.7,1.1) -- ++(0,0.6) node[above] {$w$};
+  \end{scope}
+  \draw[-{Stealth[length=7pt]},very thick] (5.9,1.1) -- (7.0,1.1) node[midway,above] {$\theta=\frac{x-L_x/2}{R}$};
+  % physical annulus
+  \begin{scope}[shift={(9.6,0.6)}]
+    \fill[mantle!60] (0,0) circle (2.3);
+    \fill[core!70] (0,0) circle (1.26);
+    \foreach \a in {0,20,...,359} \draw[logi!60] (\a:1.26) -- (\a:2.3);
+    \foreach \r in {1.26,1.52,1.78,2.04,2.3} \draw[logi!60] (0,0) circle (\r);
+    \draw[thick] (0,0) circle (2.3); \draw[thick] (0,0) circle (1.26);
+    \node at (0,0) {núcleo};
+    \draw[-{Stealth},thick,trac] (60:1.8) -- ++(-30:0.6) node[right] {$u$};
+    \draw[-{Stealth},thick,trac] (60:1.8) -- ++(60:0.55) node[above] {$w$};
+    \draw[-{Stealth}] (0,0) -- (150:2.3) node[midway,above,sloped] {$R$};
+    \draw[-{Stealth},thick] (-1.75,-0.2) -- (-1.4,-0.13) node[left=6pt,below] {$g$};
+  \end{scope}
+\end{tikzpicture}
+\caption{A malha lógica, retangular e uniforme, é mapeada no anel. O PETSc continua vendo a malha da esquerda. Velocidade tangencial $u$ e radial $w$; a gravidade aponta para o centro.}
+\label{fig:esquema}
+\end{figure}
+
+\section{Resumo: o que muda e por quê}
+
+\begin{description}
+\item[Pedido.] Simular o manto inteiro como o StagYY, em anel 2D (ou setor) e em casca esférica 3D, mas em elementos finitos, no \code{mandyoc_jpm} (C++) e no \code{mandyocjll} (Julia), num branch \code{spherical_shell} de cada um.
+\item[Feito.] O anel 2D e o setor de anel, nos dois códigos. O 3D esférico ficou de fora (seção~\ref{sec:lim}).
+\item[Ideia central.] Manter a malha lógica e todo o resto do código (particionamento, partículas, interfaces, saídas) e mudar só a métrica. As derivadas em $x$ ganham o fator $R/r$, o elemento de área ganha $r/R$ e a deformação ganha os termos de curvatura. Como tudo isso só depende do raio, as matrizes dos elementos passam a depender da linha de elementos $e_k$, e não do elemento.
+\end{description}
+
+\begin{itemize}
+\item Ligar: \code{geometry = annulus}, \code{outer_radius}, \code{angular_span} (graus). Com 360° o anel fecha e vira periódico.
+\item Anel completo com deslizamento livre no topo e na base: a rotação rígida é um modo nulo. Fixamos $u$ num nó e removemos a rotação líquida depois de cada solve, como o StagYY.
+\item Fora do anel nada muda: todos os caminhos novos ficam atrás de \code{geometry_annulus} (C++) ou \code{is_annulus(m)} (Julia).
+\end{itemize}
+
+\section{Geometria e coordenadas}\label{sec:geo}
+
+Com $R$ = \code{outer_radius}, $L_z$ = profundidade e $L_x$ o comprimento de arco no raio externo,
+\begin{equation}
+\theta=\frac{x-L_x/2}{R},\qquad r=R+z,\qquad X=r\sin\theta,\qquad Z=r\cos\theta-R,
+\end{equation}
+com $z\in[-L_z,0]$, de modo que o raio interno é $R-L_z$. Com \code{angular_span} $=\Delta\theta$ em graus, o leitor define $L_x=R\,\Delta\theta$ (o \code{lx} do \code{param.txt} é ignorado). O centro do setor fica em $\theta=0$, no topo da figura; $(X,Z)$ coincide com $(x-L_x/2,z)$ perto do centro do setor quando $R\to\infty$.
+
+As interfaces, a temperatura inicial e as partículas continuam sendo dadas em $(x,z)$. A velocidade é dada em componentes locais: $u$ tangencial, no sentido de $x$ crescente (horário na figura), e $w$ radial, para fora. A gravidade $g$ é constante e radial.
+
+\section{Formulação em elementos finitos}\label{sec:fem}
+
+\subsection{Stokes}
+Em coordenadas polares, com $\partial_\theta = R\,\partial_x$,
+\begin{align}
+\dot\varepsilon_{\theta\theta} &= \frac{1}{r}\frac{\partial u}{\partial\theta}+\frac{w}{r} = \frac{R}{r}\frac{\partial u}{\partial x}+\frac{w}{r},\qquad
+\dot\varepsilon_{rr} = \frac{\partial w}{\partial z},\\
+2\dot\varepsilon_{r\theta} &= \frac{R}{r}\frac{\partial w}{\partial x}+\frac{\partial u}{\partial z}-\frac{u}{r},\qquad
+\nabla\cdot\mathbf v = \frac{R}{r}\frac{\partial u}{\partial x}+\frac{\partial w}{\partial z}+\frac{w}{r},
+\end{align}
+e o elemento de área é $\mathrm dA = r\,\mathrm dr\,\mathrm d\theta = (r/R)\,\mathrm dx\,\mathrm dz$. A forma fraca é a mesma do caso Cartesiano:
+\begin{equation}
+\int 2\eta\,\dot{\boldsymbol\varepsilon}(\mathbf v):\dot{\boldsymbol\varepsilon}(\boldsymbol\phi)\,\mathrm dA-\int p\,\nabla\cdot\boldsymbol\phi\,\mathrm dA=-\int\rho g\,\phi_w\,\mathrm dA,
+\qquad \int q\,\nabla\cdot\mathbf v\,\mathrm dA=0,
+\end{equation}
+com o mesmo par Q1-P0 e o mesmo Uzawa. Na matriz $B$ que leva as velocidades nodais à deformação, isso dá três mudanças: as colunas de $\partial_x$ multiplicadas por $R/r$, o termo $N/r$ em $w$ na linha de $\dot\varepsilon_{\theta\theta}$ e o termo $-N/r$ em $u$ na linha de $2\dot\varepsilon_{r\theta}$. A divergência (a matriz $C$, \code{VCe}) ganha $+N w/r$, e os pesos de Gauss ganham $r/R$, com $r$ no ponto de Gauss. Os elementos são bilineares em $(x,z)$ e, portanto, em $(\theta,r)$.
+
+Uma rotação rígida $u=\omega r$, $w=0$ dá $\dot\varepsilon_{r\theta}=\tfrac12(\omega-\omega)=0$: não gera tensão. Os testes verificam isso com viscosidade variável (erro \num{3e-14}).
+
+\subsection{Calor}
+A difusão usa os mesmos gradientes, $\nabla T = \big((R/r)\,\partial_xT,\ \partial_zT\big)$, e o mesmo peso $r/R$; a advecção é $(R/r)\,u\,\partial_xT+w\,\partial_zT$. A difusividade artificial (SUPG) usa o comprimento de arco do elemento, $\Delta x\,r/R$. O teste de condução estacionária $T=\ln(R/r)/\ln(R/R_i)$, que não é linear em $r$, converge com ordem 2.
+
+\subsection{Matrizes por linha de elementos}
+O mandyoc calcula uma única matriz de referência e a multiplica pela viscosidade do elemento. No anel a métrica muda com $r$, então guardamos uma matriz por linha de elementos ($N_z-1$ linhas): \code{annulus_build_matrices} no C++ e \code{ElementSizes{StokesElement,3}} no Julia, indexado pelo raio de baixo do elemento. A memória extra é desprezível (64 linhas $\times$ 4 pontos $\times$ $8\times8$ no exemplo). As convenções do C++ foram mantidas, incluindo o fator 4 que falta no jacobiano e a matriz sem o volume.
+
+\subsection{FSSA}
+O termo do FSSA usa o comprimento de arco do elemento, \code{annulus_arc_dx(ek)} no C++ e \code{element_arc_dx} no Julia, em vez de $\Delta x$.
+
+\section{O anel completo: rotação rígida}\label{sec:rot}
+
+Com 360° o domínio é periódico em $x$. Se o topo e a base têm deslizamento livre, $u=\omega r$ satisfaz todas as equações e as condições de contorno, e o sistema fica singular. O StagYY remove a rotação líquida a cada passo (Tackley, 2008). Fizemos o mesmo, em dois passos:
+\begin{enumerate}
+\item fixar $u=0$ no nó $(i=1,k=0)$ da base, o que torna o sistema não singular;
+\item depois do solve, subtrair a rotação líquida
+\begin{equation}
+\omega=\frac{\int r\,u\,\mathrm dA}{\int r^2\,\mathrm dA},\qquad u\leftarrow u-\omega r,
+\end{equation}
+que é o momento angular dividido pelo momento de inércia (densidade uniforme). Como $u=\omega r$ não gera tensão, isso não muda a solução física. Depois da remoção, $\omega$ fica em \num{2e-31} (teste).
+\end{enumerate}
+O nó fixado é $i=1$, e não $i=0$, por causa do C++: \code{AssembleF_Veloc_2d} soma as forças da cópia periódica ($i=N_x-1$) em $i=0$ depois de as condições de contorno serem impostas. Com $i=0$, o nó fixado recebia força, o Uzawa via uma rotação de \num{5597} e divergia. Com $i=1$ o Uzawa converge de \num{2.65e-6} a \num{3.9e-19} em 5 iterações. O Julia usa o mesmo nó, para os dois códigos darem o mesmo resultado. A remoção pode ser desligada com \code{remove_net_rotation = False}.
+
+\section{Partículas e passo de tempo}
+As partículas andam em coordenadas lógicas:
+\begin{equation}
+\frac{\mathrm dx}{\mathrm dt}=\frac{R}{r}\,u,\qquad \frac{\mathrm dz}{\mathrm dt}=w,
+\end{equation}
+tanto no Euler quanto no RK4. A taxa de deformação nas partículas (para \code{strain}) usa as mesmas expressões da seção~\ref{sec:fem}. No anel completo, as partículas que saem por um lado entram pelo outro, como no caso periódico. O passo de tempo do CFL usa o menor comprimento de arco, que é o do raio interno.
+
+\section{Mudanças no código}\label{sec:codigo}
+
+\begin{table}[H]
+\centering\small
+\caption{C++ (\code{mandyoc_jpm}): 9 arquivos alterados (+126, $-18$) e um novo.}\label{tab:cpp}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Arquivo & O que muda\\
+\midrule
+\code{src/annulus.cpp} (novo, 296 linhas) & Matrizes por linha (\code{KeG}, \code{VCe}, \code{VfMe}, \code{TKe}, \code{TMe}, \code{TFe}); \code{annulus_metric_x}, \code{annulus_inverse_radius}, \code{annulus_arc_dx}; difusão térmica do anel; rotação líquida e sua remoção.\\
+\code{src/reader.cpp} & Lê \code{geometry}, \code{outer_radius}, \code{angular_span}, \code{remove_net_rotation}; $L_x$ a partir do ângulo; 360° liga o periódico; erros para 3D, processos de superfície e $L_z\ge R$; adimensionaliza $R$.\\
+\code{src/DM1_v.cpp} & Montagem de Stokes com as matrizes da linha $e_k$ e o arco no FSSA.\\
+\code{src/DM1_2d.cpp} & Montagem do calor com as matrizes da linha $e_k$.\\
+\code{src/DMv.cpp} & Nó $(1,0)$ fixado; remoção da rotação depois do \code{shift_pressure_2d}.\\
+\code{src/DMSwarm_move.cpp} & Velocidade lógica $(R/r)u$ no Euler e no RK4; deformação com os termos de curvatura.\\
+\code{src/main.cpp}, \code{header.h}, \code{Makefile} & Variáveis globais, construção das matrizes, passo de tempo com o arco no raio interno.\\
+\code{docs/files/parameter-file.rst} & Os quatro parâmetros novos.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Julia (\code{mandyocjll}): 9 arquivos alterados (+184, $-27$) e cinco novos.}\label{tab:jl}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Arquivo & O que muda\\
+\midrule
+\code{src/parameters.jl} & Campos \code{geometry}, \code{outer_radius}, \code{remove_net_rotation}; \code{is_annulus}, \code{metric_x}, \code{inverse_radius}, \code{physical_coordinates}, \code{element_shape}, \code{element_arc_dx}.\\
+\code{src/stokes.jl} & \code{StokesElement} com métrica e curvatura; nó fixado; \code{net_rotation}, \code{remove_net_rotation!}.\\
+\code{src/thermal.jl} & \code{ElementMatrices} com o raio da linha; SUPG com o arco.\\
+\code{src/rheology.jl}, \code{particle_swarm.jl} & Deformação e velocidade lógica das partículas; passo de tempo.\\
+\code{src/reader.jl}, \code{main.jl}, \code{output.jl} & Leitura e checagens; atributos \code{geometry}, \code{outer_radius}, \code{inner_radius}, \code{angular_span_degrees} nos \code{.zarr}.\\
+\code{test/test_annulus.jl}, \code{annulus_solutions.jl} & Oito testes (seção~\ref{sec:valjl}); soluções manufaturadas geradas com SymPy.\\
+\code{examples/annulus_mantle_convection}, \code{plot_annulus.py} & Exemplo de convecção e gráficos em coordenadas físicas.\\
+\code{docs/parameters.md} & Os parâmetros e uma seção sobre o anel.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Parâmetros no \code{param.txt}}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+Parâmetro & Padrão & Significado\\
+\midrule
+\code{geometry} & \code{cartesian} & \code{annulus} liga o anel. Só em 2D.\\
+\code{outer_radius} & \SI{6371e3}{m} & Raio externo $R$; o interno é $R-L_z$.\\
+\code{angular_span} & $L_x/R$ & Ângulo do setor, em graus; define $L_x=R\,\Delta\theta$. 360 é o anel completo, periódico.\\
+\code{remove_net_rotation} & \code{True} & Anel completo com deslizamento livre em cima e embaixo: remove a rotação rígida.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Um exemplo pronto está em \code{mandyocjll/examples/}\allowbreak\code{annulus_mantle_convection}: \code{make_inputs.py} gera \code{param.txt}, \code{interfaces.txt} e \code{input_temperature_0.txt}, que servem sem mudança para o C++.
+
+\section{Validação no Julia}\label{sec:valjl}
+
+As soluções manufaturadas têm $v_r$, $v_\theta$ e $p$ analíticos com dependência $\cos k\theta$ ou $\sin k\theta$ e polinomial em $r$, e satisfazem as condições de contorno do teste; a força de corpo radial é calculada com SymPy. O erro é medido em três malhas, dobrando a resolução.
+
+\begin{table}[H]
+\centering\small
+\caption{\code{test/test_annulus.jl}: os mesmos números com 1, 2 e 4 processos. Erros relativos da velocidade nas três malhas.}\label{tab:valjl}
+\begin{tabularx}{\textwidth}{@{}Y l l@{}}
+\toprule
+Teste & Erros & Ordem\\
+\midrule
+Anel completo, aderência, $k=4$ & \num{0.0106}, \num{0.00261}, \num{0.000653} & 2,00\\
+Anel completo, deslizamento livre, $k=4$ & \num{0.00808}, \num{0.00201}, \num{0.000502} & 2,00\\
+Setor de 120°, aderência em cima e embaixo, laterais livres, $k=1{,}5$ & \num{0.0112}, \num{0.00282}, \num{0.000705} & 2,00\\
+Setor de 120°, deslizamento livre em todos os lados, $k=1{,}5$ & \num{0.00352}, \num{0.000882}, \num{0.00022} & 2,00\\
+Condução estacionária $T=\ln(R/r)/\ln(R/R_i)$ & \num{1.18e-4}, \num{2.97e-5}, \num{7.42e-6} & 2,00\\
+\midrule
+Rotação rígida com viscosidade variável & erro \num{3e-14} & exata\\
+Equilíbrio hidrostático ($\rho(r)$) & $\max|v|=\num{9e-16}$ & exata\\
+Rotação líquida depois do solve & $\omega=\num{2e-31}$ & exata\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Os testes Cartesianos do Julia continuam passando com 2 processos: Stokes, calor, partículas (enxame e controle), malha refinada, contorno aberto, Stokes 3D e calor 3D.
+
+\section{C++ contra Julia: concordância}\label{sec:cmp}
+
+Rodamos o mesmo \code{param.txt} nos dois códigos: anel completo, $R=\SI{6371}{km}$, $R_i=\SI{3481}{km}$, $385\times65$ nós, $Ra\approx10^5$, deslizamento livre em cima e embaixo, temperatura inicial condutiva com perturbações nos modos 4 e 7, solver direto, RK4, \code{denok} $=10^{-16}$, 4 processos, 10 passos.
+
+\begin{table}[H]
+\centering\small
+\caption{Maior diferença relativa entre C++ e Julia, $\max|f_\text{C++}-f_\text{Julia}|/\max|f_\text{Julia}|$.}\label{tab:cmp}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Campo & passo 0 & passo 5 & passo 10\\
+\midrule
+$u$ (tangencial) & \num{7.4e-7} & \num{6.7e-7} & \num{6.1e-7}\\
+$w$ (radial) & \num{9.5e-7} & \num{8.5e-7} & \num{7.7e-7}\\
+Temperatura & \num{2.0e-6} & \num{2.0e-6} & \num{2.0e-6}\\
+Pressão & \num{5.9e-7} & \num{5.9e-7} & \num{5.9e-7}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent O C++ escreve 6 algarismos significativos, então diferenças de $10^{-6}$ são o limite da comparação. A diferença não cresce com o tempo e não tem estrutura espacial (figura~\ref{fig:cmp}): é ruído de arredondamento da saída. A temperatura difere só no interior porque é fixa no topo e na base.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/cpp_vs_julia.png}
+\caption{Passo 10. Esquerda: velocidade do C++. Centro e direita: diferenças C++ $-$ Julia, normalizadas.}
+\label{fig:cmp}
+\end{figure}
+
+\section{Desempenho}\label{sec:perf}
+
+Mesmo cenário da seção~\ref{sec:cmp}, \code{denok} $=10^{-12}$, sem saídas intermediárias, 4 processos MPI, \code{OMP_NUM_THREADS=1}, num Mac com 12 núcleos. O tempo de um passo é estimado pela diferença entre as rodadas de 51 e de 1 passo; assim, a inicialização e a compilação do Julia saem da conta.
+
+\begin{table}[H]
+\centering\small
+\caption{Tempo de parede, em segundos.}\label{tab:perf}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+ & 1 passo & 51 passos & por passo\\
+\midrule
+C++ & \CPPONE & \CPPFIFTY & \CPPSTEP\\
+Julia & \JLONE & \JLFIFTY & \JLSTEP\\
+\midrule
+Julia / C++ & & & \RATIO\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \PERFNOTE
+
+\section{Regressão no C++}\label{sec:reg}
+
+A suíte do mandyoc (\code{tests/run_tests.sh}, 7 cenários Cartesianos, 2 processos, PETSc 3.24.5) dá 77 aprovados e 36 falhas no branch. O \code{main}, compilado à parte num \emph{worktree}, dá exatamente a mesma lista de 36 falhas (Schmalholz\_2011, continental\_rift\_with\_magmatism, punch e two\_layers\_with\_variable\_conductivity). As saídas do branch e do \code{main} diferem no máximo em \num{2e-7} (arredondamento entre rodadas), enquanto as duas diferem até 2\% dos arquivos \code{expected}. As falhas são anteriores a esta mudança.
+
+\section{Exemplo: convecção no manto inteiro}
+
+O exemplo do Julia (seção~\ref{sec:cmp}, $Ra=10^5$) rodou 400 passos (\SI{295}{Myr}) em cerca de \SI{105}{s} com 4 processos. Formam-se quatro plumas, herdadas do modo 4 da perturbação inicial, com velocidades de até \SI{1.5}{cm/ano} (figura~\ref{fig:conv}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figs/conveccao_julia.png}
+\caption{Temperatura e velocidade no passo 400 (Julia), em coordenadas físicas.}
+\label{fig:conv}
+\end{figure}
+
+\section{Limitações e próximos passos}\label{sec:lim}
+
+\begin{enumerate}
+\item \textbf{Casca esférica 3D.} Não foi feita. O DMDA só representa um bloco estruturado; uma casca esférica precisa de vários blocos (yin-yang, como o StagYY, ou \emph{cubed sphere}) ou de uma malha não estruturada (DMPlex). Isso muda o particionamento, as partículas e as saídas, e é um projeto à parte. O setor 3D (``cunha'' esférica de um único bloco) cabe no DMDA e é um passo intermediário possível.
+\item \textbf{Anel cilíndrico, e não ``anel esférico''.} A geometria é o anel polar 2D. Hernlund \& Tackley (2008) propõem o \emph{spherical annulus}, que corrige a razão entre as áreas do topo e da base para imitar a esfera. Seria uma variação pequena da mesma métrica (pesos $r^2$ em vez de $r$ e um termo a mais na divergência).
+\item \textbf{Processos de superfície.} Desligados no anel: o código dá erro se \code{sp_surface_tracking} ou \code{sp_surface_processes} forem pedidos.
+\item \textbf{Gravidade constante.} $g$ é radial e constante com a profundidade, como na maior parte dos modelos do StagYY sem autogravitação.
+\item \textbf{Saídas em coordenadas lógicas.} Os \code{.zarr} do Julia trazem $R$, $R_i$ e o ângulo nos atributos; \code{examples/plot_annulus.py} converte para $(X,Z)$. No C++ a conversão é a mesma.
+\item \textbf{Velocidade tangencial nas laterais de um setor.} Impor $u\ne0$ nas laterais excita o modo de tabuleiro de xadrez do Q1-P0 com o Uzawa. Acontece também no caso Cartesiano; nos testes as laterais são livres.
+\item \textbf{C++, anel completo.} O DMDA periódico precisa de mais de um processo em $x$.
+\item \textbf{C++ periódico Cartesiano com deslizamento livre.} O Uzawa diverge por causa do modo nulo de translação. Já era assim antes; o anel trata o modo equivalente (rotação), mas a translação Cartesiana não foi mexida.
+\end{enumerate}
+
+\section*{Referências}
+\begin{itemize}[leftmargin=*,label={},itemsep=1pt]
+\footnotesize
+\item Hernlund, J. W., \& Tackley, P. J. (2008). Modeling mantle convection in the spherical annulus. \emph{Physics of the Earth and Planetary Interiors}, 171, 48--54.
+\item Kageyama, A., \& Sato, T. (2004). ``Yin-Yang grid'': An overset grid in spherical geometry. \emph{Geochemistry, Geophysics, Geosystems}, 5, Q09005.
+\item Tackley, P. J. (2008). Modelling compressible mantle convection with large viscosity contrasts in a three-dimensional spherical shell using the yin-yang grid. \emph{Physics of the Earth and Planetary Interiors}, 171, 7--18.
+\item Branches: \url{https://github.com/jopmas/mandyoc_jpm/tree/spherical_shell} \\ e \url{https://github.com/jopmas/mandyocjll/tree/spherical_shell}.
+\end{itemize}
+
+\end{document}

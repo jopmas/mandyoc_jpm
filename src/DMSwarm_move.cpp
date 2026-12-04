@@ -103,6 +103,10 @@ extern PetscReal dTsdP; //K/Pa
 extern PetscReal dTsdX; //K
 extern PetscReal dS; //J/kg/K
 
+// annulus.cpp: the logical x moves at (R_outer/r) u; curvature terms of the strain rate
+PetscReal annulus_metric_x(PetscReal z);
+PetscReal annulus_inverse_radius(PetscReal z);
+
 PetscReal linear_interpolation(PetscReal rx, PetscReal rz,PetscScalar V0, PetscScalar V1, PetscScalar V2, PetscScalar V3){
 	PetscReal rfac,vx;
 	rfac = (1.0-rx)*(1.0-rz);
@@ -244,7 +248,7 @@ static void rk4_velocity_at_2d(PetscReal x, PetscReal z, PetscReal f, PetscReal 
 	PetscReal w0 = linear_interpolation(rx,rz,rk4_V0[k][i].w,rk4_V0[k][i+1].w,rk4_V0[k+1][i].w,rk4_V0[k+1][i+1].w);
 	PetscReal u1 = linear_interpolation(rx,rz,rk4_V1[k][i].u,rk4_V1[k][i+1].u,rk4_V1[k+1][i].u,rk4_V1[k+1][i+1].u);
 	PetscReal w1 = linear_interpolation(rx,rz,rk4_V1[k][i].w,rk4_V1[k][i+1].w,rk4_V1[k+1][i].w,rk4_V1[k+1][i+1].w);
-	*u = (1.0-f)*u0 + f*u1;
+	*u = ((1.0-f)*u0 + f*u1)*annulus_metric_x(z);   // velocity of the logical x (annulus: R_outer/r)
 	*w = (1.0-f)*w0 + f*w1;
 }
 
@@ -520,7 +524,7 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 				// T, P and the strain rate stay at the position of the particle at t_n, as in Euler
 				rk4_velocity_2d(cx, cz, dt, &vx, &vz);
 			} else {
-				vx = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
+				vx = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u)*annulus_metric_x(cz);
 				vz = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
 			}
 
@@ -538,11 +542,13 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 			kz = 2*rz-1;
 
 
+			// annulus: x derivatives (1/r) d/dtheta = (R_outer/r) d/dx and the curvature terms w/r and -u/r
+			PetscReal metric = annulus_metric_x(cz), inv_r = annulus_inverse_radius(cz), N0[4];
 			PetscInt cont = 0;
 			for (ez=-1.;ez<=1.;ez+=2.){
 				for (ex=-1.;ex<=1.;ex+=2.){
-					//N[cont]=(1+ex*kx)*(1+ey*ky)*(1+ez*kz)/4.0;
-					N_x0[cont]=ex*(1+ez*kz)/2.0/dx_const;//check: only for 2D model
+					N0[cont]=(1+ex*kx)*(1+ez*kz)/4.0;
+					N_x0[cont]=ex*(1+ez*kz)/2.0/dx_const*metric;//check: only for 2D model
 					N_z0[cont]=(1+ex*kx)*ez/2.0/dz_const;//check: only for 2D model
 					cont++;
 				}
@@ -555,13 +561,13 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 
 			for (kk=k;kk<=k+1;kk++){
 				for (ii=i;ii<=i+1;ii++){
-					strain[0] += N_x0[cont]*VV[kk][ii].u;
+					strain[0] += N_x0[cont]*VV[kk][ii].u + N0[cont]*inv_r*VV[kk][ii].w;
 					strain[1] += 0;//N_y0[cont]*VV[kk][jj][ii].v;
 					strain[2] += N_z0[cont]*VV[kk][ii].w;
 
 					//strain[3] += 0.0;//check: only for 2D model
 					//strain[4] += 0.0;//check: only for 2D model
-					strain[5] += N_x0[cont]*VV[kk][ii].w + N_z0[cont]*VV[kk][ii].u;
+					strain[5] += N_x0[cont]*VV[kk][ii].w + N_z0[cont]*VV[kk][ii].u - N0[cont]*inv_r*VV[kk][ii].u;
 
 
 					cont++;

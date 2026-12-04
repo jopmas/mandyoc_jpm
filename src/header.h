@@ -52,6 +52,11 @@ PetscInt checkered = 0; // 1=True, 0=False
 PetscInt initial_dynamic_range = 0; // 1=True, 0=False
 PetscInt periodic_boundary = 0; // 1=True, 0=False
 PetscInt high_kappa_in_asthenosphere = 0; // 1=True, 0=False
+// Annulus geometry (annulus.cpp): 2D ring or ring segment
+PetscInt geometry_annulus = 0; // 1=annulus, 0=cartesian
+PetscReal outer_radius = 6371.0E3; // m
+PetscReal angular_span = -1.0; // degrees (< 0: lx is the arc length at the outer radius)
+PetscInt remove_net_rotation = 1; // 1=True, 0=False
 // Will be added to param.txt
 PetscBool sp_surface_tracking = PETSC_FALSE; // PETSC_TRUE/PETSC_FALSE
 PetscBool sp_surface_processes = PETSC_FALSE; // PETSC_TRUE/PETSC_FALSE
