@@ -269,7 +269,7 @@ Pressão & \num{5.9e-7} & \num{5.9e-7} & \num{5.9e-7}\\
 
 \section{Desempenho}\label{sec:perf}
 
-Mesmo cenário da seção~\ref{sec:cmp}, \code{denok} $=10^{-12}$, sem saídas intermediárias, 4 processos MPI, \code{OMP_NUM_THREADS=1}, num Mac com 12 núcleos. O tempo de um passo é estimado pela diferença entre as rodadas de 51 e de 1 passo; assim, a inicialização e a compilação do Julia saem da conta.
+Mesmo cenário da seção~\ref{sec:cmp}, \code{denok} $=10^{-12}$, sem saídas intermediárias, 4 processos MPI, \code{OMP_NUM_THREADS=1}, num Mac com 12 núcleos, com o Julia usando a imagem compilada (\code{bin/mandyocjll.dylib}). O tempo de um passo é estimado pela diferença entre as rodadas de 51 e de 1 passo; assim, a inicialização e a compilação do Julia saem da conta.
 
 \begin{table}[H]
 \centering\small
