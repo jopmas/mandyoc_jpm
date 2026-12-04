@@ -412,12 +412,9 @@ PetscErrorCode reader(int rank, const char fName[]){
 				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True requires bot_normal_velocity = free.\n");
 				exit(1);
 			}
-			if (dimensions != 2) {
-				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True is only implemented in 2D.\n");
-				exit(1);
-			}
-			if (non_dim == 1) {
-				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True requires nondimensionalization = False.\n");
+			if (dimensions == 3 && periodic_boundary == 1) {
+				// the 3D assembly of mandyoc does not support periodic_boundary (DMv.cpp only warns)
+				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True with periodic_boundary = True is only available in 2D.\n");
 				exit(1);
 			}
 			if (winkler_delta_rho < 0.0 || winkler_theta < 0.0 || winkler_theta > 1.0) {
@@ -596,6 +593,11 @@ PetscErrorCode reader(int rank, const char fName[]){
 
 		rho0_scaled = RHOM;
 		RHOM /= rho0_scaled;
+
+		// >>> WINKLER: the density contrast of the spring in the units of the run (gravity is already
+		// scaled; p0 comes from dRho and Lx, which are in the same units)
+		winkler_delta_rho /= rho0_scaled;
+		// <<< WINKLER
 
 		kappa0_scaled = kappa; //!!! check in the case of variable kappa
 		kappa /= kappa0_scaled;

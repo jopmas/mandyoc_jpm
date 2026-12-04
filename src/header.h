@@ -411,7 +411,7 @@ PetscBool export_kappa = PETSC_FALSE;
 
 PetscBool export_lithology = PETSC_FALSE;
 
-// >>> WINKLER (traction boundary condition at the base, 2D)
+// >>> WINKLER (traction boundary condition at the base, 2D and 3D)
 // The base has a free normal velocity and feels the pressure of an inviscid external fluid:
 // t_z = p0 - winkler_delta_rho*g*h, with h the accumulated vertical displacement of each basal node.
 // winkler_delta_rho is the density contrast between the external fluid and the material at the base
@@ -419,9 +419,9 @@ PetscBool export_lithology = PETSC_FALSE;
 int winkler_foundation = 0;           // 1=True, 0=False (param.txt: winkler_foundation)
 PetscReal winkler_delta_rho = 10.0;   // kg/m3 (param.txt: winkler_delta_rho)
 PetscReal winkler_theta = 1.0;        // implicit weight of the stiffness term (param.txt: winkler_theta)
-PetscReal winkler_p0 = 0.0;           // reference pressure at the base: total weight / Lx (computed)
+PetscReal winkler_p0 = 0.0;           // reference pressure at the base: total weight / Lx (Lx*Ly in 3D) (computed)
 PetscBool winkler_p0_set = PETSC_FALSE;
-PetscReal *winkler_h = NULL;          // accumulated vertical displacement of the Nx basal nodes [m]
+PetscReal *winkler_h = NULL;          // accumulated vertical displacement of the basal nodes, index i + j*Nx [m]
 // <<< WINKLER
 
 // surface processes
