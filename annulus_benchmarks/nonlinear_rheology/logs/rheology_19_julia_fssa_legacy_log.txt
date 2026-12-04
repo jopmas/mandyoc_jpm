@@ -1,0 +1,14 @@
+annulus: radii 5671 to 6371 km, 30 degrees
+mandyocjll: 2 MPI rank(s), mesh 335 x 71, 20 particles per element
+step 0: 14 nonlinear iterations, 25.8 s
+step 1: t = 5000 yr, dt = 5000 yr, 9 nonlinear iterations, 467600 particles (+0 -0)
+step 2: t = 1e+04 yr, dt = 5000 yr, 7 nonlinear iterations, 467600 particles (+0 -0)
+step 3: t = 1.5e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 467600 particles (+0 -0)
+step 4: t = 2e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 467600 particles (+0 -0)
+step 5: t = 2.5e+04 yr, dt = 5000 yr, 7 nonlinear iterations, 467600 particles (+0 -0)
+step 6: t = 3e+04 yr, dt = 5000 yr, 6 nonlinear iterations, 467600 particles (+0 -0)
+step 7: t = 3.5e+04 yr, dt = 5000 yr, 5 nonlinear iterations, 467600 particles (+0 -0)
+step 8: t = 4e+04 yr, dt = 5000 yr, 5 nonlinear iterations, 467600 particles (+0 -0)
+step 9: t = 4.5e+04 yr, dt = 5000 yr, 5 nonlinear iterations, 467600 particles (+0 -0)
+step 10: t = 5e+04 yr, dt = 5000 yr, 4 nonlinear iterations, 467600 particles (+0 -0)
+done: 82.0 s, 0.20 s of them writing the outputs (3 times)

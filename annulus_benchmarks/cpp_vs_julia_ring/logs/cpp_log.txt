@@ -1,0 +1,338 @@
+           __  __              _   _   _____   __     __   ____     _____ 
+          |  \/  |     /\     | \ | | |  __ \  \ \   / /  / __ \   / ____|
+          | \  / |    /  \    |  \| | | |  | |  \ \_/ /  | |  | | | |     
+          | |\/| |   / /\ \   | . ` | | |  | |   \   /   | |  | | | |     
+          | |  | |  / ____ \  | |\  | | |__| |    | |    | |__| | | |____ 
+          |_|  |_| /_/    \_\ |_| \_| |_____/     |_|     \____/   \_____|
+                                                                          
+===================================================================================
+=   MANDYOC: MANtle DYnamics simulatOr Code.
+===================================================================================
+*** Git version: v0.1.5.1-72-g672ca51-dirty ***
+
+Mesh size:   385 65
+Domain size  40030173.592041 2890000.000000
+
+Layers:
+            0         1 
+  Geoq: 1.000e+00 1.000e+00 
+   Rho: 3.300e+03 3.300e+03 
+     H: 0.000e+00 0.000e+00 
+     A: 0.000e+00 0.000e+00 
+     n:  0.000000  0.000000 
+     Q: 0.000e+00 0.000e+00 
+     V: 0.000e+00 0.000e+00 
+w_seed: -1.000000 -1.000000 
+ c_min: 4.000e+06 4.000e+06 
+ c_max: 2.000e+07 2.000e+07 
+ f_min: 2.000e+00 2.000e+00 
+ f_max: 1.500e+01 1.500e+01 
+     k: 1.000e-06 1.000e-06 
+
+Using default strain softening parameters from Salazar-Mora et al. (2018)
+
+Number of seed layers: 0
+
+
+Annulus: radii 3481 to 6371 km, 360 degrees (full ring, periodic, net rotation removed)
+periodic boundary: done
+temperature (creation): 0.016243 s
+Velocity field (creation): 0.257007 s
+
+Swarm (creating)
+particles per element in x:  10
+particles per element in z:  3
+total particles per element: 30
+
+DM Object: 4 MPI processes
+  type: swarm
+DM_0x78e4044000_4 in 2 dimensions:
+  Number of particles per rank: 186240 184320 184320 184320
+Swarm: done
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.134803 s
+    Uzawa iteration: 0, denok = 2.65478e-06, its = 1
+    Uzawa iteration: 1, denok = 1.88313e-09, its = 1
+    Uzawa iteration: 2, denok = 4.91961e-12, its = 1
+    Uzawa iteration: 3, denok = 3.50363e-14, its = 1
+    Uzawa iteration: 4, denok = 2.12415e-16, its = 1
+    Uzawa iteration: 5, denok = 3.87717e-19, its = 1
+    Velocity field (solution): 0.859102 s
+Solution of the pressure and velocity fields: done
+
+Writing output files:
+velocity (writing): 0.130167 s
+bc_velocity (writing): 0.122004 s
+temperature (writing): 0.052748 s
+pressure (writing): 0.063513 s
+viscosity (writing): 0.058358 s
+density (writing): 0.067326 s
+heat (writing): 0.051463 s
+strain (writing): 0.055084 s
+strain_rate (writing): 0.049596 s
+
+
+step = 1, time = 2.67e+06 yr, dt = 2.67e+06 yr
+Thermal (building): 0.012038 s
+Thermal (solution): 0.002201 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.075582 s
+    Uzawa iteration: 0, denok = 4.82916e-12, its = 1
+    Uzawa iteration: 1, denok = 2.17926e-13, its = 1
+    Uzawa iteration: 2, denok = 3.15244e-14, its = 1
+    Uzawa iteration: 3, denok = 8.16223e-15, its = 1
+    Uzawa iteration: 4, denok = 3.66634e-15, its = 1
+    Uzawa iteration: 5, denok = 2.11461e-15, its = 1
+    Uzawa iteration: 6, denok = 1.29656e-15, its = 1
+    Uzawa iteration: 7, denok = 8.5723e-16, its = 1
+    Uzawa iteration: 8, denok = 5.70234e-16, its = 1
+    Uzawa iteration: 9, denok = 4.00184e-16, its = 1
+    Uzawa iteration: 10, denok = 3.10025e-16, its = 1
+    Uzawa iteration: 11, denok = 2.21158e-16, its = 1
+    Uzawa iteration: 12, denok = 1.55228e-16, its = 1
+    Uzawa iteration: 13, denok = 1.27468e-16, its = 1
+    Uzawa iteration: 14, denok = 1.2502e-16, its = 1
+    Uzawa iteration: 15, denok = 1.05444e-16, its = 1
+    Uzawa iteration: 16, denok = 7.95247e-17, its = 1
+    Velocity field (solution): 1.074445 s
+Swarm advection: done
+
+
+
+step = 2, time = 5.29e+06 yr, dt = 2.62e+06 yr
+Thermal (building): 0.018136 s
+Thermal (solution): 0.002857 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.073507 s
+    Uzawa iteration: 0, denok = 3.36426e-12, its = 1
+    Uzawa iteration: 1, denok = 9.62132e-14, its = 1
+    Uzawa iteration: 2, denok = 8.49537e-15, its = 1
+    Uzawa iteration: 3, denok = 2.31242e-15, its = 1
+    Uzawa iteration: 4, denok = 1.20263e-15, its = 1
+    Uzawa iteration: 5, denok = 6.44227e-16, its = 1
+    Uzawa iteration: 6, denok = 3.69122e-16, its = 1
+    Uzawa iteration: 7, denok = 2.65608e-16, its = 1
+    Uzawa iteration: 8, denok = 1.78114e-16, its = 1
+    Uzawa iteration: 9, denok = 1.1177e-16, its = 1
+    Uzawa iteration: 10, denok = 7.34844e-17, its = 1
+    Velocity field (solution): 0.833996 s
+Swarm advection: done
+
+
+
+step = 3, time = 7.85e+06 yr, dt = 2.56e+06 yr
+Thermal (building): 0.029685 s
+Thermal (solution): 0.002173 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.086931 s
+    Uzawa iteration: 0, denok = 3.03544e-12, its = 1
+    Uzawa iteration: 1, denok = 6.28008e-14, its = 1
+    Uzawa iteration: 2, denok = 2.9378e-15, its = 1
+    Uzawa iteration: 3, denok = 9.22268e-16, its = 1
+    Uzawa iteration: 4, denok = 5.03621e-16, its = 1
+    Uzawa iteration: 5, denok = 2.22234e-16, its = 1
+    Uzawa iteration: 6, denok = 1.11822e-16, its = 1
+    Uzawa iteration: 7, denok = 6.66914e-17, its = 1
+    Velocity field (solution): 0.699349 s
+Swarm advection: done
+
+
+
+step = 4, time = 1.04e+07 yr, dt = 2.51e+06 yr
+Thermal (building): 0.018812 s
+Thermal (solution): 0.001961 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.077206 s
+    Uzawa iteration: 0, denok = 2.90282e-12, its = 1
+    Uzawa iteration: 1, denok = 4.87238e-14, its = 1
+    Uzawa iteration: 2, denok = 6.97359e-16, its = 1
+    Uzawa iteration: 3, denok = 3.04595e-16, its = 1
+    Uzawa iteration: 4, denok = 1.01098e-16, its = 1
+    Uzawa iteration: 5, denok = 3.04979e-17, its = 1
+    Velocity field (solution): 0.686464 s
+Swarm advection: done
+
+
+
+step = 5, time = 1.28e+07 yr, dt = 2.46e+06 yr
+Thermal (building): 0.013247 s
+Thermal (solution): 0.002117 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.074402 s
+    Uzawa iteration: 0, denok = 2.88661e-12, its = 1
+    Uzawa iteration: 1, denok = 4.6642e-14, its = 1
+    Uzawa iteration: 2, denok = 3.8592e-16, its = 1
+    Uzawa iteration: 3, denok = 1.58508e-16, its = 1
+    Uzawa iteration: 4, denok = 3.27331e-17, its = 1
+    Velocity field (solution): 0.626544 s
+Swarm advection: done
+
+
+Writing output files:
+temperature (writing): 0.059800 s
+viscosity (writing): 0.061274 s
+density (writing): 0.062068 s
+heat (writing): 0.049589 s
+strain (writing): 0.051629 s
+strain_rate (writing): 0.061453 s
+velocity (writing): 0.113853 s
+pressure (writing): 0.053063 s
+
+
+step = 6, time = 1.52e+07 yr, dt = 2.41e+06 yr
+Thermal (building): 0.017204 s
+Thermal (solution): 0.002073 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.082835 s
+    Uzawa iteration: 0, denok = 2.8755e-12, its = 1
+    Uzawa iteration: 1, denok = 4.50936e-14, its = 1
+    Uzawa iteration: 2, denok = 1.10542e-16, its = 1
+    Uzawa iteration: 3, denok = 1.33147e-17, its = 1
+    Velocity field (solution): 0.496717 s
+Swarm advection: done
+
+
+
+step = 7, time = 1.76e+07 yr, dt = 2.36e+06 yr
+Thermal (building): 0.013272 s
+Thermal (solution): 0.002713 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.090462 s
+    Uzawa iteration: 0, denok = 2.88136e-12, its = 1
+    Uzawa iteration: 1, denok = 4.51306e-14, its = 1
+    Uzawa iteration: 2, denok = 1.20659e-16, its = 1
+    Uzawa iteration: 3, denok = 2.41939e-17, its = 1
+    Velocity field (solution): 0.608794 s
+Swarm advection: done
+
+
+
+step = 8, time = 1.99e+07 yr, dt = 2.32e+06 yr
+Thermal (building): 0.020123 s
+Thermal (solution): 0.003811 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.076278 s
+    Uzawa iteration: 0, denok = 2.8831e-12, its = 1
+    Uzawa iteration: 1, denok = 4.49093e-14, its = 1
+    Uzawa iteration: 2, denok = 8.91759e-17, its = 1
+    Velocity field (solution): 0.648780 s
+Swarm advection: done
+
+
+
+step = 9, time = 2.22e+07 yr, dt = 2.28e+06 yr
+Thermal (building): 0.020360 s
+Thermal (solution): 0.002041 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.073157 s
+    Uzawa iteration: 0, denok = 2.889e-12, its = 1
+    Uzawa iteration: 1, denok = 4.52812e-14, its = 1
+    Uzawa iteration: 2, denok = 1.0929e-16, its = 1
+    Uzawa iteration: 3, denok = 2.4236e-17, its = 1
+    Velocity field (solution): 0.688791 s
+Swarm advection: done
+
+
+
+step = 10, time = 2.44e+07 yr, dt = 2.23e+06 yr
+Thermal (building): 0.019746 s
+Thermal (solution): 0.004135 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.078200 s
+    Uzawa iteration: 0, denok = 2.89247e-12, its = 1
+    Uzawa iteration: 1, denok = 4.5089e-14, its = 1
+    Uzawa iteration: 2, denok = 1.00808e-16, its = 1
+    Uzawa iteration: 3, denok = 1.58338e-17, its = 1
+    Velocity field (solution): 0.491354 s
+Swarm advection: done
+
+
+Writing output files:
+temperature (writing): 0.056770 s
+viscosity (writing): 0.059329 s
+density (writing): 0.058125 s
+heat (writing): 0.055067 s
+strain (writing): 0.056977 s
+strain_rate (writing): 0.063809 s
+velocity (writing): 0.114834 s
+pressure (writing): 0.053781 s
+write
+Thermal (destroying): 0.000055
+Velocity field (destroying): 0.000223 s
