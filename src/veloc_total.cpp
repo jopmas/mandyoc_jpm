@@ -18,26 +18,12 @@ extern double visc_MIN;
 
 extern PetscReal Xi_min;
 
-extern Vec Veloc_0, Veloc_0_copy;
-extern PetscBool init_winkler;
-extern PetscReal c_winkler;
-extern PetscErrorCode calc_kinematic_winkler();
 
 PetscErrorCode veloc_total(int dimensions)
 {
 	PetscErrorCode ierr;
 
 	PetscFunctionBeginUser;
-
-	// winkler to modify basal b.c. (Veloc_0 and Veloc_fut) with the restauration velocity
-	// Veloc_0 is saved here and restored after the solution only when winkler is active,
-	// so that changes to Veloc_0 made elsewhere (e.g. rescaleVeloc) are kept otherwise.
-	PetscBool winkler_active = (dimensions==2 && c_winkler > 0 && init_winkler == PETSC_TRUE) ? PETSC_TRUE : PETSC_FALSE;
-
-	if (winkler_active) {
-			VecCopy(Veloc_0,Veloc_0_copy);
-			ierr = calc_kinematic_winkler(); CHKERRQ(ierr);
-	}
 
 	PetscPrintf(PETSC_COMM_WORLD,"\nSolving Stokes system:\n");
 
@@ -61,9 +47,8 @@ PetscErrorCode veloc_total(int dimensions)
 
 		PetscReal Xi=50000.0;
 
-		for (int step_nl=0; step_nl<700 && Xi>Xi_min; step_nl++){
+		for (int step=0; step<700 && Xi>Xi_min; step++){
 
-			
 			ierr = build_veloc(dimensions);CHKERRQ(ierr);
 
 			ierr = solve_veloc(dimensions);CHKERRQ(ierr);
@@ -90,14 +75,12 @@ PetscErrorCode veloc_total(int dimensions)
 
 			Xi = 1.0 - vivi/PetscSqrtReal(sig1*sig2);
 
-			PetscPrintf(PETSC_COMM_WORLD,"      Xi = %lg %d\n\n",Xi,step_nl);
+			PetscPrintf(PETSC_COMM_WORLD,"      Xi = %lg %d\n\n",Xi,step);
 
 			VecCopy(Veloc_fut,Veloc_step1);
 
 		}
 	}
-
-	if (winkler_active) VecCopy(Veloc_0_copy,Veloc_0);
 
 	PetscFunctionReturn(0);
 

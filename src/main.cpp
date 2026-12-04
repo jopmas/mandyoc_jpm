@@ -67,8 +67,9 @@ PetscErrorCode validate_sp_mode_combination(PetscBool sp_enabled, SP_Mode mode);
 
 PetscErrorCode calc_magmatic_extraction();
 
-PetscErrorCode get_basal_pressure_2d(); 
-PetscErrorCode calc_kinematic_winkler();
+// >>> WINKLER
+PetscErrorCode update_winkler_displacement_2d();
+// <<< WINKLER
 
 int main(int argc,char **args)
 {
@@ -237,12 +238,6 @@ int main(int argc,char **args)
 	}
 
 	PetscPrintf(PETSC_COMM_WORLD,"Solution of the pressure and velocity fields: done\n");
-	
-	if (dimensions == 2 && c_winkler > 0){
-			ierr = get_basal_pressure_2d();CHKERRQ(ierr);
-			init_winkler=PETSC_TRUE;
-			PetscPrintf(PETSC_COMM_WORLD, "init_winkler=TRUE\n\n");
-		}
 
 	PetscPrintf(PETSC_COMM_WORLD,"\nWriting output files:\n");
 	ierr = write_veloc(tcont,binary_output);
@@ -310,6 +305,13 @@ int main(int argc,char **args)
 		ierr = solve_thermal(dimensions);CHKERRQ(ierr);
 
 		ierr = veloc_total(dimensions); CHKERRQ(ierr);
+
+		// >>> WINKLER: accumulate the basal displacement once per time step, with the converged velocity
+		// and the same dt_calor_sec used to advect the particles in this step
+		if (dimensions == 2) {
+			ierr = update_winkler_displacement_2d(); CHKERRQ(ierr);
+		}
+		// <<< WINKLER
 
 		if (geoq_on){
 			if (RK4==1){
