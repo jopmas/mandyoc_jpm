@@ -1,0 +1,1950 @@
+           __  __              _   _   _____   __     __   ____     _____ 
+          |  \/  |     /\     | \ | | |  __ \  \ \   / /  / __ \   / ____|
+          | \  / |    /  \    |  \| | | |  | |  \ \_/ /  | |  | | | |     
+          | |\/| |   / /\ \   | . ` | | |  | |   \   /   | |  | | | |     
+          | |  | |  / ____ \  | |\  | | |__| |    | |    | |__| | | |____ 
+          |_|  |_| /_/    \_\ |_| \_| |_____/     |_|     \____/   \_____|
+                                                                          
+===================================================================================
+=   MANDYOC: MANtle DYnamics simulatOr Code.
+===================================================================================
+*** Git version: v0.1.5.1-75-gf3bfcef ***
+
+Mesh size:   1001 71
+Domain size  40030173.592041 700000.000000
+
+Layers:
+            0         1         2         3         4 
+  Geoq: 1.000e+00 1.000e+00 1.000e+00 1.000e+00 1.000e+00 
+   Rho: 3.378e+03 3.354e+03 2.800e+03 2.700e+03 1.000e+00 
+     H: 0.000e+00 9.000e-12 2.857e-10 9.259e-10 0.000e+00 
+     A: 1.393e-14 2.417e-15 8.574e-28 8.574e-28 1.000e-18 
+     n:  3.000000  3.500000  4.000000  4.000000  1.000000 
+     Q: 4.290e+05 5.400e+05 2.220e+05 2.220e+05 0.000e+00 
+     V: 1.500e-05 2.500e-05 0.000e+00 0.000e+00 0.000e+00 
+w_seed: -1.000000 -1.000000 -1.000000 -1.000000 -1.000000 
+ c_min: 4.000e+06 4.000e+06 4.000e+06 4.000e+06 4.000e+06 
+ c_max: 2.000e+07 2.000e+07 2.000e+07 2.000e+07 2.000e+07 
+ f_min: 2.000e+00 2.000e+00 2.000e+00 2.000e+00 2.000e+00 
+ f_max: 1.500e+01 1.500e+01 1.500e+01 1.500e+01 1.500e+01 
+     k: 1.000e-06 1.000e-06 1.000e-06 1.000e-06 1.000e-06 
+
+Using default strain softening parameters from Salazar-Mora et al. (2018)
+
+Number of seed layers: 0
+
+
+Annulus: radii 5671 to 6371 km, 360 degrees (full ring, periodic, net rotation removed)
+periodic boundary: done
+temperature (creation): 0.045048 s
+Velocity field (creation): 0.639364 s
+
+Swarm (creating)
+particles per element in x:  10
+particles per element in z:  2
+total particles per element: 20
+
+DM Object: 4 MPI processes
+  type: swarm
+DM_0x7b26c981c0_4 in 2 dimensions:
+  Number of particles per rank: 351400 350000 350000 350000
+Swarm: done
+
+
+Viscosity range: 3.16e+21 3.16e+21
+
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.360521 s
+    Velocity field (solution): 1.658108 s
+      Xi = nan 0
+
+
+
+Viscosity range: 3.16e+21 3.16e+21
+
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.202891 s
+    Velocity field (solution): 0.990137 s
+      Xi = 2.61596e-05 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.196449 s
+    Velocity field (solution): 0.513891 s
+      Xi = 4.41405e-07 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.195295 s
+    Velocity field (solution): 0.517129 s
+      Xi = 1.99364e-07 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.202155 s
+    Velocity field (solution): 0.520205 s
+      Xi = 1.08088e-08 3
+
+
+
+Viscosity range: 3.16e+20 3.16e+22
+
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.187442 s
+    Velocity field (solution): 1.481849 s
+      Xi = 0.0357936 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.197260 s
+    Velocity field (solution): 0.915883 s
+      Xi = 0.000239855 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.141167 s
+    Velocity field (solution): 0.621211 s
+      Xi = 8.4624e-06 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.143159 s
+    Velocity field (solution): 0.435763 s
+      Xi = 1.5568e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.158096 s
+    Velocity field (solution): 0.464182 s
+      Xi = 1.46747e-06 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.173031 s
+    Velocity field (solution): 0.443802 s
+      Xi = 4.25656e-10 5
+
+
+
+Viscosity range: 3.16e+19 3.16e+23
+
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.177179 s
+    Velocity field (solution): 2.901878 s
+      Xi = 0.134658 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.147220 s
+    Velocity field (solution): 1.878555 s
+      Xi = 0.000870428 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.137271 s
+    Velocity field (solution): 1.283249 s
+      Xi = 4.82042e-05 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136750 s
+    Velocity field (solution): 1.061425 s
+      Xi = 7.03057e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.144784 s
+    Velocity field (solution): 0.640595 s
+      Xi = 1.39842e-06 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136755 s
+    Velocity field (solution): 0.682802 s
+      Xi = 2.83104e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.194282 s
+    Velocity field (solution): 0.665815 s
+      Xi = 5.53045e-08 6
+
+
+
+Viscosity range: 3.16e+18 3.16e+24
+
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.203471 s
+    Velocity field (solution): 4.505125 s
+      Xi = 0.169765 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135261 s
+    Velocity field (solution): 3.090196 s
+      Xi = 0.000568596 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135178 s
+    Velocity field (solution): 2.849063 s
+      Xi = 0.000148417 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135518 s
+    Velocity field (solution): 2.543060 s
+      Xi = 4.20483e-05 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.137816 s
+    Velocity field (solution): 2.369976 s
+      Xi = 1.25084e-05 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136131 s
+    Velocity field (solution): 1.501778 s
+      Xi = 4.02873e-06 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136807 s
+    Velocity field (solution): 1.478888 s
+      Xi = 1.38266e-06 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.148786 s
+    Velocity field (solution): 1.128782 s
+      Xi = 4.98836e-07 7
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136620 s
+    Velocity field (solution): 1.117920 s
+      Xi = 1.9313e-07 8
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.159308 s
+    Velocity field (solution): 1.003407 s
+      Xi = 7.68006e-08 9
+
+
+
+Viscosity range: 1e+18 1e+25
+
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.160843 s
+    Velocity field (solution): 5.990900 s
+      Xi = 0.069718 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136826 s
+    Velocity field (solution): 5.646193 s
+      Xi = 0.000526546 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.145636 s
+    Velocity field (solution): 4.504609 s
+      Xi = 0.000139579 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136360 s
+    Velocity field (solution): 3.964813 s
+      Xi = 6.7418e-05 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.133541 s
+    Velocity field (solution): 2.996371 s
+      Xi = 3.47493e-05 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.134271 s
+    Velocity field (solution): 3.381894 s
+      Xi = 1.84097e-05 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135432 s
+    Velocity field (solution): 2.145911 s
+      Xi = 1.00747e-05 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136453 s
+    Velocity field (solution): 2.060454 s
+      Xi = 5.70868e-06 7
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.136636 s
+    Velocity field (solution): 1.842698 s
+      Xi = 3.34984e-06 8
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.134018 s
+    Velocity field (solution): 1.481817 s
+      Xi = 2.02819e-06 9
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.132712 s
+    Velocity field (solution): 1.720137 s
+      Xi = 1.2637e-06 10
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.143401 s
+    Velocity field (solution): 1.559379 s
+      Xi = 7.86604e-07 11
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135561 s
+    Velocity field (solution): 1.473000 s
+      Xi = 5.04802e-07 12
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.140577 s
+    Velocity field (solution): 1.457850 s
+      Xi = 3.27124e-07 13
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135039 s
+    Velocity field (solution): 1.246716 s
+      Xi = 2.12839e-07 14
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.140176 s
+    Velocity field (solution): 1.256956 s
+      Xi = 1.40099e-07 15
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135304 s
+    Velocity field (solution): 1.209263 s
+      Xi = 9.23386e-08 16
+
+Solution of the pressure and velocity fields: done
+
+Writing output files:
+velocity (writing): 0.275101 s
+bc_velocity (writing): 0.274710 s
+temperature (writing): 0.147054 s
+pressure (writing): 0.145599 s
+viscosity (writing): 0.143890 s
+density (writing): 0.134829 s
+heat (writing): 0.141804 s
+strain (writing): 0.136131 s
+strain_rate (writing): 0.158911 s
+X_depletion (writing): 0.136754 s
+Phi (writing): 0.135338 s
+dPhi (writing): 0.145325 s
+
+
+step = 1, time = 4.87e+03 yr, dt = 4.87e+03 yr
+Thermal (building): 0.039693 s
+Thermal (solution): 0.009838 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.190721 s
+    Velocity field (solution): 6.924360 s
+      Xi = 0.0139107 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135435 s
+    Velocity field (solution): 4.854381 s
+      Xi = 0.0024217 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.131175 s
+    Velocity field (solution): 4.478119 s
+      Xi = 0.000357139 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135715 s
+    Velocity field (solution): 5.962193 s
+      Xi = 8.08867e-05 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.132025 s
+    Velocity field (solution): 2.314430 s
+      Xi = 2.35716e-05 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.132044 s
+    Velocity field (solution): 2.187219 s
+      Xi = 8.09496e-06 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135307 s
+    Velocity field (solution): 1.922423 s
+      Xi = 3.16128e-06 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.133105 s
+    Velocity field (solution): 1.747459 s
+      Xi = 1.35815e-06 7
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.132639 s
+    Velocity field (solution): 1.574975 s
+      Xi = 6.2637e-07 8
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.130042 s
+    Velocity field (solution): 1.389774 s
+      Xi = 3.08297e-07 9
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135406 s
+    Velocity field (solution): 1.312966 s
+      Xi = 1.60504e-07 10
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.139898 s
+    Velocity field (solution): 1.247287 s
+      Xi = 8.69266e-08 11
+
+Swarm advection: done
+
+
+
+step = 2, time = 9.87e+03 yr, dt = 5e+03 yr
+Thermal (building): 0.026582 s
+Thermal (solution): 0.004547 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.135983 s
+    Velocity field (solution): 4.965807 s
+      Xi = 0.00247427 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.131698 s
+    Velocity field (solution): 4.135661 s
+      Xi = 0.000415991 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.143191 s
+    Velocity field (solution): 3.632024 s
+      Xi = 8.08022e-05 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.131950 s
+    Velocity field (solution): 2.338487 s
+      Xi = 2.31003e-05 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128264 s
+    Velocity field (solution): 2.141994 s
+      Xi = 7.93565e-06 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.129173 s
+    Velocity field (solution): 1.754654 s
+      Xi = 3.07129e-06 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128603 s
+    Velocity field (solution): 1.628612 s
+      Xi = 1.34119e-06 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.129074 s
+    Velocity field (solution): 1.424689 s
+      Xi = 6.27662e-07 7
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128275 s
+    Velocity field (solution): 1.262032 s
+      Xi = 2.88492e-07 8
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127748 s
+    Velocity field (solution): 1.097396 s
+      Xi = 1.36826e-07 9
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128574 s
+    Velocity field (solution): 1.020198 s
+      Xi = 6.86556e-08 10
+
+Swarm advection: done
+
+
+
+step = 3, time = 1.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.025053 s
+Thermal (solution): 0.004464 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128834 s
+    Velocity field (solution): 4.265406 s
+      Xi = 0.00114998 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128223 s
+    Velocity field (solution): 3.082896 s
+      Xi = 0.00011979 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128241 s
+    Velocity field (solution): 2.658729 s
+      Xi = 2.32116e-05 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.129726 s
+    Velocity field (solution): 2.097012 s
+      Xi = 6.79201e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127142 s
+    Velocity field (solution): 1.692543 s
+      Xi = 2.28946e-06 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128031 s
+    Velocity field (solution): 1.611867 s
+      Xi = 8.3087e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128182 s
+    Velocity field (solution): 1.223247 s
+      Xi = 3.05304e-07 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128834 s
+    Velocity field (solution): 1.052120 s
+      Xi = 1.12426e-07 7
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128816 s
+    Velocity field (solution): 0.872666 s
+      Xi = 4.62368e-08 8
+
+Swarm advection: done
+
+
+
+step = 4, time = 1.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.024161 s
+Thermal (solution): 0.004474 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128124 s
+    Velocity field (solution): 3.663336 s
+      Xi = 0.00101414 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127468 s
+    Velocity field (solution): 2.502767 s
+      Xi = 7.4626e-05 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.129631 s
+    Velocity field (solution): 2.232224 s
+      Xi = 1.42036e-05 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127641 s
+    Velocity field (solution): 1.805681 s
+      Xi = 4.19493e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127952 s
+    Velocity field (solution): 1.631104 s
+      Xi = 1.4509e-06 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128985 s
+    Velocity field (solution): 1.310123 s
+      Xi = 5.31165e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127861 s
+    Velocity field (solution): 1.177531 s
+      Xi = 1.90826e-07 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128418 s
+    Velocity field (solution): 0.909836 s
+      Xi = 6.84376e-08 7
+
+Swarm advection: done
+
+
+
+step = 5, time = 2.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.024794 s
+Thermal (solution): 0.004419 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128475 s
+    Velocity field (solution): 3.433457 s
+      Xi = 0.000986102 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128250 s
+    Velocity field (solution): 2.382105 s
+      Xi = 5.76299e-05 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128253 s
+    Velocity field (solution): 2.128933 s
+      Xi = 1.07822e-05 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128257 s
+    Velocity field (solution): 1.775671 s
+      Xi = 3.28633e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128243 s
+    Velocity field (solution): 1.611232 s
+      Xi = 1.15774e-06 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127261 s
+    Velocity field (solution): 1.284716 s
+      Xi = 4.37304e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127918 s
+    Velocity field (solution): 1.162958 s
+      Xi = 1.71006e-07 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128241 s
+    Velocity field (solution): 0.847413 s
+      Xi = 6.77331e-08 7
+
+Swarm advection: done
+
+
+Writing output files:
+temperature (writing): 0.117756 s
+viscosity (writing): 0.123425 s
+density (writing): 0.119499 s
+heat (writing): 0.116634 s
+strain (writing): 0.125440 s
+strain_rate (writing): 0.132123 s
+X_depletion (writing): 0.121988 s
+Phi (writing): 0.116554 s
+dPhi (writing): 0.114313 s
+velocity (writing): 0.252079 s
+pressure (writing): 0.119840 s
+
+
+step = 6, time = 2.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.023789 s
+Thermal (solution): 0.004058 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.124200 s
+    Velocity field (solution): 3.303658 s
+      Xi = 0.000961285 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128581 s
+    Velocity field (solution): 2.251086 s
+      Xi = 4.57899e-05 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128981 s
+    Velocity field (solution): 1.867772 s
+      Xi = 8.83497e-06 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127803 s
+    Velocity field (solution): 1.667587 s
+      Xi = 2.84673e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.129555 s
+    Velocity field (solution): 1.496831 s
+      Xi = 1.07253e-06 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127916 s
+    Velocity field (solution): 1.299598 s
+      Xi = 4.21981e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128752 s
+    Velocity field (solution): 1.157119 s
+      Xi = 1.83212e-07 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127636 s
+    Velocity field (solution): 0.903274 s
+      Xi = 8.16e-08 7
+
+Swarm advection: done
+
+
+
+step = 7, time = 3.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.024631 s
+Thermal (solution): 0.004516 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.129668 s
+    Velocity field (solution): 3.357293 s
+      Xi = 0.000928766 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127509 s
+    Velocity field (solution): 2.227985 s
+      Xi = 3.71574e-05 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128606 s
+    Velocity field (solution): 1.853007 s
+      Xi = 7.51663e-06 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127199 s
+    Velocity field (solution): 1.686167 s
+      Xi = 2.53318e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127932 s
+    Velocity field (solution): 1.431579 s
+      Xi = 1.01859e-06 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128065 s
+    Velocity field (solution): 1.293427 s
+      Xi = 4.4675e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128683 s
+    Velocity field (solution): 1.173241 s
+      Xi = 2.11752e-07 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127363 s
+    Velocity field (solution): 0.959326 s
+      Xi = 1.12298e-07 7
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127050 s
+    Velocity field (solution): 0.902224 s
+      Xi = 7.37455e-08 8
+
+Swarm advection: done
+
+
+
+step = 8, time = 3.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.024317 s
+Thermal (solution): 0.004387 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127186 s
+    Velocity field (solution): 3.190730 s
+      Xi = 0.000885476 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128034 s
+    Velocity field (solution): 2.104154 s
+      Xi = 2.88014e-05 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127044 s
+    Velocity field (solution): 1.752592 s
+      Xi = 5.88375e-06 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127361 s
+    Velocity field (solution): 1.597678 s
+      Xi = 2.0749e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.151415 s
+    Velocity field (solution): 1.480897 s
+      Xi = 8.86427e-07 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.126357 s
+    Velocity field (solution): 1.296393 s
+      Xi = 4.41184e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127186 s
+    Velocity field (solution): 1.152806 s
+      Xi = 2.32398e-07 6
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.126334 s
+    Velocity field (solution): 0.969255 s
+      Xi = 1.36754e-07 7
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.126074 s
+    Velocity field (solution): 0.946482 s
+      Xi = 9.14176e-08 8
+
+Swarm advection: done
+
+
+
+step = 9, time = 4.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.024916 s
+Thermal (solution): 0.004254 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.134423 s
+    Velocity field (solution): 2.976088 s
+      Xi = 0.000835714 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.126059 s
+    Velocity field (solution): 1.884876 s
+      Xi = 2.04126e-05 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.126079 s
+    Velocity field (solution): 1.631524 s
+      Xi = 3.84035e-06 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.125811 s
+    Velocity field (solution): 1.321844 s
+      Xi = 1.18363e-06 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127442 s
+    Velocity field (solution): 1.191254 s
+      Xi = 4.3518e-07 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.125693 s
+    Velocity field (solution): 0.976642 s
+      Xi = 1.58818e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.126360 s
+    Velocity field (solution): 0.835534 s
+      Xi = 8.80583e-08 6
+
+Swarm advection: done
+
+
+
+step = 10, time = 4.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.023878 s
+Thermal (solution): 0.004175 s
+
+Solving Stokes system:
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.125836 s
+    Velocity field (solution): 2.980024 s
+      Xi = 0.000783314 0
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.132234 s
+    Velocity field (solution): 1.823749 s
+      Xi = 1.61777e-05 1
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.125627 s
+    Velocity field (solution): 1.498291 s
+      Xi = 2.96251e-06 2
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.127879 s
+    Velocity field (solution): 1.240890 s
+      Xi = 8.89461e-07 3
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.129435 s
+    Velocity field (solution): 1.132465 s
+      Xi = 3.29942e-07 4
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.128600 s
+    Velocity field (solution): 0.831934 s
+      Xi = 1.29059e-07 5
+
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+periodic boundary: done
+  Velocity field (building): 0.125672 s
+    Velocity field (solution): 0.772079 s
+      Xi = 7.37733e-08 6
+
+Swarm advection: done
+
+
+Writing output files:
+temperature (writing): 0.118061 s
+viscosity (writing): 0.121897 s
+density (writing): 0.120009 s
+heat (writing): 0.117135 s
+strain (writing): 0.124220 s
+strain_rate (writing): 0.124243 s
+X_depletion (writing): 0.117482 s
+Phi (writing): 0.120445 s
+dPhi (writing): 0.121541 s
+velocity (writing): 0.240723 s
+pressure (writing): 0.121099 s
+write
+Thermal (destroying): 0.000062
+Velocity field (destroying): 0.000130 s

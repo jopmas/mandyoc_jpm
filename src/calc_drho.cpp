@@ -39,6 +39,7 @@ extern DM da_Veloc;
 extern DM da_Thermal;
 
 extern long Nx,Ny,Nz;
+extern PetscInt periodic_boundary;
 
 extern long V_GT;
 extern long T_NE;
@@ -231,6 +232,12 @@ PetscErrorCode shift_pressure_2d() //necessary if the surface pressure is not cl
 			if (k<Nz-1 && i>0   )	{ppp+=pp[k  ][i-1].u; cont_ppp++;}
 			if (k>0    && i<Nx-1)	{ppp+=pp[k-1][i  ].u; cont_ppp++;}
 			if (k>0    && i>0   )	{ppp+=pp[k-1][i-1].u; cont_ppp++;}
+			if (periodic_boundary) {
+				// nodes 0 and Nx-1 are the same point: add the element across the seam. With the period of Nx
+				// nodes of the periodic DMDA, element Nx-2 is the ghost -2 and element 0 is the ghost Nx.
+				if (i==0)    {if (k<Nz-1) {ppp+=pp[k][-2].u; cont_ppp++;} if (k>0) {ppp+=pp[k-1][-2].u; cont_ppp++;}}
+				if (i==Nx-1) {if (k<Nz-1) {ppp+=pp[k][Nx].u; cont_ppp++;} if (k>0) {ppp+=pp[k-1][Nx].u; cont_ppp++;}}
+			}
 			pp_aux[k][i] = ppp/cont_ppp;
 		}
 	}
@@ -240,7 +247,7 @@ PetscErrorCode shift_pressure_2d() //necessary if the surface pressure is not cl
 
     for (k=sz; k<sz+mmz; k++) {
         for (i=sx; i<sx+mmx; i++) {
-            if (k==Nz-1){
+            if (k==Nz-1 && !(periodic_boundary && i==Nx-1)){ // periodic: node Nx-1 is the copy of node 0
                 pressure_air+=pp_aux[k][i];
                 cont_air++;
             }

@@ -50,29 +50,18 @@ Saídas em zarr & funciona & Só no Julia (o C++ escreve ascii). Usado em todos 
 RK4 & funciona & Nos dois códigos; usado em todos os runs do benchmark. As partículas andam nas coordenadas lógicas (velocidade tangencial vezes $R/r$). O passo de tempo usa o menor elemento (arco no raio interno ou $\Delta z$).\\
 Reologias 9 e 19 & funciona & Seção~\ref{sec:nl}.\\
 Magmatismo sem extração & funciona & Seção~\ref{sec:mag}: C++ e Julia diferem no anel exatamente como no caso cartesiano equivalente. O solidus depende da pressão; o calor latente entra pelo mesmo vetor do elemento que o calor radiogênico; o termo adiabático usa $w$, que no anel é radial.\\
-Magmatismo com extração & não disponível & Precisa de \code{sp_surface_tracking}, desligado no anel. Além da superfície, o volume de fusão teria de ser ponderado por $r/R$: hoje é $\sum\Phi\,\Delta x\,\Delta z$, que superestima o volume perto da base.\\
-FastScape e processos de superfície & não disponível & Os dois códigos param com erro se forem pedidos no anel. Exigem acompanhar a superfície como altura radial ao longo do arco e acoplar o FastScape a essa curva.\\
+Magmatismo com extração & funciona & Seção~\ref{sec:sup}. Volume de fusão ponderado por $r/R$. C++ só em setores do anel; Julia também no anel completo.\\
+Superfície e difusão & funciona & Seção~\ref{sec:sup}. A superfície é uma altura radial sobre o arco no raio externo. No anel completo (só Julia), periódica. As sedimentações que partem das margens só em setores.\\
+FastScape & funciona em setores & Só no Julia. No anel completo para com erro: o FastScape precisa de um nível de base fixo numa borda.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\noindent\textbf{Pergunta:} o anel vai ser usado só para o manto inteiro (convecção, plumas, placas sem superfície livre), ou também para modelos com superfície? No primeiro caso, os recursos que já funcionam bastam. No segundo, a superfície em coordenadas radiais vem antes da extração e do FastScape.
+\subsection{Superfície em 3D}
 
-\subsection{Superfície, extração de fusão e FastScape no anel}
+No anel 2D, a superfície, a extração e o FastScape (em setores) já funcionam (seção~\ref{sec:sup}). \textbf{Em 3D} isso depende da malha 3D, que ainda não existe. Numa cunha esférica, a superfície seria uma altura sobre a grade latitude $\times$ longitude, e o Julia já tem a superfície 3D cartesiana (\code{Surface3D}) para adaptar. O FastScape trabalha numa grade plana, o que é uma aproximação aceitável para uma cunha regional, mas não para a esfera inteira: aí seria preciso um modelo de evolução de relevo em coordenadas esféricas.
 
-\textbf{No anel 2D} o esforço é moderado, porque a malha lógica já trata a superfície como uma altura radial $z_s(x)$ sobre o arco no raio externo, a mesma representação do caso cartesiano. O que muda:
-\begin{enumerate}
-\item \textbf{Advecção da superfície}: os pontos da superfície andam com a velocidade das coordenadas lógicas, $(u\,R/r,\;w)$, como as partículas. A função já existe nos dois códigos; falta usá-la na superfície.
-\item \textbf{Anel completo}: a superfície fica periódica. A reamostragem, a difusão e a sedimentação precisam dar a volta (hoje tratam as pontas como margens), e as sedimentações que partem das margens (\code{sedimentation_rate_limited}, \code{theunissen_sedimentation}) só fazem sentido num setor.
-\item \textbf{Extração de fusão}: o volume de fusão ponderado por $r/R$. A gaussiana ao longo do arco e a troca de partículas abaixo da superfície funcionam como estão.
-\item \textbf{FastScape} (só existe no Julia; o C++ não tem): o perfil de comprimento $L_x$ (o arco no raio externo) vira a faixa do FastScape, como no caso cartesiano. A curvatura da própria superfície entra com erro relativo da ordem de $h/R\sim10^{-3}$, desprezível. No anel completo, o FastScape precisa de contorno periódico em $x$.
-\item \textbf{Testes}: comparar C++ e Julia (superfície e extração), e o anel com o caso cartesiano num setor pequeno de raio grande, que deve reproduzi-lo.
-\end{enumerate}
-\noindent São mudanças localizadas (\code{surface.jl} e \code{magmatism.jl} no Julia; \code{sp.cpp} e \code{magmatic.cpp} no C++). Estimo alguns dias de trabalho, a maior parte em testes, fazendo primeiro o Julia e depois portando para o C++.
-
-\textbf{Em 3D} isso depende da malha 3D, que ainda não existe. Numa cunha esférica, a superfície seria uma altura sobre a grade latitude $\times$ longitude, e o Julia já tem a superfície 3D cartesiana (\code{Surface3D}) para adaptar. O FastScape trabalha numa grade plana, o que é uma aproximação aceitável para uma cunha regional, mas não para a esfera inteira: aí seria preciso um modelo de evolução de relevo em coordenadas esféricas.
-
-\noindent\textbf{Pergunta:} vale implementar a superfície no anel 2D (e, com ela, a extração e o FastScape no Julia)?
+\noindent\textbf{Pergunta:} o anel vai ser usado também para modelos com superfície? Se sim, o próximo passo seria a superfície do C++ no anel completo, que depende de corrigir os bugs 20 e 21.
 
 \subsection{Fusão e calor latente (bug 22 do C++)}
 

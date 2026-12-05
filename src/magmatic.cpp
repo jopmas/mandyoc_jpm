@@ -30,6 +30,10 @@ extern PetscInt magmatic_layer;
 
 extern PetscReal previous_magmatic_volume;
 
+extern PetscInt geometry_annulus;
+extern double depth;
+PetscReal annulus_metric_x(PetscReal z);
+
 PetscErrorCode calc_magmatic_extraction(){
 
     PetscErrorCode ierr;
@@ -37,7 +41,21 @@ PetscErrorCode calc_magmatic_extraction(){
     PetscReal total_magmatism;
     PetscReal magmatism_volume;
 
-    VecSum(Phi,&total_magmatism);
+    if (geometry_annulus) {
+        // annulus: the area of each node is scaled by r/R_outer (x is the arc length at the outer radius)
+        PetscScalar **pp;
+        PetscInt sx, sz, mx, mz, i, k;
+        PetscReal local_sum = 0.0;
+        ierr = DMDAGetCorners(da_Thermal, &sx, &sz, NULL, &mx, &mz, NULL); CHKERRQ(ierr);
+        ierr = DMDAVecGetArray(da_Thermal, Phi, &pp); CHKERRQ(ierr);
+        for (k = sz; k < sz + mz; k++) for (i = sx; i < sx + mx; i++)
+            local_sum += pp[k][i]/annulus_metric_x(-depth + k*dz_const);
+        ierr = DMDAVecRestoreArray(da_Thermal, Phi, &pp); CHKERRQ(ierr);
+        ierr = MPI_Allreduce(&local_sum, &total_magmatism, 1, MPIU_REAL, MPI_SUM, PETSC_COMM_WORLD); CHKERRQ(ierr);
+    }
+    else {
+        VecSum(Phi,&total_magmatism);
+    }
     total_magmatism*=dx_const*dz_const;
 
     magmatism_volume = total_magmatism - previous_magmatic_volume;
@@ -85,7 +103,9 @@ PetscErrorCode calc_magmatic_extraction(){
 
 
     }
-
+    // without this return, clang ends the function (declared PetscErrorCode) with a trap: SIGTRAP at the first
+    // extraction
+    return 0;
 }
 
 

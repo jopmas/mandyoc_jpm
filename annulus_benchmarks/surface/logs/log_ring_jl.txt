@@ -1,0 +1,24 @@
+annulus: radii 5671 to 6371 km, 360 degrees (full ring, periodic, net rotation removed)
+mandyocjll: 4 MPI rank(s), mesh 1001 x 71, 20 particles per element
+surface: 2001 points, sp_mode = diffusion
+step 0: 17 nonlinear iterations, 109.7 s
+step 1: t = 4882 yr, dt = 4882 yr, 12 nonlinear iterations, 1400000 particles (+0 -0)
+step 2: t = 9882 yr, dt = 5000 yr, 11 nonlinear iterations, 1400000 particles (+0 -0)
+step 3: t = 1.488e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 1400000 particles (+0 -0)
+step 4: t = 1.988e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 1400000 particles (+0 -0)
+Volume of magmatism created: 3.75619e+08 m2
+x_magma_high: 20013089.713298
+z_magma_high: -91700.082488
+step 5: t = 2.488e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 1400000 particles (+0 -0)
+step 6: t = 2.988e+04 yr, dt = 5000 yr, 16 nonlinear iterations, 1400000 particles (+0 -0)
+┌ Warning: Uzawa stopped before reaching the tolerance
+│   s.uzawa_residual = 9.976132787325486e-15
+└ @ Mandyocjll ~/opt/mandyocjll/src/stokes.jl:286
+step 7: t = 3.488e+04 yr, dt = 5000 yr, 11 nonlinear iterations, 1400000 particles (+0 -0)
+step 8: t = 3.988e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 1400000 particles (+0 -0)
+step 9: t = 4.488e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 1400000 particles (+0 -0)
+Volume of magmatism created: 1.97275e+06 m2
+x_magma_high: 20017086.902962
+z_magma_high: -91609.964834
+step 10: t = 4.988e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 1400000 particles (+0 -0)
+done: 497.3 s, 0.31 s of them writing the outputs (3 times)

@@ -1,0 +1,4 @@
+annulus: radii 5671 to 6371 km, 360 degrees (full ring, periodic)
+mandyocjll: 4 MPI rank(s), mesh 1001 x 71, 20 particles per element
+step 0: 17 nonlinear iterations, 155.0 s
+done: 155.1 s, 0.10 s of them writing the outputs (1 times)

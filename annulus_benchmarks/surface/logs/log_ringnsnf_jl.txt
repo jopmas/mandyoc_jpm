@@ -1,0 +1,25 @@
+Precompiling packages...
+PrecompilingPrecompiling packages...
+ packages...
+Precompiling packages...
+    Zstd_jll Being precompiled by another process (pid: 79731, pidfile: /Users/joao_macedo/.julia/compiled/v1.12/Zstd_jll/cFDJB_N5lBO.ji.pidfile)
+    Zstd_jll Being precompiled by another process (pid: 79731, pidfile: /Users/joao_macedo/.julia/compiled/v1.12/Zstd_jll/cFDJB_N5lBO.ji.pidfile)
+    Zstd_jll Being precompiled by another process (pid: 79731, pidfile: /Users/joao_macedo/.julia/compiled/v1.12/Zstd_jll/cFDJB_N5lBO.ji.pidfile)
+              ✗ Zstd_jll
+              ✗ Zstd_jll
+    Mandyocjll Being precompiled by another process (pid: 79731, pidfile: /Users/joao_macedo/.julia/compiled/v1.12/Mandyocjll/RqWOt_N5lBO.ji.pidfile)
+              ✗ Zstd_jll
+    Mandyocjll Being precompiled by another process (pid: 79731, pidfile: /Users/joao_macedo/.julia/compiled/v1.12/Mandyocjll/RqWOt_N5lBO.ji.pidfile)
+   3089.8 ms  ✓ Mandyocjll
+  1 dependency successfully precompiled in 4 seconds. 82 already precompiled.
+    990.8 ms  ✓ Mandyocjll
+  1 dependency successfully precompiled in 4 seconds. 82 already precompiled.
+   2591.9 ms  ✓ Mandyocjll
+  1 dependency successfully precompiled in 4 seconds. 82 already precompiled.
+              ✗ Zstd_jll
+  0 dependencies successfully precompiled in 5 seconds. 83 already precompiled.
+annulus: radii 5671 to 6371 km, 360 degrees (full ring, periodic, net rotation removed)
+mandyocjll: 4 MPI rank(s), mesh 1001 x 71, 20 particles per element
+step 0: 17 nonlinear iterations, 94.2 s
+done: 96.8 s, 0.84 s of them writing the outputs (1 times)
+mandyocjll: the compiled image is out of date (run `make`); running without it

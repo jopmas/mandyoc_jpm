@@ -15,6 +15,7 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage{rotating}
+\usepackage{makecell}
 \usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
@@ -160,17 +161,19 @@ tanto no Euler quanto no RK4. A taxa de deformação nas partículas (para \code
 
 \begin{table}[H]
 \centering\small
-\caption{C++ (\code{mandyoc_jpm}): 9 arquivos alterados (+126, $-18$) e um novo.}\label{tab:cpp}
+\caption{C++ (\code{mandyoc_jpm}): arquivos alterados e um novo.}\label{tab:cpp}
 \begin{tabularx}{\textwidth}{@{}l Y@{}}
 \toprule
 Arquivo & O que muda\\
 \midrule
 \code{src/annulus.cpp} (novo, 296 linhas) & Matrizes por linha (\code{KeG}, \code{VCe}, \code{VfMe}, \code{TKe}, \code{TMe}, \code{TFe}); \code{annulus_metric_x}, \code{annulus_inverse_radius}, \code{annulus_arc_dx}; difusão térmica do anel; rotação líquida e sua remoção.\\
-\code{src/reader.cpp} & Lê \code{geometry}, \code{outer_radius}, \code{angular_span}, \code{remove_net_rotation}; $L_x$ a partir do ângulo; 360° liga o periódico; erros para 3D, processos de superfície e $L_z\ge R$; adimensionaliza $R$.\\
+\code{src/reader.cpp} & Lê \code{geometry}, \code{outer_radius}, \code{angular_span}, \code{remove_net_rotation}; $L_x$ a partir do ângulo; 360° liga o periódico; erros para 3D, superfície no anel completo e $L_z\ge R$; adimensionaliza $R$.\\
 \code{src/DM1_v.cpp} & Montagem de Stokes com as matrizes da linha $e_k$ e o arco no FSSA.\\
 \code{src/DM1_2d.cpp} & Montagem do calor com as matrizes da linha $e_k$.\\
 \code{src/DMv.cpp} & Nó $(1,0)$ fixado; remoção da rotação depois do \code{shift_pressure_2d}.\\
 \code{src/DMSwarm_move.cpp} & Velocidade lógica $(R/r)u$ no Euler e no RK4; deformação com os termos de curvatura.\\
+\code{src/sp.cpp}, \code{src/magmatic.cpp} & Superfície no setor: velocidade lógica no Euler; volume de fusão com o peso $r/R$; último ponto da superfície mantido (bug 32); \code{return} da extração (bug 26).\\
+\code{src/calc_drho.cpp}, \code{src/DMSwarm2mesh.cpp} & Periódico: pressão dos nós da emenda com os dois lados (bug 33); \code{Phi}, \code{dPhi} e \code{X_depletion} somados na emenda (bug 34).\\
 \code{src/main.cpp}, \code{header.h}, \code{Makefile} & Variáveis globais, construção das matrizes, passo de tempo com o arco no raio interno.\\
 \code{docs/files/parameter-file.rst} & Os quatro parâmetros novos.\\
 \bottomrule
@@ -179,7 +182,7 @@ Arquivo & O que muda\\
 
 \begin{table}[H]
 \centering\small
-\caption{Julia (\code{mandyocjll}): 9 arquivos alterados (+184, $-27$) e cinco novos.}\label{tab:jl}
+\caption{Julia (\code{mandyocjll}): arquivos alterados e novos.}\label{tab:jl}
 \begin{tabularx}{\textwidth}{@{}l Y@{}}
 \toprule
 Arquivo & O que muda\\
@@ -190,6 +193,8 @@ Arquivo & O que muda\\
 \code{src/rheology.jl}, \code{particle_swarm.jl} & Deformação e velocidade lógica das partículas; passo de tempo.\\
 \code{src/reader.jl}, \code{main.jl}, \code{output.jl} & Leitura e checagens; atributos \code{geometry}, \code{outer_radius}, \code{inner_radius}, \code{angular_span_degrees} nos \code{.zarr}.\\
 \code{test/test_annulus.jl}, \code{annulus_solutions.jl} & Oito testes (seção~\ref{sec:valjl}); soluções manufaturadas geradas com SymPy.\\
+\code{src/surface.jl}, \code{magmatism.jl} & Superfície no anel (velocidade lógica; periódica no anel completo: reamostragem e difusão); volume de fusão com o peso $r/R$; último ponto mantido (bug 32). Pressão da emenda com os dois lados (bug 33, em \code{rheology.jl} e \code{rheology3d.jl}).\\
+\code{test/test_annulus_surface.jl} & Seis testes da superfície e do volume de fusão (seção~\ref{sec:sup}).\\
 \code{examples/annulus_mantle_convection}, \code{plot_annulus.py} & Exemplo de convecção e gráficos em coordenadas físicas.\\
 \code{docs/parameters.md} & Os parâmetros e uma seção sobre o anel.\\
 \bottomrule
@@ -309,6 +314,7 @@ O exemplo do Julia (seção~\ref{sec:cmp}, $Ra=10^5$) rodou 400 passos (\SI{295}
 \input{secao_gravidade_reologia}
 \input{secao_nao_linear}
 \input{secao_magmatismo}
+\input{secao_superficie}
 \input{secao_ht}
 \input{secao_resultados}
 \input{secao_futuro}
@@ -318,7 +324,7 @@ O exemplo do Julia (seção~\ref{sec:cmp}, $Ra=10^5$) rodou 400 passos (\SI{295}
 \begin{enumerate}
 \item \textbf{Casca esférica 3D.} Não foi feita. O DMDA só representa um bloco estruturado; uma casca esférica precisa de vários blocos (yin-yang, como o StagYY, ou \emph{cubed sphere}) ou de uma malha não estruturada (DMPlex). Isso muda o particionamento, as partículas e as saídas, e é um projeto à parte. O setor 3D (``cunha'' esférica de um único bloco) cabe no DMDA e é um passo intermediário possível. As opções estão comparadas na seção~\ref{sec:futuro}.
 \item \textbf{Anel cilíndrico, e não ``anel esférico''.} A geometria é o anel polar 2D. Hernlund \& Tackley (2008) propõem o \emph{spherical annulus}, que corrige a razão entre as áreas do topo e da base para imitar a esfera. O StagYY usa essa versão em 2D. Seria uma variação pequena da mesma métrica: o jacobiano $r^2$ em vez de $r$ nas divergências (massa, momento e calor), o termo $2w/r$ na divergência da velocidade e a tensão $\tau_{\lambda\lambda}$ da direção omitida (eq.~6 do artigo, com $d=2$). Com ela, o benchmark da seção~\ref{sec:ht} poderia ser comparado com as linhas ``spherical annulus'', que ficam mais perto da casca 3D. A escolha está na seção~\ref{sec:futuro}.
-\item \textbf{Processos de superfície.} Desligados no anel: o código dá erro se \code{sp_surface_tracking} ou \code{sp_surface_processes} forem pedidos. Isso também impede a extração de fusão e o FastScape (seção~\ref{sec:futuro}).
+\item \textbf{Processos de superfície.} Funcionam em setores do anel nos dois códigos e no anel completo só no Julia, exceto o FastScape e as sedimentações que partem das margens, que exigem um setor (seção~\ref{sec:sup}).
 \item \textbf{Gravidade constante.} $g$ é radial e constante com a profundidade, como na maior parte dos modelos do StagYY sem autogravitação.
 \item \textbf{Saídas em coordenadas lógicas.} Os \code{.zarr} do Julia trazem $R$, $R_i$ e o ângulo nos atributos; \code{examples/plot_annulus.py} converte para $(X,Z)$. No C++ a conversão é a mesma.
 \item \textbf{Velocidade tangencial nas laterais de um setor.} Impor $u\ne0$ nas laterais excita o modo de tabuleiro de xadrez do Q1-P0 com o Uzawa. Acontece também no caso Cartesiano; nos testes as laterais são livres.

@@ -1,0 +1,9 @@
+step,field,max_diff,max_abs_or_relief
+0,Phi,1.884e-03,1.313720e-01
+0,log10 visc.,1.895e-03,2.500000e+01
+0,pressure,5.415e-05,2.099040e+10
+0,temperature,0.000e+00,1.548000e+03
+0,vx,5.043e-03,1.298990e-08
+0,vz,2.407e-03,3.886861e-09
+
+extraction,volume_center,volume_seam,rel_diff,x_high_center,x_high_seam_rotated
