@@ -297,6 +297,8 @@ Julia / C++ & & & \RATIO\\
 
 \noindent \PERFNOTE
 
+\noindent Com reologia 19 e magmatismo (os casos da seção~\ref{sec:sup}, no Mac mini, também medianas de 3 rodadas, \code{annulus_benchmarks/performance/run_nonlinear.sh}), os dois códigos fazem as mesmas iterações não lineares nos passos medidos, e o Julia leva 0,89 do tempo por passo do C++ no setor de 30° (1 processo; \SI{8.0}{s} contra \SI{9.0}{s}) e 0,96 no anel completo de 1001 × 71 nós (4 processos; \SI{18.9}{s} contra \SI{19.7}{s}). Os detalhes estão na apostila de desempenho do \code{mandyocjll} (\code{docs/desempenho}).
+
 \section{Regressão no C++}\label{sec:reg}
 
 A suíte do mandyoc (\code{tests/run_tests.sh}, 7 cenários Cartesianos, 2 processos, PETSc 3.24.5) dá 77 aprovados e 36 falhas no branch. O \code{main}, compilado à parte num \emph{worktree}, dá exatamente a mesma lista de 36 falhas (Schmalholz\_2011, continental\_rift\_with\_magmatism, punch e two\_layers\_with\_variable\_conductivity). As saídas do branch e do \code{main} diferem no máximo em \num{2e-7} (arredondamento entre rodadas), enquanto as duas diferem até 2\% dos arquivos \code{expected}. As falhas são anteriores a esta mudança.
