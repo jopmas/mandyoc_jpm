@@ -14,7 +14,7 @@ Hernlund and Tackley cases; they are not kept (`.gitignore`) and are regenerated
 | `magmatism/` | C++ vs Julia with magmatism (melting, latent heat), without extraction: the segment of `nonlinear_rheology` with a thinner lithosphere; the same case in Cartesian geometry shows the same differences |
 | `surface/` | Surface tracking, surface diffusion, melt extraction and FastScape in the annulus: C++ vs Julia in a 30 degree segment, annulus vs box (Julia, also with a radius of 1e6 km), FastScape in a segment (Julia), and the full ring with the thinning at the center and across the seam (Julia) |
 | `cpp_vs_julia_ring/` | C++ vs Julia, full ring, constant viscosity, Ra = 1e5, 10 steps |
-| `performance/` | Wall time of C++ and Julia, full ring, 4 ranks |
+| `performance/` | Wall time of C++ and Julia: full ring with constant viscosity, 4 ranks (`run_benchmark.sh`); the rheology 19 cases of `surface/` (30 degree segment, 1 rank; full ring, 4 ranks; `run_nonlinear.sh`) |
 | `example_julia_400_steps/` | The example `mandyocjll/examples/annulus_mantle_convection`, 400 steps |
 | `compare_cpp_julia.py` | Largest relative difference between the outputs of the two codes, per step and field |
 
