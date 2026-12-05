@@ -78,10 +78,13 @@ python make_inputs.py inputs/seca --center 0.501            # 30 degree segment;
 python make_inputs.py inputs/big --radius 1e6 --span 0.191113  # large radius, the same Lx: tends to the box
 python make_inputs.py inputs/ring --span 360 --nx 1001 --steps 10             # full ring (Julia only)
 python make_inputs.py inputs/ring0 --span 360 --nx 1001 --steps 10 --center 0 # the same, thinning across the seam
+python make_inputs.py inputs/ringa --span 360 --nx 1001 --steps 10 --center 0.50033  # both moved by 1/3 of an element
+python make_inputs.py inputs/ring0a --span 360 --nx 1001 --steps 10 --center 0.00033 # (no tie in the extraction)
 bash run.sh seca cpp 1; bash run.sh seca jl 1               # run.sh CASE CODE NP (Julia with fssa_legacy = True)
 python ../compare_cpp_julia.py seca_cpp seca_jl results/seca_cpp_vs_julia.csv velocity temperature pressure viscosity strain_rate Phi X_depletion
 python compare_surface.py seca_cpp seca_jl results/seca_surface_cpp_vs_julia.csv   # surface and extractions (any pair of runs)
 python compare_ring_shift.py ring_jl ring0_jl results/ring_center_vs_seam.csv      # full ring, rotated by half a ring
+python compare_ring_shift.py ringa_jl ring0a_jl results/ringa_center_vs_seam.csv   # the same, without the tie
 python plot_surface.py results/surface_steps.png 5,10,20 "C++=seca_cpp" "Julia=seca_jl"
 ```
 
@@ -89,3 +92,9 @@ python plot_surface.py results/surface_steps.png 5,10,20 "C++=seca_cpp" "Julia=s
 particles are mirror images, and which one the C++ code takes for the extraction depends on the rounding (see the
 report). FastScape: the same inputs with `sp_mode = fastscape` (`fsa`, `fsc`). `logs/runs.txt` lists every run, in
 order, including the reruns after the fixes; `logs/` has the logs of the final runs.
+
+`ringnsnl`/`ring0nsnl` (`results/ringnsnl_center_vs_seam.csv`): `ringns`/`ring0ns` with `step_max = 0`,
+`magmatism = off` and `free_surface_stab = False`, the nonlinear solve alone (rheology 19, with the ramp). It isolates
+bug 35 (the pinned node of the free-slip ring): 0.5% in `u` before the fix, 6e-10 after. `results/ringft_*` and
+`results/ringnf_*` are from before the fix, step 0 only: with a no-slip base (exact, no pinned node) and without the FSSA (the same
+0.5% as with it).

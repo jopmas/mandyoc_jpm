@@ -148,6 +148,7 @@ Com 360° o domínio é periódico em $x$. Se o topo e a base têm deslizamento 
 \end{equation}
 que é o momento angular dividido pelo momento de inércia (densidade uniforme). Como $u=\omega r$ não gera tensão, isso não muda a solução física. Depois da remoção, $\omega$ fica em \num{2e-31} (teste).
 \end{enumerate}
+No lado direito, o nó fixo recebe sempre 0, e não a velocidade atual: depois da remoção, ela vale $-\omega r$ ali, e impô-la dobrava a solução em volta do nó nas iterações não lineares (bug 35, seção~\ref{sec:sup}).
 O nó fixado é $i=1$, e não $i=0$, por causa do C++: \code{AssembleF_Veloc_2d} soma as forças da cópia periódica ($i=N_x-1$) em $i=0$ depois de as condições de contorno serem impostas. Com $i=0$, o nó fixado recebia força, o Uzawa via uma rotação de \num{5597} e divergia. Com $i=1$ o Uzawa converge de \num{2.65e-6} a \num{3.9e-19} em 5 iterações. O Julia usa o mesmo nó, para os dois códigos darem o mesmo resultado. A remoção pode ser desligada com \code{remove_net_rotation = False}.
 
 \section{Partículas e passo de tempo}
