@@ -32,6 +32,7 @@ def read_case(run):
             k, v = line.split("=")
             p[k.strip()] = v.strip()
     c["Nx"], c["Nz"] = int(p["nx"]), int(p["nz"])
+    c.setdefault("t_start", 0.0)                # continuations (continue_case.py) start at t_start
     return c
 
 
@@ -102,7 +103,7 @@ def main(run, out):
     rows = []
     for s, t, T, u, w in frames:
         d = diagnostics(c, T, u, w)
-        rows.append((s, t * YEAR * c["kappa"] / c["D"] ** 2, d["Nu_top"], d["Nu_bot"], d["Nu_vol"], d["v_rms"], d["T_mean"]))
+        rows.append((s, c["t_start"] + t * YEAR * c["kappa"] / c["D"] ** 2, d["Nu_top"], d["Nu_bot"], d["Nu_vol"], d["v_rms"], d["T_mean"]))
     rows.sort()
     np.savetxt(out, np.array(rows), delimiter=",", fmt=["%d"] + ["%.6e"] * 6,
                header="step,time,Nu_top,Nu_bot,Nu_vol,v_rms,T_mean", comments="")

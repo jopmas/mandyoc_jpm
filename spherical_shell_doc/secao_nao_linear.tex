@@ -1,0 +1,34 @@
+\section{Reologias não lineares (9 e 19): C++ contra Julia}\label{sec:nl}
+
+O grupo usa sobretudo as reologias 9 (fluência por deslocamento com plasticidade de Drucker-Prager) e 19 (a 9 limitada pela fluência por difusão quando $n=3$). Montamos um cenário no estilo do \code{continental_rift} dos testes (figura~\ref{fig:nl}): setor de 30° do manto superior, \SI{700}{km} de profundidade, $R=\SI{6371}{km}$, elementos de \SI{10}{km} ($335\times71$ nós), ar pegajoso (\SI{40}{km}), crosta superior e inferior, manto litosférico (olivina seca) e astenosfera (olivina úmida), com os parâmetros de fluência e de calor radiogênico do \code{continental_rift}. A litosfera afina de 130 para \SI{70}{km} no centro, o que gera convecção de borda. Deslizamento livre em todos os lados, FSSA, componentes adiabático e radiogênico, \code{non_linear_method = on}, \code{initial_dynamic_range = True}. O passo de tempo é fixado por \code{dt_max} = \SI{5}{kyr} para os dois códigos darem os mesmos passos (o \code{Calc_dt_calor} do C++ tem o bug 11), e as partículas ficam no centro das suas posições (\code{particles_perturb_factor = 0}), porque os dois códigos sorteiam as posições de formas diferentes.
+
+\begin{table}[H]
+\centering\small
+\caption{Maior diferença relativa entre C++ e Julia, 10 passos, 2 processos. ``Padrão'': o Julia com o FSSA corrigido (bugs 7 e 8 do C++); ``legado'': \code{fssa_legacy = True}, o termo do C++.}\label{tab:nl}
+\begin{tabular}{@{}l l c c c@{}}
+\toprule
+Reologia & Campo & passo 0 & passo 5 (padrão / legado) & passo 10 (padrão / legado)\\
+\midrule
+9 & $u$ & \num{1.6e-6} & \num{9.7e-2} / \num{3.8e-4} & \num{2.9e-2} / \num{2.9e-5}\\
+  & viscosidade & \num{5.0e-6} & \num{4.3e-1} / \num{7.1e-3} & \num{1.1e-1} / \num{1.5e-4}\\
+  & taxa de deformação & \num{7.6e-7} & \num{9.7e-2} / \num{4.2e-4} & \num{3.8e-2} / \num{2.8e-5}\\
+  & temperatura & \num{3.3e-6} & \num{2.2e-4} / \num{3.3e-6} & \num{3.0e-4} / \num{3.3e-6}\\
+\midrule
+19 & $u$ & \num{8.3e-7} & \num{9.6e-2} / \num{1.9e-6} & \num{7.4e-2} / \num{3.4e-6}\\
+  & viscosidade & \num{5.0e-6} & \num{9.6e-2} / \num{5.0e-6} & \num{6.4e-1} / \num{1.4e-5}\\
+  & taxa de deformação & \num{3.6e-6} & \num{9.7e-2} / \num{1.3e-6} & \num{7.4e-2} / \num{1.8e-6}\\
+  & temperatura & \num{3.3e-6} & \num{5.4e-4} / \num{3.3e-6} & \num{6.1e-4} / \num{3.3e-6}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent O passo 0, com todo o laço não linear (12 iterações de Picard na reologia 9, 14 na 19), dá o mesmo resultado nos dois códigos até o limite da saída ascii: o invariante da taxa de deformação com os termos de curvatura, a viscosidade não linear e a plasticidade estão iguais. A partir do passo 1 entra o FSSA. Com o termo corrigido do Julia, as soluções se afastam até 10\% na velocidade e 64\% na viscosidade (a viscosidade não linear amplifica a diferença). Com \code{fssa_legacy = True}, o Julia reproduz o C++: a reologia 19 fica em $10^{-6}$ nos 10 passos, e a 9 em $4\times10^{-4}$ no passo 5 e $3\times10^{-5}$ no passo 10, dentro da tolerância do laço não linear (\code{Xi_min} $=10^{-7}$). A diferença entre os códigos vem, portanto, só da correção do FSSA, e não do anel.
+
+No C++, a primeira medida de convergência do laço não linear sai \code{Xi = nan}: é o bug 10 (velocidade inicial nula), anterior ao anel; com a rampa de viscosidade (\code{initial_dynamic_range}) o laço segue normalmente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{../annulus_benchmarks/nonlinear_rheology/results/rheology_19_step10.png}
+\caption{Reologia 19, passo 10 (Julia, \code{fssa_legacy}): viscosidade, temperatura e velocidade (sem o ar). A astenosfera sobe sob a litosfera afinada e forma duas células.}
+\label{fig:nl}
+\end{figure}

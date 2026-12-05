@@ -1,0 +1,99 @@
+\section{Decisões em aberto: geometria e recursos}\label{sec:futuro}
+
+Esta seção reúne as perguntas que ficam para o grupo decidir antes dos próximos passos: qual anel usar em 2D, se e como ir para a casca esférica 3D, e quais recursos do mandyoc precisam funcionar no anel.
+
+\subsection{Anel cilíndrico ou anel esférico (2D)}
+
+O que está implementado é o \textbf{anel cilíndrico}: a fatia polar $(r,\theta)$ de um cilindro infinito. As divergências levam o jacobiano $r$ e as áreas do topo e da base estão na razão $r_o/r_i$. Numa esfera essa razão é $(r_o/r_i)^2$, então o anel cilíndrico subestima o peso da superfície em relação ao núcleo. Há duas formas de compensar:
+
+\begin{itemize}
+\item \textbf{Cilindro reescalado} (van Keken, 2001), que é o que usamos no benchmark (seção~\ref{sec:ht}): mantém a espessura e escolhe $r_i$ e $r_o$ para que $r_o/r_i$ do cilindro seja igual a $(r_o/r_i)^2$ da esfera. Não muda o código, só os raios. O preço é que os raios deixam de ser os da Terra: para um manto de \SI{2890}{km}, $r_i=\SI{1250}{km}$ e $r_o=\SI{4140}{km}$, em vez de \num{3480} e \SI{6371}{km}.
+\item \textbf{Anel esférico} (Hernlund \& Tackley, 2008), que é o que o StagYY usa em 2D: a fatia equatorial de uma esfera, mantendo o jacobiano $r^2$ da esfera. Os raios são os da Terra, e o artigo mostra que Nu e $v_\text{rms}$ ficam mais perto da casca 3D que no cilindro, inclusive no reescalado. A mudança no código é pequena e local: o jacobiano $r^2$ em vez de $r$ nas integrais dos elementos, o termo $2w/r$ na divergência da velocidade (em vez de $w/r$) e a tensão $\tau_{\lambda\lambda}=2\eta\,w/r$ da direção omitida (eq.~6 do artigo, com $d=2$). Seria uma opção \code{geometry = spherical_annulus}, ao lado do anel cilíndrico, nos dois códigos, validada com soluções manufaturadas e com as linhas ``spherical annulus'' das tabelas do artigo, usando os mesmos scripts de \code{annulus_benchmarks/hernlund_tackley_2008}.
+\end{itemize}
+
+\noindent\textbf{Pergunta:} o grupo prefere seguir com o anel cilíndrico (com ou sem reescala dos raios), passar para o anel esférico, ou manter os dois como opções?
+
+\subsection{Casca esférica 3D}
+
+O mandyoc usa uma única malha estruturada do PETSc (DMDA), e um bloco estruturado não cobre a esfera sem singularidades nos polos. As opções, da mais simples à mais geral:
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm} Y Y@{}}
+\toprule
+Opção & O que é & O que muda no mandyoc\\
+\midrule
+Cunha esférica 3D & Setor de casca (faixa de latitude $\times$ longitude $\times$ raio) longe dos polos. Um único bloco estruturado. & Cabe no DMDA atual. Mesma ideia do anel com dois ângulos: métrica e termos de curvatura só nas matrizes dos elementos e no movimento das partículas. Serve a modelos regionais 3D (zonas de subducção, plumas), não ao manto inteiro. É o passo intermediário natural.\\
+\addlinespace
+Yin-yang & Duas malhas latitude-longitude idênticas, giradas, cobrindo a esfera com sobreposição (Kageyama \& Sato, 2004). É o que o StagYY usa (Tackley, 2008). & Dois DMDAs e a interpolação entre eles na sobreposição, a cada iteração do Stokes e do calor. Partículas trocam de malha. O resolvedor deixa de ser um sistema único, a menos que a sobreposição entre na matriz.\\
+\addlinespace
+\emph{Cubed sphere} & Seis blocos (faces de um cubo projetadas na esfera), colados nas arestas, sem sobreposição. & Seis DMDAs, ou um DMPlex/DMForest. As arestas e os cantos entre blocos pedem tratamento próprio na montagem e nas partículas.\\
+\addlinespace
+Malha não estruturada & Hexaedros ou tetraedros gerais (DMPlex do PETSc). & Reescreve montagem, partículas, particionamento e saídas. É a mais flexível (refinamento local, outras geometrias), mas é praticamente outro código.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Qualquer opção além da cunha muda o particionamento, a busca das partículas, as condições de contorno e as saídas, e é um projeto separado do anel. O custo também muda de escala: uma casca com a resolução dos casos de $Ra=10^6$ deste relatório, cerca de \SI{45}{km} na horizontal e na vertical, tem da ordem de $10^7$ nós. Isso exige o resolvedor iterativo (multigrid) em vez do direto e um cluster como o hypatia.
+
+\noindent\textbf{Perguntas:} o grupo precisa do manto inteiro em 3D, ou modelos regionais 3D (cunha) e o anel 2D bastam? Se for o manto inteiro, yin-yang (o mesmo do StagYY, facilitando comparações) ou \emph{cubed sphere}?
+
+\subsection{Recursos do mandyoc no anel}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+Recurso & Situação & Observações\\
+\midrule
+Saídas em zarr & funciona & Só no Julia (o C++ escreve ascii). Usado em todos os runs do Julia deste relatório. Coordenadas lógicas, com raios e ângulo nos atributos; \code{examples/plot_annulus.py} converte para $(X,Z)$.\\
+RK4 & funciona & Nos dois códigos; usado em todos os runs do benchmark. As partículas andam nas coordenadas lógicas (velocidade tangencial vezes $R/r$). O passo de tempo usa o menor elemento (arco no raio interno ou $\Delta z$).\\
+Reologias 9 e 19 & funciona & Seção~\ref{sec:nl}.\\
+Magmatismo sem extração & funciona & Seção~\ref{sec:mag}: C++ e Julia diferem no anel exatamente como no caso cartesiano equivalente. O solidus depende da pressão; o calor latente entra pelo mesmo vetor do elemento que o calor radiogênico; o termo adiabático usa $w$, que no anel é radial.\\
+Magmatismo com extração & não disponível & Precisa de \code{sp_surface_tracking}, desligado no anel. Além da superfície, o volume de fusão teria de ser ponderado por $r/R$: hoje é $\sum\Phi\,\Delta x\,\Delta z$, que superestima o volume perto da base.\\
+FastScape e processos de superfície & não disponível & Os dois códigos param com erro se forem pedidos no anel. Exigem acompanhar a superfície como altura radial ao longo do arco e acoplar o FastScape a essa curva.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Pergunta:} o anel vai ser usado só para o manto inteiro (convecção, plumas, placas sem superfície livre), ou também para modelos com superfície? No primeiro caso, os recursos que já funcionam bastam. No segundo, a superfície em coordenadas radiais vem antes da extração e do FastScape.
+
+\subsection{Superfície, extração de fusão e FastScape no anel}
+
+\textbf{No anel 2D} o esforço é moderado, porque a malha lógica já trata a superfície como uma altura radial $z_s(x)$ sobre o arco no raio externo, a mesma representação do caso cartesiano. O que muda:
+\begin{enumerate}
+\item \textbf{Advecção da superfície}: os pontos da superfície andam com a velocidade das coordenadas lógicas, $(u\,R/r,\;w)$, como as partículas. A função já existe nos dois códigos; falta usá-la na superfície.
+\item \textbf{Anel completo}: a superfície fica periódica. A reamostragem, a difusão e a sedimentação precisam dar a volta (hoje tratam as pontas como margens), e as sedimentações que partem das margens (\code{sedimentation_rate_limited}, \code{theunissen_sedimentation}) só fazem sentido num setor.
+\item \textbf{Extração de fusão}: o volume de fusão ponderado por $r/R$. A gaussiana ao longo do arco e a troca de partículas abaixo da superfície funcionam como estão.
+\item \textbf{FastScape} (só existe no Julia; o C++ não tem): o perfil de comprimento $L_x$ (o arco no raio externo) vira a faixa do FastScape, como no caso cartesiano. A curvatura da própria superfície entra com erro relativo da ordem de $h/R\sim10^{-3}$, desprezível. No anel completo, o FastScape precisa de contorno periódico em $x$.
+\item \textbf{Testes}: comparar C++ e Julia (superfície e extração), e o anel com o caso cartesiano num setor pequeno de raio grande, que deve reproduzi-lo.
+\end{enumerate}
+\noindent São mudanças localizadas (\code{surface.jl} e \code{magmatism.jl} no Julia; \code{sp.cpp} e \code{magmatic.cpp} no C++). Estimo alguns dias de trabalho, a maior parte em testes, fazendo primeiro o Julia e depois portando para o C++.
+
+\textbf{Em 3D} isso depende da malha 3D, que ainda não existe. Numa cunha esférica, a superfície seria uma altura sobre a grade latitude $\times$ longitude, e o Julia já tem a superfície 3D cartesiana (\code{Surface3D}) para adaptar. O FastScape trabalha numa grade plana, o que é uma aproximação aceitável para uma cunha regional, mas não para a esfera inteira: aí seria preciso um modelo de evolução de relevo em coordenadas esféricas.
+
+\noindent\textbf{Pergunta:} vale implementar a superfície no anel 2D (e, com ela, a extração e o FastScape no Julia)?
+
+\subsection{Fusão e calor latente (bug 22 do C++)}
+
+Os dois códigos calculam a fusão da mesma forma, herdada do C++ (bug 22 da lista de \code{mandyocjll/docs/bugs_mandyoc_cpp}). Não é um problema do anel: vale também no caso cartesiano. Mas aparece em qualquer modelo com magmatismo, e a correção muda a física, então a decisão é do grupo.
+
+\textbf{Como é hoje.} A fusão de cada partícula é recalculada a cada chamada de \code{moveSwarm}, isto é, a cada iteração não linear e a cada subpasso, sempre com a mesma temperatura da malha: $d\phi=(T-T_s)/(L+f_X)$, $\Phi\mathrel{+}=d\phi$, e o solidus sobe com a depleção. As chamadas funcionam como iterações de Newton: $\Phi$ converge para o equilíbrio $T=T_s$, e $d\Phi$ guarda só o último incremento, que tende a zero. O calor latente da equação do calor, $-T\,\Delta S\,d\Phi/dt$, usa esse $d\Phi$. Consequências:
+\begin{itemize}
+\item \textbf{A fusão quase não consome energia.} O calor latente correspondente a $\Phi$ não é retirado da temperatura: com o laço não linear bem convergido, $d\Phi\to0$ e o calor latente some. A fusão por descompressão fica maior e a astenosfera mais quente do que num balanço de energia correto.
+\item \textbf{O resultado depende do número de iterações não lineares.} No rift de teste do \code{mandyocjll} (passo 0), $\Phi$ total muda pouco com \code{Xi_min} (2,262 com 2 iterações, 2,298 com 34), mas o $d\Phi$ máximo cai de \num{1.9e-4} para \num{1.6e-7}. É isso que separa C++ e Julia em $3\times10^{-3}$ na seção~\ref{sec:mag}: basta um número de iterações ligeiramente diferente.
+\item \textbf{Combinado com o bug 10} (\code{Xi = nan} no passo 0 com velocidade inicial nula), o C++ faz uma só iteração no passo 0 sem a rampa de viscosidade, e $\Phi$ difere em 54\% do Julia.
+\end{itemize}
+
+\textbf{A correção sugerida.} Calcular a fusão uma vez por passo, depois da equação do calor, com $d\Phi$ igual à fusão do passo inteiro, e aplicar o calor latente: no passo seguinte (como fonte na equação do calor) ou, mais diretamente, baixando a temperatura em $L\,d\phi/c_p$ e repetindo até $T$ e $\Phi$ ficarem consistentes com o solidus.
+
+\textbf{Implicações da correção.}
+\begin{itemize}
+\item \textbf{A física muda.} Com o calor latente consumido, a fusão por descompressão diminui, e a temperatura da astenosfera abaixo da litosfera afinada também. Todos os modelos com magmatismo já rodados pelo grupo (e os do C++ original) deixam de ser reproduzíveis com a opção nova, e as calibrações (por exemplo, de \code{magmatism_Ts0}, do volume extraído e da espessura da crosta magmática) precisariam ser revistas.
+\item \textbf{O resultado deixa de depender de \code{Xi_min} e do número de iterações.} O mesmo modelo passa a dar a mesma fusão com qualquer tolerância e número de processos, e C++ e Julia ficam comparáveis no nível da saída ascii.
+\item \textbf{O volume extraído muda.} A extração usa o aumento de $\sum\Phi$; com menos fusão, menos magma vai para a superfície.
+\item \textbf{Custo:} pequeno. A fusão sai de dentro do laço não linear, então o custo por passo cai um pouco.
+\item \textbf{Compatibilidade:} o caminho natural é o mesmo do FSSA: corrigir no Julia com uma opção que reproduz o C++ (por exemplo, \code{melt_legacy = True}) e decidir depois se o C++ também é corrigido.
+\end{itemize}
+
+\noindent\textbf{Pergunta:} corrigir o bug 22 (no Julia com opção de legado, e talvez no C++), sabendo que os resultados com magmatismo mudam, ou manter o esquema atual para continuar comparável com os modelos já feitos?

@@ -14,6 +14,7 @@
 \usepackage{xcolor}
 \usepackage{caption}
 \usepackage{float}
+\usepackage{rotating}
 \usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
@@ -46,7 +47,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent O mandyoc passa a resolver Stokes, calor e partículas num anel (360°) ou num setor de anel, como o StagYY faz em 2D para o manto inteiro (Tackley, 2008; Hernlund \& Tackley, 2008). A malha continua a mesma malha estruturada do PETSc (DMDA): $x$ é o comprimento de arco no raio externo e $z=r-R$. A geometria entra só nas matrizes dos elementos, que passam a depender da linha de elementos, e no movimento das partículas. No Julia, oito testes com soluções manufaturadas convergem com ordem 2,00 em 1, 2 e 4 processos. O C++ reproduz o Julia no mesmo cenário de convecção com diferença relativa de \num{\DIFV} na velocidade e \num{\DIFT} na temperatura, que é o limite da saída ascii. No caso Cartesiano nada muda: a suíte de regressão do C++ falha nos mesmos 36 testes que o \code{main}. A casca esférica 3D não foi feita: pede outra malha (yin-yang ou \emph{cubed sphere}).
+\noindent O mandyoc passa a resolver Stokes, calor e partículas num anel (360°) ou num setor de anel, em coordenadas polares (o anel cilíndrico), para simular o manto inteiro em 2D como o StagYY (Tackley, 2008). A malha continua a mesma malha estruturada do PETSc (DMDA): $x$ é o comprimento de arco no raio externo e $z=r-R$. A geometria entra só nas matrizes dos elementos, que passam a depender da linha de elementos, e no movimento das partículas. No Julia, oito testes com soluções manufaturadas convergem com ordem 2,00 em 1, 2 e 4 processos. O C++ reproduz o Julia no mesmo cenário de convecção com diferença relativa de \num{\DIFV} na velocidade e \num{\DIFT} na temperatura, que é o limite da saída ascii. Com as reologias 9 e 19, que o grupo usa, os dois códigos também coincidem quando o Julia usa o termo de FSSA do C++. No benchmark de Hernlund \& Tackley (2008) (anel cilíndrico reescalado), \HTABSTRACT No caso Cartesiano nada muda: a suíte de regressão do C++ falha nos mesmos 36 testes que o \code{main}. A casca esférica 3D não foi feita: pede outra malha (yin-yang ou \emph{cubed sphere}).
 \end{abstract}
 
 \begin{figure}[H]
@@ -260,6 +261,8 @@ Pressão & \num{5.9e-7} & \num{5.9e-7} & \num{5.9e-7}\\
 
 \noindent O C++ escreve 6 algarismos significativos, então diferenças de $10^{-6}$ são o limite da comparação. A diferença não cresce com o tempo e não tem estrutura espacial (figura~\ref{fig:cmp}): é ruído de arredondamento da saída. A temperatura difere só no interior porque é fixa no topo e na base.
 
+A taxa de deformação escrita pelos códigos é a média das partículas em cada nó. Neste cenário as partículas começam em posições sorteadas (\code{particles_perturb_factor = 0.7}), e os dois códigos sorteiam de formas diferentes; por isso a taxa de deformação difere até 2,7\% no passo 5, enquanto a velocidade, de onde ela é calculada, bate em $10^{-6}$. Com as partículas nas mesmas posições (seção~\ref{sec:nl}) ela também bate em $10^{-6}$.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figs/cpp_vs_julia.png}
@@ -303,25 +306,34 @@ O exemplo do Julia (seção~\ref{sec:cmp}, $Ra=10^5$) rodou 400 passos (\SI{295}
 \label{fig:conv}
 \end{figure}
 
+\input{secao_gravidade_reologia}
+\input{secao_nao_linear}
+\input{secao_magmatismo}
+\input{secao_ht}
+\input{secao_resultados}
+\input{secao_futuro}
+
 \section{Limitações e próximos passos}\label{sec:lim}
 
 \begin{enumerate}
-\item \textbf{Casca esférica 3D.} Não foi feita. O DMDA só representa um bloco estruturado; uma casca esférica precisa de vários blocos (yin-yang, como o StagYY, ou \emph{cubed sphere}) ou de uma malha não estruturada (DMPlex). Isso muda o particionamento, as partículas e as saídas, e é um projeto à parte. O setor 3D (``cunha'' esférica de um único bloco) cabe no DMDA e é um passo intermediário possível.
-\item \textbf{Anel cilíndrico, e não ``anel esférico''.} A geometria é o anel polar 2D. Hernlund \& Tackley (2008) propõem o \emph{spherical annulus}, que corrige a razão entre as áreas do topo e da base para imitar a esfera. Seria uma variação pequena da mesma métrica (pesos $r^2$ em vez de $r$ e um termo a mais na divergência).
-\item \textbf{Processos de superfície.} Desligados no anel: o código dá erro se \code{sp_surface_tracking} ou \code{sp_surface_processes} forem pedidos.
+\item \textbf{Casca esférica 3D.} Não foi feita. O DMDA só representa um bloco estruturado; uma casca esférica precisa de vários blocos (yin-yang, como o StagYY, ou \emph{cubed sphere}) ou de uma malha não estruturada (DMPlex). Isso muda o particionamento, as partículas e as saídas, e é um projeto à parte. O setor 3D (``cunha'' esférica de um único bloco) cabe no DMDA e é um passo intermediário possível. As opções estão comparadas na seção~\ref{sec:futuro}.
+\item \textbf{Anel cilíndrico, e não ``anel esférico''.} A geometria é o anel polar 2D. Hernlund \& Tackley (2008) propõem o \emph{spherical annulus}, que corrige a razão entre as áreas do topo e da base para imitar a esfera. O StagYY usa essa versão em 2D. Seria uma variação pequena da mesma métrica: o jacobiano $r^2$ em vez de $r$ nas divergências (massa, momento e calor), o termo $2w/r$ na divergência da velocidade e a tensão $\tau_{\lambda\lambda}$ da direção omitida (eq.~6 do artigo, com $d=2$). Com ela, o benchmark da seção~\ref{sec:ht} poderia ser comparado com as linhas ``spherical annulus'', que ficam mais perto da casca 3D. A escolha está na seção~\ref{sec:futuro}.
+\item \textbf{Processos de superfície.} Desligados no anel: o código dá erro se \code{sp_surface_tracking} ou \code{sp_surface_processes} forem pedidos. Isso também impede a extração de fusão e o FastScape (seção~\ref{sec:futuro}).
 \item \textbf{Gravidade constante.} $g$ é radial e constante com a profundidade, como na maior parte dos modelos do StagYY sem autogravitação.
 \item \textbf{Saídas em coordenadas lógicas.} Os \code{.zarr} do Julia trazem $R$, $R_i$ e o ângulo nos atributos; \code{examples/plot_annulus.py} converte para $(X,Z)$. No C++ a conversão é a mesma.
 \item \textbf{Velocidade tangencial nas laterais de um setor.} Impor $u\ne0$ nas laterais excita o modo de tabuleiro de xadrez do Q1-P0 com o Uzawa. Acontece também no caso Cartesiano; nos testes as laterais são livres.
 \item \textbf{C++, anel completo.} O DMDA periódico precisa de mais de um processo em $x$.
+\item \textbf{Diferenças herdadas do C++.} O \code{Calc_dt_calor} do C++ escolhe o tamanho do elemento pela componente errada da velocidade (bug 11), então os passos de tempo dos dois códigos podem diferir; e o termo do FSSA do C++ tem os bugs 7 e 8, corrigidos no Julia (\code{fssa_legacy = True} reproduz o C++). Nenhuma das duas vem do anel, mas ambas afastam os resultados dos dois códigos com o tempo.
 \item \textbf{C++ periódico Cartesiano com deslizamento livre.} O Uzawa diverge por causa do modo nulo de translação. Já era assim antes; o anel trata o modo equivalente (rotação), mas a translação Cartesiana não foi mexida.
 \end{enumerate}
 
 \section*{Referências}
 \begin{itemize}[leftmargin=*,label={},itemsep=1pt]
 \footnotesize
-\item Hernlund, J. W., \& Tackley, P. J. (2008). Modeling mantle convection in the spherical annulus. \emph{Physics of the Earth and Planetary Interiors}, 171, 48--54.
+\item Hernlund, J. W., \& Tackley, P. J. (2008). Modeling mantle convection in the spherical annulus. \emph{Physics of the Earth and Planetary Interiors}, 171, 48--54. \url{https://doi.org/10.1016/j.pepi.2008.07.037}
 \item Kageyama, A., \& Sato, T. (2004). ``Yin-Yang grid'': An overset grid in spherical geometry. \emph{Geochemistry, Geophysics, Geosystems}, 5, Q09005.
 \item Tackley, P. J. (2008). Modelling compressible mantle convection with large viscosity contrasts in a three-dimensional spherical shell using the yin-yang grid. \emph{Physics of the Earth and Planetary Interiors}, 171, 7--18.
+\item van Keken, P. E. (2001). Cylindrical scaling for dynamical cooling models of the Earth. \emph{Physics of the Earth and Planetary Interiors}, 124, 119--130.
 \item Branches: \url{https://github.com/jopmas/mandyoc_jpm/tree/spherical_shell} \\ e \url{https://github.com/jopmas/mandyocjll/tree/spherical_shell}.
 \end{itemize}
 
