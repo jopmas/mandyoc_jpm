@@ -1,0 +1,560 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,},group-separator={.},per-mode=symbol}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,decorations.pathmorphing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{mantle}{HTML}{6B7F3A}
+\definecolor{crust}{HTML}{D9A066}
+\definecolor{air}{HTML}{E3F0FA}
+\definecolor{trac}{HTML}{C8102E}
+\definecolor{codebg}{HTML}{F2F2EE}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},frame=none,
+  columns=fullflexible,keepspaces=true,breaklines=true,xleftmargin=4pt,xrightmargin=4pt,
+  aboveskip=6pt,belowskip=6pt,language=C++,showstringspaces=false,
+  literate={à}{{\`a}}1 {é}{{\'e}}1 {ç}{{\c{c}}}1 {ã}{{\~a}}1 {ó}{{\'o}}1}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{\textbf{Fundação de Winkler no Mandyoc}\\[4pt]
+\large Uma tração na base, montada no próprio solver}
+\author{João Pedro Macedo, com Claude\\
+\small para João Paulo Bueno (Molotov) e Victor Sacek}
+\date{5 de dezembro de 2026\\\small Branch \code{winkler} de \code{jopmas/mandyoc_jpm}}
+
+\newcommand{\REGFAIL}{44}\newcommand{\REGPASS}{69}\newcommand{\REGNOTE}{Mesma lista de \code{76780fc}: desligado, o Winkler não muda nada.}\newcommand{\REGRESULT}{Passou: 44 falhas, a mesma lista de \code{76780fc}.}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent A base do modelo deixa de ter velocidade prescrita e passa a sentir a pressão de um fluido externo sem viscosidade. Essa condição entra na matriz de rigidez e no vetor de forças, nos elementos da base, do mesmo modo que o FSSA já faz. Saem a correção de velocidade aplicada depois do Uzawa, as suavizações e a camada basal de viscosidade baixa. Como a malha do mandyoc é euleriana, a mola usa só o contraste de densidade $\Delta\rho$ com o fluido externo, e não a densidade completa da formulação lagrangiana de Popov \& Sobolev (2008). Num teste de compensação de uma raiz crustal, o relevo chega ao equilíbrio de Airy em cerca de 40 mil anos, sem oscilar e sem depender do passo de tempo. Com o fundo fixo, o mesmo caso atinge só 85\% de Airy, e em 350 mil anos. Com o FSSA corrigido, o caso 2 de Crameri et al.\ (2012), uma pluma subindo sob a litosfera, reproduz o soerguimento dos códigos de referência: o pico chega a \SI{844}{m}, e a diferença média para o I2VES é de \SI{17}{m}, menor que a diferença entre o I2VES e o StagYY.
+\end{abstract}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \fill[air] (0,4.6) rectangle (9,5.4);
+  \fill[crust] (0,4.6) -- (2.6,4.6) .. controls (3.2,4.6) and (3.3,4.9) .. (3.9,4.9) -- (5.1,4.9) .. controls (5.7,4.9) and (5.8,4.6) .. (6.4,4.6) -- (9,4.6)
+       -- (9,4.0) -- (6.4,4.0) .. controls (5.8,4.0) and (5.7,3.2) .. (5.1,3.2) -- (3.9,3.2) .. controls (3.3,3.2) and (3.2,4.0) .. (2.6,4.0) -- (0,4.0) -- cycle;
+  \fill[mantle] (0,4.0) -- (2.6,4.0) .. controls (3.2,4.0) and (3.3,3.2) .. (3.9,3.2) -- (5.1,3.2) .. controls (5.7,3.2) and (5.8,4.0) .. (6.4,4.0) -- (9,4.0) -- (9,1) -- (0,1) -- cycle;
+  \fill[pattern=north east lines,pattern color=mantle!70] (0,0.2) rectangle (9,1);
+  \draw[thick] (0,1) rectangle (9,5.4);
+  \draw[trac,line width=2pt] (0,1) -- (9,1);
+  \foreach \x in {0.6,1.6,2.6,3.6,4.5,5.4,6.4,7.4,8.4}
+    \draw[trac,-{Stealth[length=6pt]},line width=1.1pt] (\x,0.3) -- (\x,0.93);
+  \draw[-{Stealth[length=6pt]},thick] (4.5,2.3) -- (4.5,1.2) node[midway,right] {sai};
+  \draw[-{Stealth[length=6pt]},thick] (1.3,1.2) -- (1.3,2.3) node[midway,right] {entra};
+  \draw[-{Stealth[length=6pt]},thick] (7.7,1.2) -- (7.7,2.3) node[midway,right] {entra};
+  \node[anchor=west] at (0.1,5.05) {ar (\emph{sticky air})};
+  \node[anchor=west] at (0.1,4.3) {crosta};
+  \node[anchor=west] at (0.1,2.9) {manto};
+  \node at (4.5,3.55) {raiz};
+  \node[anchor=west,font=\footnotesize] at (0.1,-0.05) {fluido externo, sem viscosidade: $\rho_\text{ext}=\rho_\text{base}+\Delta\rho$};
+  \node[anchor=north west,align=left,font=\footnotesize] at (9.3,5.4) {\textbf{Na base aberta}\\[2pt]
+    tração para cima:\\ \textcolor{trac}{$t_z = p_0-\Delta\rho\, g\, h$}\\[3pt]
+    $h \leftarrow h + w\,\Delta t$\\[3pt]
+    $p_0$ = peso total $/\,L_x$\\[3pt]
+    parte implícita na matriz:\\ \textcolor{trac}{$\theta\,\Delta\rho\, g\,\Delta t$}};
+\end{tikzpicture}
+\caption{Esquema, sem escala. Uma raiz crustal pede compensação: sob ela o manto sai pela base e, ao lado, entra. A pressão do fluido externo (setas vermelhas) atua na base, que fica fixa na malha euleriana.}
+\label{fig:esquema}
+\end{figure}
+
+\section{Resumo: o que muda e por quê}
+
+\begin{description}
+\item[Hoje (\code{winkler_kin}).] A base tem velocidade normal fixa. A cada passo, uma velocidade de correção $v = c\,(P_0-P)/(\rho g \Delta t)$ é somada à condição de contorno, suavizada no espaço ($N$ passes 1-2-1) e no tempo ($\theta$), copiada para o topo e desfeita depois do solve. Uma camada basal de viscosidade baixa ajuda a estabilizar.
+\item[Proposta.] A base fica livre na direção normal e recebe a tração $p_0-\Delta\rho\,g\,h$, com o termo implícito na matriz. É a condição de Winkler de Popov \& Sobolev (2008) e de Williams \& Richardson (1991), adaptada ao referencial euleriano. A entrada e a saída de material pela base saem do próprio Stokes.
+\end{description}
+
+\begin{itemize}
+\item A ``integral no PETSc'' vira duas parcelas por elemento da base: uma na diagonal da matriz e outra no vetor de forças. O mandyoc já faz isso no FSSA (\code{AssembleA_Veloc_2d}).
+\item Deixam de existir \code{calc_kinematic_winkler}, \code{Veloc_0_copy}, as suavizações, o ajuste para $\Delta t$ pequeno, a cópia da correção para o topo e a camada de viscosidade baixa.
+\item Com a tração na base, a pressão passa a ser absoluta. Isso elimina o provável bug ``da superfície'' (seção~\ref{sec:hoje}).
+\end{itemize}
+
+\section{O que existe hoje, e o que já foi corrigido}\label{sec:hoje}
+
+O branch \code{winkler} de \code{jopmas/mandyoc_jpm} partiu de \code{geojobueno/mandyoc@winkler_kin} (commit \code{96d4feb}). Os commits seguintes estão na tabela~\ref{tab:commits}.
+
+\begin{table}[H]
+\centering\small
+\caption{Commits somados ao branch \code{winkler}.}\label{tab:commits}
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+Commit & O que faz & Estado\\
+\midrule
+\code{6dcc042} & \code{c_winkler} passa a 0 por padrão (estava ligado em todo modelo com fundo fixo); \code{Veloc_0} só é guardado e restaurado com o Winkler ativo (antes desfazia o \code{rescaleVeloc}); erros claros para topo livre, 3D e adimensionalização. & no GitHub\\
+\code{76780fc} & Correção do FSSA, adaptada de \code{geojobueno/mandyoc@bbaace4} (seção~\ref{sec:fssa}). & local\\
+(este) & Winkler como tração na base, montada no solver; remove a correção cinemática. & local\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Testes de regressão (PETSc 3.24.5, 2 processos)}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l r r Y@{}}
+\toprule
+Código & Falhas & Aprovados & Leitura\\
+\midrule
+Linha de base (antes do Winkler, \code{317d1bc}) & 36 & 77 & Resultados esperados antigos e PETSc diferente: vêm do ambiente.\\
+\code{winkler_kin} como veio & 59 & 54 & +23 falhas em vanKeken, continental\_rift e Crameri: Winkler ligado sem pedir.\\
+Depois de \code{6dcc042} & 36 & 77 & Mesma lista da linha de base.\\
+Depois de \code{76780fc} (FSSA) & 44 & 69 & +8 em vanKeken e continental\_rift: o peso do FSSA mudou de propósito; as referências precisam ser refeitas.\\
+Winkler na matriz (desligado) & \REGFAIL & \REGPASS & \REGNOTE\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Problemas da abordagem cinemática}
+\begin{enumerate}
+\item \textbf{Depende de $1/\Delta t$.} A correção tenta zerar $\Delta P$ em um passo. Com $\Delta t$ pequeno a velocidade explode, daí o ajuste com $0{,}25\,c$, $\Delta t$ virtual de 10 mil anos e $\theta=0{,}9$.
+\item \textbf{A pressão comparada não tem nível fixo.} O \code{shift_pressure_2d} desloca só o \code{Pressure_aux} (pressão nodal da reologia). O \code{Pressure} dos elementos, que o Uzawa usa e que a correção compara com $P_0$, fica sem referência quando todas as bordas têm velocidade normal prescrita: é definido a menos de uma constante, que pode derivar. Uma deriva uniforme vira velocidade espúria em toda a base. É, provavelmente, o ``negócio de arrumar a superfície'' de que o Molotov falou.
+\item \textbf{O filtro temporal avança mais de uma vez por passo} quando o \code{rescaleVeloc} chama \code{veloc_total} na rampa de viscosidade.
+\item \textbf{A correção é aplicada antes de} \code{VecCopy(Veloc_fut, Veloc)} e contamina a velocidade do passo anterior, usada no RK das partículas.
+\item \textbf{Os cantos} da base recebem a correção mesmo com a lateral fixa.
+\end{enumerate}
+
+\section{A física: o que dizem os artigos}
+
+\paragraph{Gerya (2019), seção 7.9.} A base de Winkler supõe equilíbrio isostático no fundo do modelo, como se ele estivesse sobre um espaço infinito de fluido sem viscosidade, com um pequeno contraste de densidade (por exemplo \SI{10}{kg/m^3}). É uma superfície livre aplicada na borda de baixo.
+
+\paragraph{Popov \& Sobolev (2008), Eq.~22.} A tensão na borda é
+\begin{equation}
+\bar\sigma_{ij} = -\big[p_0 + \rho_\text{ext}\, g\,(z-z_0)\big]\,\delta_{ij},
+\end{equation}
+com $p_0$ a pressão na superfície de referência (o peso total dividido pela extensão), $z_0$ a posição inicial da base e $\rho_\text{ext}$ a densidade do material externo. No Apêndice~C, a linearização dá a rigidez de Winkler (Eq.~C.23), integrada na borda e somada ao bloco das componentes verticais:
+\begin{equation}
+\frac{\partial}{\partial u_{kJ}}\big(N_I\,\bar\sigma_{ij}\,n_j\big) = N_I\,\big(-\rho_\text{ext}\, g\, n_z\, \hat z_i \hat z_k\big)\,N_J .
+\end{equation}
+
+\paragraph{Williams \& Richardson (1991).} A mesma ideia como molas. Em cada nó vertical da superfície, soma-se na diagonal da matriz global
+\begin{equation}
+k_e = \frac{\rho\, g\, A_e}{n_e},
+\end{equation}
+com $A_e$ a área do elemento na superfície e $n_e$ o número de nós dele nela. Em 2D, é a versão concentrada (\emph{lumped}) da integral de Popov.
+
+\paragraph{Lescoutre et al.\ (2019).} Usam a fundação de Winkler na base, com entrada e saída de material, citando Gerya, Popov \& Sobolev e Yamato et al.\ (2008).
+
+\section{Lagrangiano $\times$ euleriano: por que a mola usa $\Delta\rho$}\label{sec:euler}
+
+No SLIM3D a malha é lagrangiana e a base se move: $z-z_0$ é um deslocamento real, e o material acima vai junto. No mandyoc a malha é euleriana: a base fica fixa em profundidade e o material atravessa a borda. O material que entra ou sai já carrega o próprio peso dentro da caixa. Somar ainda $\rho_\text{ext}\,g\,h$ conta esse peso duas vezes.
+
+Exemplo: uma carga $L$ (força por área) na superfície, com topo em \emph{sticky air}. Sob ela sai pela base uma espessura $|h|$ de manto, e o ar ocupa o espaço no topo. No equilíbrio, a pressão na base iguala a tração:
+\begin{equation}
+p_0 + L - \rho_m\, g\,|h| = p_0 + \rho_s\, g\,|h|
+\quad\Longrightarrow\quad
+|h| = \frac{L}{(\rho_m+\rho_s)\,g},
+\end{equation}
+onde $\rho_s$ é a densidade usada na mola. Com $\rho_s=\rho_\text{ext}\approx\rho_m$ (densidade completa), a compensação é só \emph{metade} da de Airy. Com $\rho_s=\Delta\rho=\rho_\text{ext}-\rho_m$ pequeno, ela fica a $\Delta\rho/\rho_m$ da de Airy: 0,3\% para $\Delta\rho=\SI{10}{kg/m^3}$ e $\rho_m=\SI{3300}{kg/m^3}$. É o ``pequeno contraste'' de Gerya.
+
+Com $\Delta\rho=0$, a base vira uma borda aberta de pressão constante $p_0$, o que também é consistente. O $\Delta\rho$ pequeno age como uma mola fraca, que amortece oscilações quando $\Delta t$ é grande, como o FSSA faz no topo.
+
+\section{Discretização no mandyoc}\label{sec:disc}
+
+\subsection{Tração e atualização}
+Com $w$ positivo para cima, normal externa $-\hat z$ na base e $h$ o deslocamento acumulado para cima, a tração vertical em cada nó da base, avaliada de forma implícita, é
+\begin{equation}
+t_z^{\,n+1} = p_0 - \Delta\rho\, g\,\big(h^n + \theta\,\Delta t\, w^{n+1}\big),
+\qquad h^{n+1} = h^n + w^{n+1}\,\Delta t .
+\end{equation}
+Na forma fraca, a integral $\int_{\Gamma_b} N_I\, t_z\, d\Gamma$ se divide em duas partes:
+\begin{equation}
+K_{w_I w_J} \mathrel{+}= \theta\,\Delta\rho\, g\,\Delta t \int_{\Gamma_b} N_I N_J\, d\Gamma,
+\qquad
+f_{w_I} \mathrel{+}= \int_{\Gamma_b} N_I\,\big(p_0 - \Delta\rho\, g\, h^n\big)\, d\Gamma .
+\end{equation}
+
+\subsection{Forma concentrada e o fator 4}
+Com a integral de aresta concentrada nos dois nós de baixo de cada elemento ($\int_e N_I\,d\Gamma=\Delta x/2$), cada elemento da base soma, por nó, $\theta\,\Delta\rho\, g\,\Delta t\,\Delta x/2$ na diagonal e $(p_0-\Delta\rho\, g\, h^n)\,\Delta x/2$ na força. Esse é o valor físico.
+
+As matrizes de elemento do mandyoc (\code{Ke_veloc}, \code{VCe}, \code{VfMe}) multiplicam a quadratura de Gauss por $\Delta x\,\Delta z$, e não por $\Delta x\,\Delta z/4$ (o jacobiano). Os pesos de Gauss somam 2 em cada direção, então as três ficam 4 vezes maiores. A solução não muda, porque o fator é o mesmo em $K$, $G$ e $f$. Mas um termo novo precisa da mesma escala; senão pesa um quarto do que deveria. No código, por nó e por elemento da base:
+\begin{equation}
+\Delta K_{ww} = 4\cdot\frac{\Delta x}{2}\,\theta\,\Delta\rho\, g\,\Delta t,
+\qquad
+\Delta f_w = 4\cdot\frac{\Delta x}{2}\,\big(p_0-\Delta\rho\, g\, h_I^n\big).
+\end{equation}
+A força entra em \code{Vfe} e em \code{Vfe_P}, nas posições 1 e 3 (componente $w$ dos nós de baixo), antes de os graus de liberdade fixos serem zerados. O sinal segue o do código: a força de corpo é \code{dRho} $=-g\rho$ (para baixo), e a tração empurra para cima.
+
+\subsection{Pressão de referência}
+Como em Popov, $p_0$ é o peso total dividido pela largura. Ele é calculado na primeira montagem a partir do próprio \code{dRho}, com a regra do trapézio nos nós, e por isso já inclui a expansão térmica e bate com a força de corpo do solve:
+\begin{equation}
+p_0 = \frac{1}{L_x}\iint \big(-\mathtt{dRho}\big)\, dx\, dz .
+\end{equation}
+Com topo e laterais fechados, o fluxo líquido pela base é zero, e um erro uniforme em $p_0$ só desloca o nível da pressão. Quando o fluxo não é zero (extensão lateral, topo livre), $p_0$ precisa ser o peso certo, e é.
+
+\subsection{Condições de contorno e \code{Veloc_0}}
+\begin{itemize}
+\item O Winkler exige \code{bot_normal_velocity = free}, o inverso do que o branch pedia. O topo pode ser fixo ou livre.
+\item O \code{solve_veloc} soma \code{Veloc_0} em todos os graus de liberdade, inclusive nos livres. Com o fundo livre, a componente $w$ da base em \code{Veloc_0} (vinda do arquivo de velocidades) precisa ser zerada; senão é somada à solução a cada solve.
+\item A velocidade de entrada pela base deixa de ser prescrita no arquivo. O Stokes a calcula para equilibrar a extensão lateral.
+\end{itemize}
+
+\section{Mudanças no código}\label{sec:codigo}
+Cada trecho novo fica entre \code{// >>> WINKLER} e \code{// <<< WINKLER}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.6cm} Y@{}}
+\toprule
+Arquivo & Função & Mudança\\
+\midrule
+\code{DM1_v.cpp} & \code{AssembleA_Veloc_2d} & Nos elementos com \code{ek == 0}, soma $4\cdot\frac{\Delta x}{2}\,\theta\,\Delta\rho\, g\,\Delta t$ em \code{Ke_veloc_final[1*9]} e \code{[3*9]}.\\
+\code{DM1_v.cpp} & \code{AssembleF_Veloc_2d} & Calcula $p_0$ na primeira chamada; nos elementos com \code{ek == 0}, soma $4\cdot\frac{\Delta x}{2}\,(p_0-\Delta\rho\, g\, h)$ em \code{Vfe[1]}, \code{Vfe[3]} e nas mesmas posições de \code{Vfe_P}.\\
+\code{DM1_v.cpp} & \code{update_winkler_}\allowbreak\code{displacement_2d} & Nova. Depois do solve de cada passo, $h \mathrel{+}= w\,\Delta t$ nos nós da base, com \code{MPI_Allreduce}.\\
+\code{DM1_v.cpp} & \code{Init_Veloc} & Zera a componente $w$ da base em \code{Veloc}, \code{Veloc_fut} e \code{Veloc_0}, e aloca $h$.\\
+\code{main.cpp} & \code{main} & Chama \code{update_winkler_displacement_2d} depois de \code{veloc_total}, no laço de tempo.\\
+\code{reader.cpp}, \code{header.h} & leitura & Parâmetros novos; checagens (fundo livre, 2D, dimensional); erro claro para os nomes antigos.\\
+\code{DMv.cpp} & \code{destroy_veloc} & Libera $h$.\\
+vários & --- & Removidos: \code{calc_kinematic_winkler}, \code{get_basal_pressure_2d}, \code{calc_mean_basal_pressure_2d}, \code{Veloc_0_copy}, a camada de viscosidade fixa em \code{calc_visco_ponto} e a cópia/restauração em \code{veloc_total}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Parâmetros no \code{param.txt}}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l r Y@{}}
+\toprule
+Parâmetro & Padrão & Significado\\
+\midrule
+\code{winkler_foundation} & \code{False} & Liga a tração de Winkler na base. Exige \code{bot_normal_velocity = free}, 2D e \code{nondimensionalization = False}.\\
+\code{winkler_delta_rho} & \num{10.0} & $\Delta\rho=\rho_\text{ext}-\rho_\text{base}$ em \si{kg/m^3}: a rigidez da mola. Com 0, a base vira uma borda aberta de pressão constante.\\
+\code{winkler_theta} & \num{1.0} & Peso implícito $\theta$ do termo de rigidez. O valor 1 é a linearização de Popov.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Saem \code{c_winkler}, \code{theta_winkler}, \code{N_basal_vel_smooth}, \code{wink_layer_n} e \code{wink_visc_factor}. Como o leitor do mandyoc para em qualquer nome desconhecido, um \code{param.txt} com esses nomes para com uma mensagem que diz o que os substituiu.
+
+\section{Validação}\label{sec:val}
+
+\paragraph{Caso.} Caixa de $1000\times\SI{150}{km}$ com \SI{30}{km} de ar, crosta de \SI{35}{km} (\SI{2800}{kg/m^3}, \SI{e22}{Pa.s}) com uma raiz de $+\SI{30}{km}$ e \SI{400}{km} de largura, sem topografia inicial, sobre manto (\SI{3300}{kg/m^3}, \SI{e20}{Pa.s}). Há só \SI{55}{km} de manto sob a raiz, então a base pesa. O relevo é a altura média da superfície sobre a raiz menos a altura longe dela. Airy prevê $\SI{30}{km}\times 500/3300 = \SI{4.545}{km}$. Malha de $101\times61$ nós, 2 processos, PETSc 3.24.5.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=7.2cm,xmin=0,xmax=1,ymin=0,ymax=5.4,
+  xlabel={tempo (milhões de anos)},ylabel={relevo sobre a raiz (km)},
+  /pgf/number format/use comma,
+  legend pos=south east,legend cell align=left,legend style={font=\small,draw=none,fill=white,fill opacity=.85,text opacity=1},
+  grid=major,grid style={gray!20},tick label style={font=\small}]
+\addplot[black,dashed,domain=0:1,forget plot] {4.545};
+\node[anchor=south west,font=\small] at (axis cs:0.62,4.56) {Airy 4,55 km};
+\addplot[trac,very thick] table {
+0.0 0.0
+0.002 2.135
+0.007 4.047
+0.038 4.857
+0.088 4.711
+0.138 4.622
+0.188 4.553
+0.238 4.488
+0.288 4.426
+0.338 4.372
+0.388 4.324
+0.438 4.281
+0.488 4.238
+0.538 4.193
+0.588 4.155
+0.638 4.119
+0.688 4.072
+0.738 4.034
+0.788 3.997
+0.838 3.957
+0.888 3.917
+0.938 3.882
+0.988 3.855
+};
+\addlegendentry{Winkler, $\Delta\rho=10$}
+\addplot[trac,thin,dashed] table {
+0.0 0.0
+0.001 0.653
+0.001 1.295
+0.002 1.931
+0.003 2.537
+0.004 3.123
+0.006 3.688
+0.008 4.217
+0.012 4.671
+0.025 4.92
+0.084 4.71
+0.144 4.599
+0.204 4.519
+0.264 4.451
+0.324 4.373
+0.384 4.326
+0.444 4.269
+0.504 4.22
+0.564 4.166
+0.624 4.124
+0.684 4.068
+0.744 4.03
+0.804 3.986
+0.864 3.935
+0.924 3.899
+0.984 3.861
+};
+\addlegendentry{Winkler, $\Delta t\times4$}
+\addplot[black,thick] table {
+0.0 0.0
+0.043 1.643
+0.093 2.749
+0.143 3.33
+0.194 3.627
+0.243 3.772
+0.293 3.835
+0.344 3.855
+0.394 3.855
+0.444 3.843
+0.493 3.824
+0.543 3.802
+0.594 3.779
+0.643 3.755
+0.694 3.73
+0.744 3.704
+0.793 3.68
+0.844 3.659
+0.893 3.638
+0.944 3.618
+0.994 3.599
+};
+\addlegendentry{fundo fixo}
+\addplot[mantle,thick] table {
+0.0 0.0
+0.003 2.023
+0.036 2.913
+0.086 3.133
+0.136 3.311
+0.186 3.445
+0.236 3.545
+0.286 3.613
+0.336 3.658
+0.386 3.685
+0.436 3.698
+0.486 3.699
+0.536 3.697
+0.586 3.689
+0.636 3.676
+0.686 3.66
+0.736 3.645
+0.786 3.625
+0.836 3.61
+0.886 3.592
+0.936 3.573
+0.986 3.553
+};
+\addlegendentry{mola com $\rho$ cheio}
+\end{axis}
+\end{tikzpicture}
+\caption{Relevo sobre a raiz ao longo do tempo. A linha tracejada horizontal é a previsão de Airy. A queda depois do pico vem do espalhamento lateral da raiz crustal e aparece em todos os casos.}
+\label{fig:relevo}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Testes da implementação.}\label{tab:val}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm} Y Y@{}}
+\toprule
+Teste & Montagem e critério & Resultado\\
+\midrule
+0. Regressão & Suíte do mandyoc com o Winkler desligado; mesmas falhas que com \code{76780fc}. & \REGRESULT\\
+1. Repouso & Camadas horizontais, fundo livre, $\Delta\rho=10$, \SI{0.5}{Myr}; $h\approx0$ e pressão $\approx0$ no topo. & Passou: $|h|<\SI{10}{nm}$; no topo, antes do ajuste, \SI{12.5}{kPa} (meia camada de ar); na base, \SI{8.4}{GPa} $=p_0$.\\
+2. Airy & Raiz crustal, $\Delta\rho=10$; chega a Airy, sem oscilar. & Passou: pico de \SI{4.86}{km} (107\%) em 38 mil anos. Com fundo fixo: \SI{3.86}{km} (85\%), só em 350 mil anos.\\
+2b. $\Delta t$ & Teste 2 com \code{dt_max} 4 vezes maior; mesma curva. & Passou: \SI{3.861}{km} contra \SI{3.855}{km} em \SI{1}{Myr} (0,15\%).\\
+2c. $\Delta\rho=0$ & Base aberta de pressão constante; quase igual a $\Delta\rho=10$. & Passou: \SI{3.878}{km} contra \SI{3.855}{km} em \SI{1}{Myr}.\\
+3. Contagem dupla & Teste 2 com \code{winkler_delta_rho = 3300}; compensa menos que a base aberta. & Sim: pico de 81\% e base quase rígida ($|h|\le\SI{0.4}{km}$, contra \SI{6.6}{km}). Não dá a ``metade'' exata, porque o manto dentro da caixa compensa em paralelo.\\
+4. Mensagens & \code{c_winkler} no \code{param.txt}; Winkler com fundo fixo; erro claro. & Passou.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+O pico de 107\% fica um pouco acima de Airy. É uma ultrapassagem passageira, que também aparece com $\Delta\rho=0$ e com $\Delta t$ 4 vezes maior, e portanto não vem da mola. A métrica também pesa: com o topo fixo, a área de ar se conserva, e a região longe da raiz afunda enquanto a raiz sobe. Um caso de referência com caixa bem funda e fundo fixo ajudaria a separar esses efeitos, e serve de comparação para o artigo.
+
+\section{Correção do FSSA (commit \code{76780fc})}\label{sec:fssa}
+
+O Molotov corrigiu o FSSA no branch \code{sedimentation_parameters} (commit \code{bbaace4}), seguindo os itens 7 e 8 do relatório de bugs do mandyoc em C++ (\code{mandyocjll/docs/bugs_mandyoc_cpp}). A correção foi trazida para o \code{winkler} com uma diferença no peso (tabela~\ref{tab:fssa}).
+
+\begin{table}[H]
+\centering\small
+\caption{O termo do FSSA antes e depois.}\label{tab:fssa}
+\begin{tabularx}{\textwidth}{@{}l Y Y Y@{}}
+\toprule
+Ponto & Antes & \code{bbaace4} & \code{winkler} (\code{76780fc})\\
+\midrule
+Gravidade & \code{dRho*gravity} ($g^2$) & sem o $g$ extra & sem o $g$ extra\\
+Peso por nó & $\Delta x/2$ & $\Delta x/4$ & $\Delta x$\\
+Peso efetivo ($\theta=0{,}5$) & 2,48 & $\approx0{,}125$ & 0,496 (medido no relatório)\\
+\code{dRho} na matriz & da montagem anterior & da montagem atual & da montagem atual\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent O valor $\Delta x/4$ é o físico, mas as matrizes do mandyoc são 4 vezes maiores: é o mesmo fator 4 da seção~\ref{sec:disc}. O peso consistente com elas é $\Delta x$. Com \code{free_surface_stab = False} os resultados são iguais aos de antes: o continental\_rift difere em $1{,}3\times10^{-9}$, o mesmo que duas rodadas do código antigo. Com FSSA, o passo 0 não muda e o passo 1 muda: 7\% na velocidade máxima do vanKeken e 11\% no continental\_rift. O FSSA em 3D continua sem efeito nenhum (item 29 do relatório) e não foi mexido.
+
+\section{Crameri et al.\ (2012), caso 2, com o FSSA corrigido}\label{sec:crameri}
+
+\paragraph{Pedido.} O Victor pediu para rodar o exemplo do Crameri com a nova implementação do FSSA e verificar o soerguimento central do modelo ao longo do tempo. O caso 2 de Crameri et al.\ (2012) é uma pluma que sobe sob a litosfera e levanta a superfície livre. É um teste da superfície livre, e por isso do FSSA, porque usa um passo de tempo grande (\num{10}~mil anos) e uma camada de ar fraca.
+
+\paragraph{Caso.} O mesmo do exemplo \code{examples/Crameri2012_case2} do repositório:
+\begin{itemize}
+\item Caixa de $2800\times\SI{850}{km}$, com malha de $281\times169$ nós e 600 partículas por elemento (cerca de 28 milhões).
+\item Quatro materiais, de cima para baixo:
+  \begin{itemize}
+  \item ar ``\emph{sticky}'', com \SI{150}{km}, \SI{e19}{Pa.s} e densidade zero;
+  \item litosfera, com \SI{100}{km}, \SI{e23}{Pa.s} e \SI{3300}{kg/m^3};
+  \item manto, com \SI{e21}{Pa.s} e \SI{3300}{kg/m^3};
+  \item pluma: um círculo de \SI{50}{km} de raio com centro a \SI{300}{km} da base, com \SI{e20}{Pa.s} e \SI{3200}{kg/m^3}.
+  \end{itemize}
+\item A temperatura não entra: o empuxo vem só da densidade da pluma.
+\item Condições de contorno:
+  \begin{itemize}
+  \item topo e laterais com deslizamento livre;
+  \item base sem deslizamento, com o Winkler desligado.
+  \end{itemize}
+\item Parâmetros do solver:
+  \begin{itemize}
+  \item \code{free_surface_stab = True} e \code{theta_FSSA = 0.5};
+  \item $\Delta t$ fixo de \num{10}~mil anos, até \num{21}~milhões de anos (2100 passos);
+  \item solver direto e \code{denok = 1e-15}.
+  \end{itemize}
+\end{itemize}
+O \code{param.txt} é o do notebook do exemplo, com duas mudanças: \code{surface_particles_per_element = 100}, para a superfície ter boa resolução, e \code{print_step_files = False}.
+
+\paragraph{Código.} Usamos o binário compilado do \code{winkler} no commit \code{548dcf6}, que inclui a correção do FSSA da seção~\ref{sec:fssa}. A árvore estava limpa, mas o log mostra \code{v0.1.5.1-97-g402db9f-dirty}, porque o arquivo com a versão não foi recompilado. A rodada levou 3~h~51~min, em 8 processos MPI com \code{OMP_NUM_THREADS=1}, num Mac. Ela terminou sem erros: o Uzawa convergiu em 3 a 19 iterações por passo, 4,8 em média.
+
+\paragraph{Métrica.} Para cada saída (251 ao todo), tomamos o ponto mais alto da superfície rastreada (a interface ar/litosfera) menos a altura inicial da superfície ($z=\SI{-150}{km}$). É a mesma métrica do notebook \code{comparing_plot_max_surface.ipynb}. As curvas de referência (I2VES, StagYY e Underworld) são as do próprio exemplo, digitalizadas de Crameri et al.\ (2012).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/soerguimento.pdf}
+\caption{Soerguimento central máximo ao longo do tempo: mandyoc com o FSSA corrigido (vermelho) e os três códigos de referência. A curva do Underworld termina em \num{14,5}~milhões de anos, e as do I2VES e do StagYY em \num{20}~milhões de anos.}
+\label{fig:crameri_uplift}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Soerguimento máximo (m) em alguns instantes. As referências foram interpoladas linearmente nas curvas digitalizadas.}\label{tab:crameri}
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+Tempo (milhões de anos) & mandyoc & I2VES & StagYY & Underworld\\
+\midrule
+0,5 & 243 & 262 & 265 & 303\\
+1 & 272 & 292 & 308 & 336\\
+2 & 323 & 342 & 363 & 389\\
+5 & 477 & 501 & 520 & 543\\
+10 & 712 & 735 & 715 & 801\\
+14,5 & 823 & 830 & 798 & 898\\
+17,5 & 844 & 843 & 809 & ---\\
+20 & 839 & 834 & 804 & ---\\
+21 & 834 & --- & --- & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Diferença entre o mandyoc e cada referência, calculada em todas as saídas dentro do intervalo de tempo da referência. A última coluna dá, para comparar, a diferença média entre os próprios códigos de referência.}\label{tab:crameri_dif}
+\begin{tabularx}{\textwidth}{@{}l r r r Y@{}}
+\toprule
+Referência & média $|\Delta|$ (m) & RMS (m) & máx.\ $|\Delta|$ (m) & entre referências, média $|\Delta|$ (m)\\
+\midrule
+I2VES & 17 & 19 & 73 (em \num{0,02}~Ma) & I2VES--StagYY: 21\\
+StagYY & 26 & 29 & 45 (em \num{4,8}~Ma) & I2VES--Underworld: 55\\
+Underworld & 72 & 73 & 91 (em \num{8,8}~Ma) & StagYY--Underworld: 58\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Resultado.} O soerguimento tem três fases:
+\begin{itemize}
+\item uma subida rápida, de cerca de \SI{240}{m} nos primeiros \num{0,5}~milhão de anos, que é a resposta instantânea do fluxo viscoso ao empuxo da pluma;
+\item um crescimento quase linear até cerca de \SI{750}{m} em \num{11}~milhões de anos, enquanto a pluma sobe;
+\item um platô, com pico de \SI{844}{m} em \num{17,5}~milhões de anos e uma queda leve até \SI{834}{m} em \num{21}~milhões de anos, depois que a pluma se achata sob a litosfera (figura~\ref{fig:crameri_visc}).
+\end{itemize}
+O ponto mais alto fica sempre no centro do modelo, entre $x=\SI{1386}{km}$ e \SI{1400}{km}. O mandyoc fica 20 a \SI{25}{m} abaixo do I2VES até cerca de \num{10}~milhões de anos. Depois se aproxima dele, e a partir de \num{14}~milhões de anos as duas curvas praticamente coincidem, incluindo a forma do platô. A diferença média para o I2VES, \SI{17}{m}, é menor que a diferença entre o I2VES e o StagYY, \SI{21}{m}. A maior diferença (\SI{73}{m}) aparece só no primeiro passo, onde as curvas digitalizadas sobem quase na vertical. O Underworld fica acima de todos os outros desde o início, e por isso a diferença com ele é maior. Nenhuma das curvas oscila, como se espera de um FSSA com $\theta=0{,}5$ e $\Delta t$ grande.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figs/viscosidade.pdf}
+\caption{Viscosidade em 0, 5, 10 e \num{21}~milhões de anos, com a superfície rastreada em vermelho. A pluma (azul) sobe, encontra a litosfera (amarelo) e se espalha sob ela.}
+\label{fig:crameri_visc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/perfis.pdf}
+\caption{Perfis da superfície em relação à altura inicial. O domo central tem cerca de \SI{230}{km} de largura a meia altura no fim. Longe dele, a superfície afunda de 47 a \SI{62}{m}.}
+\label{fig:crameri_perfis}
+\end{figure}
+
+\paragraph{Uma observação: a altura média da superfície sobe.} Como o domínio é fechado e incompressível, a área sob a superfície deveria se conservar, e a altura média da superfície deveria ficar em zero. Ela sobe quase linearmente, cerca de \SI{1,4}{m} por milhão de anos: \SI{0,7}{m} em 1, \SI{6,2}{m} em 5, \SI{13,8}{m} em 10 e \SI{29,5}{m} em \num{21}~milhões de anos. Relativo à espessura abaixo do ar, isso é $4\times10^{-5}$. Deve vir do rastreamento da superfície ou da conservação de massa aproximada do Q1-P0, mas não investigamos. Esse desvio entra no soerguimento: medido em relação à altura média da superfície no mesmo instante, o valor final seria \SI{804}{m} em vez de \SI{834}{m}. Fica entre o I2VES e o StagYY de qualquer forma.
+
+\paragraph{O que não foi feito.} Não rodamos o mesmo caso com o FSSA antigo, cujo peso efetivo é 2,48 em vez de 0,5 (tabela~\ref{tab:fssa}), para comparar. Pelo efeito do peso, a superfície antiga deveria ficar mais rígida e subir menos, mas isso não foi medido.
+
+\paragraph{Arquivos.} Estão em \code{examples/Crameri2012_case2/run_new_fssa/}:
+\begin{itemize}
+\item entradas: \code{param.txt} e \code{interfaces.txt} (o binário e as saídas brutas, cerca de 1\,GB, não vão para o git);
+\item log da rodada: \code{run.log};
+\item scripts:
+  \begin{itemize}
+  \item \code{uplift.py}: calcula a série de soerguimento e as diferenças, e grava \code{uplift.json};
+  \item \code{plot_uplift.py}: desenha a figura~\ref{fig:crameri_uplift};
+  \item \code{figs_report.py}: desenha as figuras~\ref{fig:crameri_visc} e~\ref{fig:crameri_perfis}.
+  \end{itemize}
+\end{itemize}
+Para refazer, de dentro dessa pasta:
+\begin{lstlisting}[language=bash]
+python uplift.py .. uplift.json .
+python plot_uplift.py uplift.json uplift.png
+python figs_report.py . figs
+\end{lstlisting}
+
+\section{Questões abertas para a reunião e para o artigo}
+\begin{enumerate}
+\item \textbf{$p_0$ uniforme ou por nó?} O uniforme é a isostasia de verdade; por nó ``congela'' um desequilíbrio inicial. Vale ter as duas opções?
+\item \textbf{Deriva de $h$ com fluxo líquido.} Em extensão, entra mais do que sai, e a média de $h$ cresce, deslocando a pressão em $\Delta\rho\,g\,\bar h$. Com $\Delta\rho$ pequeno o efeito é pequeno; dá para referir $h$ à média.
+\item \textbf{Escolha de $\Delta\rho$.} Quanto a solução depende dele entre 0 e cerca de \SI{50}{kg/m^3}, e qual $\Delta t$ máximo cada valor tolera.
+\item \textbf{Temperatura do material que entra.} Hoje vem da condição térmica do fundo; precisa ser coerente com a adiabata.
+\item \textbf{3D e adimensional.} Ficam bloqueados por enquanto.
+\item \textbf{Referências dos testes.} Regerar depois do merge com o upstream e da correção do FSSA.
+\item \textbf{FSSA antigo no Crameri.} Rodar o caso 2 com o FSSA anterior a \code{76780fc}, para mostrar o efeito da correção, e investigar a subida da altura média da superfície (seção~\ref{sec:crameri}).
+\item \textbf{Artigo.} Um ``Crameri 2012 para a base'': comparar fundo fixo, fundo livre, Winkler cinemático e Winkler na matriz nos testes 1--3 e num rifte.
+\end{enumerate}
+
+\section*{Referências}
+\begin{itemize}[leftmargin=*,label={},itemsep=1pt]
+\footnotesize
+\item Crameri, F., Schmeling, H., Golabek, G. J., Duretz, T., Orendt, R., Buiter, S. J. H., May, D. A., Kaus, B. J. P., Gerya, T. V., \& Tackley, P. J. (2012). A comparison of numerical surface topography calculations in geodynamic modelling: an evaluation of the `sticky air' method. \emph{Geophysical Journal International}, 189, 38--54. \url{https://doi.org/10.1111/j.1365-246X.2012.05388.x}
+\item Gerya, T. (2019). \emph{Introduction to Numerical Geodynamic Modelling}, 2ª ed., seção 7.9. Cambridge University Press.
+\item Kaus, B. J. P., Mühlhaus, H., \& May, D. A. (2010). A stabilization algorithm for geodynamic numerical simulations with a free surface. \emph{Physics of the Earth and Planetary Interiors}, 181, 12--20.
+\item Lescoutre, R., Tugend, J., Brune, S., Masini, E., \& Manatschal, G. (2019). Thermal evolution of asymmetric hyperextended magma-poor rift systems: results from numerical modeling and Pyrenean field observations. \emph{Geochemistry, Geophysics, Geosystems}, 20(10), 4567--4587. \url{https://doi.org/10.1029/2019GC008600}
+\item Popov, A. A., \& Sobolev, S. V. (2008). SLIM3D: A tool for three-dimensional thermomechanical modeling of lithospheric deformation with elasto-visco-plastic rheology. \emph{Physics of the Earth and Planetary Interiors}, 171, 55--75.
+\item Williams, C. A., \& Richardson, R. M. (1991). A rheologically layered three-dimensional model of the San Andreas Fault in central and southern California. \emph{Journal of Geophysical Research: Solid Earth}, 96(B10), 16597--16623. \url{https://doi.org/10.1029/91JB01484}
+\item Branches: \url{https://github.com/geojobueno/mandyoc/tree/winkler_kin} \\ e \url{https://github.com/geojobueno/mandyoc/tree/sedimentation_parameters}.
+\end{itemize}
+
+\end{document}
