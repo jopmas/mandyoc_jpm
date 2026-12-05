@@ -108,6 +108,7 @@ extern double seg_per_ano;
 extern Vec Veloc;
 extern Vec Veloc_fut;
 extern Vec Veloc_0;
+PetscInt annulus_rotation_pinned();
 
 extern Vec local_V;
 
@@ -560,6 +561,9 @@ PetscErrorCode AssembleF_Veloc_2d(Vec F,DM veloc_da,DM drho_da,Vec FP){
 			else {
 			if (VVC[k][i].u==0){
 				ffp[k][i].u=VV[k][i].u;
+				// full annulus with free slip: the pinned node keeps its boundary value, 0, as after the solve
+				// (Veloc_0); VV there is -omega*r after the removal of the net rotation, which made a kink at the node
+				if (i==1 && k==0 && annulus_rotation_pinned()) ffp[k][i].u=0.0;
 			}
 			if (VVC[k][i].w==0){
 				ffp[k][i].w=VV[k][i].w;

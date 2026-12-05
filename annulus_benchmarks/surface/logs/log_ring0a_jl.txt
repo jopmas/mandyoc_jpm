@@ -1,0 +1,42 @@
+annulus: radii 5671 to 6371 km, 360 degrees (full ring, periodic, net rotation removed)
+mandyocjll: 4 MPI rank(s), mesh 1001 x 71, 20 particles per element
+surface: 2001 points, sp_mode = diffusion
+┌ Warning: Uzawa stopped before reaching the tolerance
+│   s.uzawa_residual = 4.1313986071456065e-15
+└ @ Mandyocjll ~/opt/mandyocjll/src/stokes.jl:289
+step 0: 17 nonlinear iterations, 195.9 s
+┌ Warning: Uzawa stopped before reaching the tolerance
+│   s.uzawa_residual = 6.723880011264857e-15
+└ @ Mandyocjll ~/opt/mandyocjll/src/stokes.jl:289
+step 1: t = 4991 yr, dt = 4991 yr, 12 nonlinear iterations, 1400000 particles (+0 -0)
+step 2: t = 9991 yr, dt = 5000 yr, 11 nonlinear iterations, 1400000 particles (+0 -0)
+step 3: t = 1.499e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 1400000 particles (+0 -0)
+step 4: t = 1.999e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 1400000 particles (+0 -0)
+Volume of magmatism created: 3.96128e+08 m2
+x_magma_high: 2032.223021
+z_magma_high: -91730.186988
+step 5: t = 2.499e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 1400000 particles (+0 -0)
+┌ Warning: Uzawa stopped before reaching the tolerance
+│   s.uzawa_residual = 9.515806080990277e-15
+└ @ Mandyocjll ~/opt/mandyocjll/src/stokes.jl:289
+┌ Warning: Uzawa stopped before reaching the tolerance
+│   s.uzawa_residual = 1.3797806423860972e-15
+└ @ Mandyocjll ~/opt/mandyocjll/src/stokes.jl:289
+┌ Warning: Uzawa stopped before reaching the tolerance
+│   s.uzawa_residual = 1.5619659107495507e-15
+└ @ Mandyocjll ~/opt/mandyocjll/src/stokes.jl:289
+┌ Warning: Uzawa stopped before reaching the tolerance
+│   s.uzawa_residual = 1.1312049856189006e-15
+└ @ Mandyocjll ~/opt/mandyocjll/src/stokes.jl:289
+step 6: t = 2.999e+04 yr, dt = 5000 yr, 30 nonlinear iterations, 1400000 particles (+0 -0)
+┌ Warning: Uzawa stopped before reaching the tolerance
+│   s.uzawa_residual = 1.142087345287535e-15
+└ @ Mandyocjll ~/opt/mandyocjll/src/stokes.jl:289
+step 7: t = 3.499e+04 yr, dt = 5000 yr, 13 nonlinear iterations, 1400000 particles (+0 -0)
+step 8: t = 3.999e+04 yr, dt = 5000 yr, 12 nonlinear iterations, 1400000 particles (+0 -0)
+step 9: t = 4.499e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 1400000 particles (+0 -0)
+Volume of magmatism created: 1.3701e+06 m2
+x_magma_high: 22011.543409
+z_magma_high: -91763.743663
+step 10: t = 4.999e+04 yr, dt = 5000 yr, 10 nonlinear iterations, 1400000 particles (+0 -0)
+done: 819.1 s, 0.30 s of them writing the outputs (3 times)

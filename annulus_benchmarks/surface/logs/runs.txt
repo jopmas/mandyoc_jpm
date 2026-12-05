@@ -32,3 +32,22 @@ ring_jl exit=0 wall=505 s
 fsa_jl exit=0 wall=528 s
 ring0ns_cpp exit=0 wall=286 s
 ring0_jl exit=0 wall=393 s
+# bug 35 (pinned node): diagnostics (lin, t2, nl, tight; the first ringnsnl pair before the fix, the second after), then the reruns with the fix, then the offset ring pair (ringa: --center 0.50033, ring0a: --center 0.00033)
+ringnslin_jl exit=0 wall=4 s
+ring0nslin_jl exit=0 wall=4 s
+ringnsnl_jl exit=0 wall=89 s
+ring0nsnl_jl exit=0 wall=91 s
+ringnsnl_tight 0
+ring0nsnl_tight 0
+ring0nst2_jl exit=0 wall=5 s
+ringnst2_jl exit=0 wall=5 s
+ringnsnl_jl exit=0 wall=77 s
+ring0nsnl_jl exit=0 wall=94 s
+ringns_jl exit=0 wall=286 s
+ring_jl exit=0 wall=480 s
+ringns_cpp exit=0 wall=522 s
+ring0ns_jl exit=0 wall=336 s
+ring0_jl exit=0 wall=425 s
+ring0ns_cpp exit=0 wall=457 s
+ringa_jl exit=0 wall=820 s
+ring0a_jl exit=0 wall=822 s

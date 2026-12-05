@@ -1,0 +1,6 @@
+step,field,max_diff,max_abs_or_relief
+0,log10 visc.,2.472e-08,2.500000e+01
+0,pressure,1.525e-09,2.099040e+10
+0,temperature,0.000e+00,1.548000e+03
+0,vx,6.443e-10,1.308221e-08
+0,vz,8.033e-10,3.961382e-09
