@@ -1,0 +1,31 @@
+\section{Magmatismo sem extração: C++ contra Julia}\label{sec:mag}
+
+O cenário é o da seção~\ref{sec:nl} (setor de 30°, ar pegajoso, crosta, litosfera e astenosfera, reologia 19, FSSA), com a litosfera afinada de 130 para \SI{40}{km} no centro, para que a astenosfera funda por descompressão. Com o solidus padrão do mandyoc ($T_s=\SI{1080}{\celsius}$ mais \SI{3.4}{\celsius/km}), a astenosfera funde entre cerca de 40 e \SI{73}{km} de profundidade, com $\Phi$ de até 0,14 no passo 0. \code{magmatism = on}, \code{magmatism_extraction = off} (a extração precisa da superfície, que não existe no anel). Os outros parâmetros e o passo de tempo fixo são os da seção~\ref{sec:nl}. São 20 passos, com 2 processos, no Mac mini. As entradas são geradas por \code{annulus_benchmarks/magmatism/make_inputs.py}.
+
+Para separar o que vem do anel do que vem do magmatismo em si, o mesmo caso rodou também em geometria cartesiana (o mesmo \code{param.txt} sem as linhas do anel). A tabela~\ref{tab:mag} mostra que os dois códigos se afastam igualmente nas duas geometrias.
+
+\begin{table}[H]
+\centering\small
+\caption{Maior diferença relativa entre C++ e Julia (\code{fssa_legacy = True}), no anel e no caso cartesiano equivalente.}\label{tab:mag}
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+ & \multicolumn{2}{c}{passo 0} & \multicolumn{2}{c}{passo 10} & \multicolumn{2}{c}{passo 20}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Campo & anel & cartesiano & anel & cartesiano & anel & cartesiano\\
+\midrule
+$\Phi$ & \num{3.9e-3} & \num{3.9e-3} & \num{2.6e-3} & \num{2.6e-3} & \num{2.5e-3} & \num{2.6e-3}\\
+depleção & \num{5.9e-4} & \num{5.9e-4} & \num{3.6e-4} & \num{3.5e-4} & \num{3.5e-4} & \num{3.5e-4}\\
+temperatura & \num{3.2e-6} & \num{3.2e-6} & \num{3.3e-6} & \num{3.3e-6} & \num{3.4e-6} & \num{4.0e-6}\\
+pressão & \num{2.4e-6} & \num{2.4e-6} & \num{2.4e-6} & \num{2.4e-6} & \num{3.3e-6} & \num{2.4e-6}\\
+$u$ & \num{7.9e-5} & \num{7.6e-5} & \num{5.3e-5} & \num{5.6e-5} & \num{5.8e-4} & \num{8.6e-4}\\
+$w$ & \num{6.8e-5} & \num{6.7e-5} & \num{5.5e-5} & \num{5.9e-5} & \num{7.6e-5} & \num{1.1e-4}\\
+viscosidade & \num{1.0e-4} & \num{1.1e-4} & \num{1.9e-5} & \num{1.6e-5} & \num{6.5e-3} & \num{3.0e-3}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Temperatura e pressão ficam no limite da saída ascii. A diferença em $\Phi$ ($3\times10^{-3}$) e o que ela propaga para a viscosidade (o fator de fusão de Lu \& Huismans) e para a velocidade ($10^{-4}$) são os mesmos no caso cartesiano, então não vêm do anel. A causa é o bug 22 do C++, que o Julia repete de propósito: a fusão de cada partícula é recalculada a cada chamada de \code{moveSwarm}, ou seja, a cada iteração não linear, e $\Phi$ depende do número de iterações. Basta uma iteração a mais ou a menos na rampa de viscosidade (\code{initial_dynamic_range}) para mudar $\Phi$ na terceira casa. O incremento $d\Phi$, que entra no calor latente, é uma diferença pequena calculada em precisão simples, e difere mais (de $10^{-2}$ a $10^{-1}$ nos passos com saída).
+
+Sem a rampa de viscosidade, a diferença no passo 0 sobe para 54\% em $\Phi$, nas duas geometrias. Com a velocidade inicial nula, a primeira medida de convergência do C++ é \code{Xi = nan} (bug 10), e o laço não linear do C++ para depois de uma iteração, enquanto o Julia faz 20. A fusão é calculada uma vez num código e 20 vezes no outro. É mais um efeito dos bugs 10 e 22 do que do anel. Com o FSSA corrigido do Julia (sem \code{fssa_legacy}), as diferenças chegam a 10--25\% na velocidade, como na seção~\ref{sec:nl}.
+
+\noindent\textbf{Conclusão:} o magmatismo sem extração funciona no anel e reproduz o C++ tão bem quanto no caso cartesiano. As diferenças restantes são do magmatismo dos dois códigos e não da geometria.

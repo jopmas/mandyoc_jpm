@@ -1,0 +1,56 @@
+\section{Benchmark de Hernlund \& Tackley (2008)}\label{sec:ht}
+
+Hernlund \& Tackley (2008, \url{https://doi.org/10.1016/j.pepi.2008.07.037}) compararam, com o StagYY, convecção numa casca esférica 3D com três aproximações 2D: o anel esférico, a geometria axissimétrica e o cilindro reescalado de van Keken (2001). São dez casos (tabelas 1 a 4 do artigo): aquecimento basal ou interno, viscosidade constante ou dependente da temperatura, $Ra=10^4$, $10^5$ e $10^6$. O anel do mandyoc é cilíndrico, então comparamos com as linhas ``Scaled cylindrical''. As linhas da casca 3D aparecem como referência.
+
+\subsection{Montagem}
+
+\begin{itemize}
+\item \textbf{Geometria.} A casca 3D do artigo tem $r_i=1{,}22\,D$ e $r_o=2{,}22\,D$. O cilindro reescalado mantém a espessura $D$ e iguala $r_o/r_i$ do cilindro a $(r_o/r_i)^2$ da esfera: $r_i=0{,}4327\,D$ e $r_o=1{,}4327\,D$. Anel completo (360°), periódico, com a rotação rígida removida a cada passo, como no artigo.
+\item \textbf{Equações.} Boussinesq, adimensionalizado por $D$, $\Delta T$ e $D^2/\kappa$. Deslizamento livre no topo e na base, $T'=0$ no topo. Aquecimento basal: $T'=1$ na base e $Ra=\rho_0\alpha g\Delta T D^3/(\kappa\eta_0)$. Aquecimento interno: base isolante e $H'=\rho H D^2/(k\Delta T)$ igual a 3,4, 6,6 e 14 (isoviscoso, $Ra=10^4$, $10^5$, $10^6$) ou 5 e 10 (viscosidade variável, $Ra=10^5$, $10^6$).
+\item \textbf{Viscosidade.} Constante, ou $\eta'=\exp[13{,}8156\,(0{,}5-T')]$, seis ordens de grandeza entre $T'=0$ e $T'=1$, com $Ra$ definido pela viscosidade em $T'=0{,}5$. No mandyoc é \code{rheology_model = 10} ($\eta=\eta_\text{ref}\,e^{-6{,}907755\,T/\SI{1000}{\celsius}}$) com $\Delta T=\SI{2000}{\celsius}$ e $\eta_\text{ref}=1000\,\eta(T'=0{,}5)$.
+\item \textbf{Dimensões.} As entradas são dimensionais: $D=\SI{2890}{km}$, $\Delta T=\SI{2000}{\celsius}$, $\rho=\SI{3300}{kg/m^3}$, $\alpha=\SI{3e-5}{K^{-1}}$, $\kappa=\SI{1e-6}{m^2/s}$, $g=\SI{10}{m/s^2}$, e $\eta_0$ e $H$ saem de $Ra$ e $H'$.
+\item \textbf{Resolução.} A do artigo: $256\times32$ elementos ($512\times64$ nos casos isoviscosos de $Ra=10^6$), 9 partículas por elemento, RK4, passo de tempo com metade do número de Courant (\code{sub_division_time_step = 0.2}).
+\item \textbf{Condição inicial.} Perfil condutivo (basal) ou um perfil aproximado de aquecimento interno, mais uma perturbação com os modos 4, 7 e 11 em $\theta$. O artigo não informa a perturbação que usou.
+\item \textbf{Diagnósticos.} Nu no topo ($-\partial T/\partial r$ médio vezes $r_o\ln(r_o/r_i)$, ou seja, o fluxo dividido pelo condutivo), $v_\text{rms}$ (média ponderada por $r$, sem a rotação rígida) e $\langle T\rangle$. Médias e variação pico a pico nos últimos 40\% de cada run.
+\end{itemize}
+
+Cada caso rodou nos dois códigos com 2 processos. Os casos de $Ra\le10^5$ rodaram no laptop, e os de $Ra=10^6$ e todas as continuações no Mac mini (M4 Pro). A máquina não muda a física: os tempos de parede destes runs não entram na comparação de desempenho (seção~\ref{sec:perf}). Seis casos não tinham chegado ao estado estatisticamente estacionário no tempo planejado. Eles foram continuados a partir do último campo de temperatura de cada código, que é o único estado que evolui aqui (um só material, viscosidade função de $T$). As séries completas, com as emendas, estão em \code{annulus_benchmarks/hernlund_tackley_2008/results/}.
+
+\begin{sidewaystable}
+\centering
+\caption{Médias no fim de cada run (pico a pico entre parênteses), adimensionais. Nu: no topo, casos A e B. $\langle T\rangle$: casos C e D. ``H\&T cil.'': cilindro reescalado do artigo; ``H\&T 3D'': casca esférica. $t$: duração do run, em $D^2/\kappa$.}\label{tab:ht}
+\resizebox{\textheight}{!}{\input{../annulus_benchmarks/hernlund_tackley_2008/results/table.tex}}
+\end{sidewaystable}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{../annulus_benchmarks/hernlund_tackley_2008/results/time_series.png}
+\caption{Séries temporais de Nu ou $\langle T\rangle$ (esquerda) e $v_\text{rms}$ (direita): C++ (contínua) e Julia (tracejada). Pontilhado: o cilindro reescalado do artigo. Linha cinza: início da janela das médias.}
+\label{fig:ht}
+\end{figure}
+
+\subsection{C++ contra Julia}
+
+Os dois códigos dão o mesmo resultado em todos os casos. Nos casos estacionários e periódicos (A4, A5, A6, C4, C5, C6), as curvas se sobrepõem até o fim, e as médias coincidem em três algarismos. Nos casos caóticos de viscosidade variável (B5, B6, D5, D6), as séries se separam depois de algum tempo, como se espera de um sistema caótico com passos de tempo diferentes (bug 11 do C++, seção~\ref{sec:lim}) e partículas sorteadas de formas diferentes. As médias continuam próximas: Nu de 5,14 e 5,19 no B5, 13,3 e 13,2 no B6; $\langle T\rangle$ de 0,623 nos dois no D5 e de 0,628 e 0,638 no D6. O $v_\text{rms}$ desses casos difere entre os códigos de 0 a 20\%, dentro da variação pico a pico de cada um. Nas continuações, cada código partiu do seu próprio campo de temperatura, então as duas séries são independentes do começo ao fim.
+
+\subsection{Comparação com o artigo}
+
+A tabela~\ref{tab:ht} compara as médias com o cilindro reescalado do artigo, que tem a mesma geometria. Os casos se dividem em três grupos.
+
+\textbf{Concordância} (diferença menor que a variação pico a pico do artigo ou de poucos por cento):
+\begin{itemize}
+\item \textbf{C5, C6, D5} (aquecimento interno): $\langle T\rangle$ de 0,371, 0,39 e 0,623, contra 0,384, 0,38 e 0,623; $v_\text{rms}$ de 76, 280 e 143, contra 77, 268 e 148.
+\item \textbf{A6} (basal, isoviscoso, $Ra=10^6$): Nu de 15,7 contra 14,4 (pico a pico de 5,5 no artigo) e $v_\text{rms}$ de 555 contra 613 (pico a pico de 460).
+\item \textbf{B5} (basal, $\eta(T)$, $Ra=10^5$): Nu de 5,1--5,2 contra 4,97, e $v_\text{rms}$ de 520--550 contra 495 (pico a pico de 200).
+\end{itemize}
+
+\textbf{Estados estacionários diferentes} (A4, C4, A5). Os três chegam a um estado estacionário, mas com Nu e $v_\text{rms}$ diferentes do artigo: em $Ra=10^4$, Nu fica 5\% abaixo e $v_\text{rms}$ 16--20\% abaixo. No A5, Nu é 9,1, contra 6,2, e a solução é estacionária, enquanto no artigo oscila (pico a pico de 2,1). Nesses regimes, a solução depende do número de células convectivas, que depende da perturbação inicial, e o artigo não informa nenhum dos dois. Não é possível separar esse efeito de um erro do modelo sem reproduzir a condição inicial do artigo.
+
+\textbf{Diferenças que persistem} (B6, D6, $\eta(T)$ com $Ra=10^6$). As duas séries são estatisticamente estacionárias nos últimos 40\%. As médias de janelas sucessivas (40--60\%, 60--80\%, 80--100\%) mudam menos que a oscilação. Mesmo assim, ficam longe do artigo, e em sentidos opostos. No B6, Nu de 13,2 contra 10,4 e $v_\text{rms}$ de 3200 contra 1850. No D6, $\langle T\rangle$ de 0,63 contra 0,69 e $v_\text{rms}$ de 400--480 contra 650. Nos dois casos, a viscosidade varia seis ordens de grandeza com $256\times32$ elementos. Aqui ela é levada das partículas aos elementos pela média harmônica, enquanto o StagYY usa volumes finitos com a viscosidade nos nós. A tampa fria e as camadas-limite ocupam poucos elementos. C++ e Julia concordam entre si, então a diferença vem da discretização comum aos dois e não da implementação do anel. Um teste com o dobro da resolução diria se ela diminui. Ele não foi feito, porque cada caso levaria um dia no Mac mini.
+
+\subsection{Correções que o benchmark revelou}
+
+\begin{itemize}
+\item \textbf{Passo de tempo no anel (C++ e Julia).} O passo de tempo usava $\Delta x$ no raio externo, ou $\Delta z$, conforme a componente da velocidade máxima. No anel, o elemento mais estreito é o arco no raio interno, cerca de 3 vezes menor que no raio externo nestes casos. Com o passo antigo, um estágio do RK4 levava partículas além dos 2 elementos fantasmas e o run parava. Agora o passo usa o menor entre o arco no raio interno e $\Delta z$, nos dois códigos.
+\item \textbf{Arredondamento no \code{Swarm2Mesh} (C++).} Uma partícula exatamente na aresta de um elemento dava coordenada local $r_x$ negativa da ordem do arredondamento (o log mostra \code{weird rx=-0.000000}), e o C++ parava com \code{weird rx}. No anel completo as partículas cruzam a fronteira periódica o tempo todo, e isso acontecia depois de alguns milhares de passos. A verificação agora aceita $10^{-12}$ e trunca para $[0,1]$, como o \code{get_rx} do \code{DMSwarm_move.cpp} já fazia.
+\end{itemize}

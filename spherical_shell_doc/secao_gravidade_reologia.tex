@@ -1,0 +1,9 @@
+\section{Gravidade e reologia}\label{sec:grav}
+
+\paragraph{Gravidade.} O modelo não calcula a gravidade a partir da distribuição de massa: $g$ é a constante \code{gravity_acceleration}, radial e apontando para o centro, sem variar com a profundidade e sem autogravitação. A força de corpo é a mesma do caso Cartesiano (\code{calc_drho} no C++, \code{calc_density_variation!} no Julia), na aproximação de Boussinesq:
+\begin{equation}
+f_r = g\,(\alpha\,\rho_0\,T-\rho),
+\end{equation}
+com $\rho$ das partículas (densidade de cada camada) e $\alpha\rho_0T$ o empuxo térmico. A diferença para o caso Cartesiano é só que ela entra na componente radial $w$ e é integrada com o peso $r/R$. Uma $g(r)$ para o manto inteiro seria uma extensão simples.
+
+\paragraph{Reologia nos testes.} Os testes da seção~\ref{sec:valjl} checam a geometria, não a reologia: viscosidade constante ($\eta=1$) nas soluções manufaturadas e no equilíbrio hidrostático, e $\eta=10^{3\sin i}$ (6 ordens de grandeza entre nós vizinhos) na rotação rígida. O exemplo, a comparação da seção~\ref{sec:cmp} e o desempenho usam \code{rheology_model = 0} (viscosidade constante, $\eta=\SI{5.97e23}{Pa.s}$, $Ra=10^5$). As reologias que o grupo usa (9 e 19) são testadas na seção~\ref{sec:nl}, e a viscosidade dependente da temperatura na seção~\ref{sec:ht}.

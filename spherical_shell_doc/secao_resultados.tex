@@ -1,0 +1,20 @@
+\section{Resultados no repositório}\label{sec:res}
+
+Os testes desta seção e das anteriores estão em \code{annulus_benchmarks/} do \code{mandyoc_jpm} (branch \code{spherical_shell}), com um \code{README.md} que explica como refazê-los. Ficam no git as entradas (ou os scripts que as geram), os scripts, os logs, as séries temporais e as tabelas (\code{.csv}, \code{.md}) e as figuras. As saídas brutas (\code{*.zarr} do Julia e \code{*_<passo>.txt} do C++) passam de alguns GB nos casos de Hernlund \& Tackley e ficam no \code{.gitignore}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Pasta & Conteúdo\\
+\midrule
+\code{hernlund_tackley_2008/} & Seção~\ref{sec:ht}: \code{make_case.py}, \code{run_case.sh}, \code{analyze.py}, \code{summarize.py}; séries temporais por caso e código, tabela e figura.\\
+\code{magmatism/} & Seção~\ref{sec:mag}: gerador das entradas, comparações no anel e no caso cartesiano, logs.\\
+\code{nonlinear_rheology/} & Seção~\ref{sec:nl}: entradas, comparações (FSSA padrão e legado), logs, figura.\\
+\code{cpp_vs_julia_ring/} & Seção~\ref{sec:cmp}: entradas, tabela de diferenças, figura, log do C++.\\
+\code{performance/} & Seção~\ref{sec:perf}: entradas, script, tempos de todas as rodadas, logs.\\
+\code{example_julia_400_steps/} & Exemplo de 400 passos: \code{param.txt}, série temporal de Nu, $v_\text{rms}$ e $\langle T\rangle$, figura.\\
+\code{compare_cpp_julia.py} & Maior diferença relativa entre as saídas dos dois códigos, por passo e campo.\\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -6,6 +6,7 @@ Reads RUNDIR/CASE/{cpp,jl}.csv (analyze.py) and writes OUTDIR/summary.csv, OUTDI
 OUTDIR/time_series.png. The paper values are the rows "Scaled cylindrical" (same geometry as here), with the
 3D spherical shell for reference. Averages and peak-to-peak ranges are over the last 40% of the run (t >= 0.6 t_final).
 """
+import csv
 import os
 import sys
 
@@ -58,10 +59,11 @@ def main(run, out):
                          mv, rv, pv, pvpp, v3d))
     hdr = ("case,setup,Ra,H,mesh,code,t_final,quantity,mean,pk_pk,Nu_vol,paper_scaled_cyl,paper_pk_pk,paper_3D,"
            "v_rms,v_rms_pk_pk,paper_v_rms,paper_v_rms_pk_pk,paper_v_rms_3D")
-    with open(f"{out}/summary.csv", "w") as f:
-        f.write(hdr + "\n")
+    with open(f"{out}/summary.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(hdr.split(","))
         for r in rows:
-            f.write(",".join(x if isinstance(x, str) else f"{x:.4g}" for x in r) + "\n")
+            w.writerow([x if isinstance(x, str) else f"{x:.4g}" for x in r])
     with open(f"{out}/summary.md", "w") as f:
         f.write("| case | setup | Ra | code | t_final | quantity | mandyoc (pk-pk) | paper scaled cyl. (pk-pk) | paper 3D "
                 "| v_rms mandyoc (pk-pk) | v_rms paper (pk-pk) | v_rms 3D |\n|" + "---|" * 12 + "\n")
