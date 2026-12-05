@@ -1,0 +1,1633 @@
+           __  __              _   _   _____   __     __   ____     _____ 
+          |  \/  |     /\     | \ | | |  __ \  \ \   / /  / __ \   / ____|
+          | \  / |    /  \    |  \| | | |  | |  \ \_/ /  | |  | | | |     
+          | |\/| |   / /\ \   | . ` | | |  | |   \   /   | |  | | | |     
+          | |  | |  / ____ \  | |\  | | |__| |    | |    | |__| | | |____ 
+          |_|  |_| /_/    \_\ |_| \_| |_____/     |_|     \____/   \_____|
+                                                                          
+===================================================================================
+=   MANDYOC: MANtle DYnamics simulatOr Code.
+===================================================================================
+*** Git version: v0.1.5.1-75-gf3bfcef ***
+
+Mesh size:   335 71
+Domain size  3335847.799337 700000.000000
+
+Layers:
+            0         1         2         3         4 
+  Geoq: 1.000e+00 1.000e+00 1.000e+00 1.000e+00 1.000e+00 
+   Rho: 3.378e+03 3.354e+03 2.800e+03 2.700e+03 1.000e+00 
+     H: 0.000e+00 9.000e-12 2.857e-10 9.259e-10 0.000e+00 
+     A: 1.393e-14 2.417e-15 8.574e-28 8.574e-28 1.000e-18 
+     n:  3.000000  3.500000  4.000000  4.000000  1.000000 
+     Q: 4.290e+05 5.400e+05 2.220e+05 2.220e+05 0.000e+00 
+     V: 1.500e-05 2.500e-05 0.000e+00 0.000e+00 0.000e+00 
+w_seed: -1.000000 -1.000000 -1.000000 -1.000000 -1.000000 
+ c_min: 4.000e+06 4.000e+06 4.000e+06 4.000e+06 4.000e+06 
+ c_max: 2.000e+07 2.000e+07 2.000e+07 2.000e+07 2.000e+07 
+ f_min: 2.000e+00 2.000e+00 2.000e+00 2.000e+00 2.000e+00 
+ f_max: 1.500e+01 1.500e+01 1.500e+01 1.500e+01 1.500e+01 
+     k: 1.000e-06 1.000e-06 1.000e-06 1.000e-06 1.000e-06 
+
+Using default strain softening parameters from Salazar-Mora et al. (2018)
+
+Multiple sediment layer
+0.000000 Myr, sediment_layer = 3 (initial active sediment layer)
+
+
+Number of seed layers: 0
+
+sp_mode = "diffusion"
+
+sp_d_c = 1.000e+00 (custom)
+
+
+Annulus: radii 5671 to 6371 km, 30 degrees
+temperature (creation): 0.022589 s
+Velocity field (creation): 0.384726 s
+
+Swarm (creating)
+particles per element in x:  5
+particles per element in z:  4
+total particles per element: 20
+
+DM Object: 1 MPI process
+  type: swarm
+DM_0x750151e300_4 in 2 dimensions:
+  Number of particles per rank: 467600
+Swarm: done
+
+Surface Processes Swarm (creating)
+DM Object: surface 1 MPI process
+  type: swarm
+surface in 2 dimensions:
+  Number of particles per rank: 669
+Surface Processes Swarm: done
+
+
+Viscosity range: 3.16e+21 3.16e+21
+
+
+Solving Stokes system:
+  Velocity field (building): 0.379137 s
+    Velocity field (solution): 0.413383 s
+      Xi = nan 0
+
+
+
+Viscosity range: 3.16e+21 3.16e+21
+
+
+Solving Stokes system:
+  Velocity field (building): 0.233222 s
+    Velocity field (solution): 0.161000 s
+      Xi = 1.81889e-05 0
+
+  Velocity field (building): 0.225235 s
+    Velocity field (solution): 0.119835 s
+      Xi = 5.19402e-07 1
+
+  Velocity field (building): 0.236754 s
+    Velocity field (solution): 0.141907 s
+      Xi = 1.74222e-07 2
+
+  Velocity field (building): 0.241601 s
+    Velocity field (solution): 0.106271 s
+      Xi = 1.20403e-08 3
+
+
+
+Viscosity range: 3.16e+20 3.16e+22
+
+
+Solving Stokes system:
+  Velocity field (building): 0.232341 s
+    Velocity field (solution): 0.327797 s
+      Xi = 0.0212279 0
+
+  Velocity field (building): 0.214371 s
+    Velocity field (solution): 0.281158 s
+      Xi = 0.000418616 1
+
+  Velocity field (building): 0.225555 s
+    Velocity field (solution): 0.182657 s
+      Xi = 1.26052e-05 2
+
+  Velocity field (building): 0.219425 s
+    Velocity field (solution): 0.149488 s
+      Xi = 3.91434e-07 3
+
+  Velocity field (building): 0.212667 s
+    Velocity field (solution): 0.109868 s
+      Xi = 2.16838e-08 4
+
+
+
+Viscosity range: 3.16e+19 3.16e+23
+
+
+Solving Stokes system:
+  Velocity field (building): 0.228396 s
+    Velocity field (solution): 0.621194 s
+      Xi = 0.172598 0
+
+  Velocity field (building): 0.254662 s
+    Velocity field (solution): 0.424209 s
+      Xi = 0.000514166 1
+
+  Velocity field (building): 0.228980 s
+    Velocity field (solution): 0.357281 s
+      Xi = 7.24342e-05 2
+
+  Velocity field (building): 0.230556 s
+    Velocity field (solution): 0.277801 s
+      Xi = 1.42967e-05 3
+
+  Velocity field (building): 0.246030 s
+    Velocity field (solution): 0.217736 s
+      Xi = 3.07989e-06 4
+
+  Velocity field (building): 0.237792 s
+    Velocity field (solution): 0.200319 s
+      Xi = 6.6383e-07 5
+
+  Velocity field (building): 0.237061 s
+    Velocity field (solution): 0.187090 s
+      Xi = 1.51231e-07 6
+
+  Velocity field (building): 0.227357 s
+    Velocity field (solution): 0.115939 s
+      Xi = 3.50338e-08 7
+
+
+
+Viscosity range: 3.16e+18 3.16e+24
+
+
+Solving Stokes system:
+  Velocity field (building): 0.220735 s
+    Velocity field (solution): 1.247671 s
+      Xi = 0.123493 0
+
+  Velocity field (building): 0.233909 s
+    Velocity field (solution): 1.105785 s
+      Xi = 0.00165793 1
+
+  Velocity field (building): 0.246295 s
+    Velocity field (solution): 1.141771 s
+      Xi = 0.000490016 2
+
+  Velocity field (building): 0.238804 s
+    Velocity field (solution): 0.869051 s
+      Xi = 0.000174504 3
+
+  Velocity field (building): 0.242355 s
+    Velocity field (solution): 0.839431 s
+      Xi = 7.21405e-05 4
+
+  Velocity field (building): 0.263706 s
+    Velocity field (solution): 0.810117 s
+      Xi = 3.21426e-05 5
+
+  Velocity field (building): 0.246811 s
+    Velocity field (solution): 0.765014 s
+      Xi = 1.42808e-05 6
+
+  Velocity field (building): 0.245583 s
+    Velocity field (solution): 0.737319 s
+      Xi = 6.38413e-06 7
+
+  Velocity field (building): 0.246621 s
+    Velocity field (solution): 0.653588 s
+      Xi = 2.8802e-06 8
+
+  Velocity field (building): 0.260426 s
+    Velocity field (solution): 0.583831 s
+      Xi = 1.31168e-06 9
+
+  Velocity field (building): 0.247107 s
+    Velocity field (solution): 0.621234 s
+      Xi = 6.07502e-07 10
+
+  Velocity field (building): 0.257065 s
+    Velocity field (solution): 0.515042 s
+      Xi = 2.82129e-07 11
+
+  Velocity field (building): 0.248931 s
+    Velocity field (solution): 0.424567 s
+      Xi = 1.34456e-07 12
+
+  Velocity field (building): 0.240288 s
+    Velocity field (solution): 0.402728 s
+      Xi = 6.59547e-08 13
+
+
+
+Viscosity range: 1e+18 1e+25
+
+
+Solving Stokes system:
+  Velocity field (building): 0.275046 s
+    Velocity field (solution): 1.500109 s
+      Xi = 0.075163 0
+
+  Velocity field (building): 0.231323 s
+    Velocity field (solution): 1.479649 s
+      Xi = 0.00163163 1
+
+  Velocity field (building): 0.242332 s
+    Velocity field (solution): 1.441997 s
+      Xi = 0.00104658 2
+
+  Velocity field (building): 0.241551 s
+    Velocity field (solution): 1.396770 s
+      Xi = 0.00049903 3
+
+  Velocity field (building): 0.263738 s
+    Velocity field (solution): 1.363014 s
+      Xi = 0.00022709 4
+
+  Velocity field (building): 0.231580 s
+    Velocity field (solution): 1.196985 s
+      Xi = 0.000101401 5
+
+  Velocity field (building): 0.242002 s
+    Velocity field (solution): 1.138070 s
+      Xi = 4.5554e-05 6
+
+  Velocity field (building): 0.243402 s
+    Velocity field (solution): 1.099894 s
+      Xi = 2.05543e-05 7
+
+  Velocity field (building): 0.252560 s
+    Velocity field (solution): 1.091216 s
+      Xi = 9.32335e-06 8
+
+  Velocity field (building): 0.260655 s
+    Velocity field (solution): 1.247124 s
+      Xi = 4.26633e-06 9
+
+  Velocity field (building): 0.261492 s
+    Velocity field (solution): 1.123853 s
+      Xi = 1.98182e-06 10
+
+  Velocity field (building): 0.358145 s
+    Velocity field (solution): 1.239403 s
+      Xi = 9.60455e-07 11
+
+  Velocity field (building): 0.454298 s
+    Velocity field (solution): 1.343869 s
+      Xi = 4.69537e-07 12
+
+  Velocity field (building): 0.427040 s
+    Velocity field (solution): 1.210428 s
+      Xi = 2.42195e-07 13
+
+  Velocity field (building): 0.434125 s
+    Velocity field (solution): 1.213620 s
+      Xi = 1.38168e-07 14
+
+  Velocity field (building): 0.429900 s
+    Velocity field (solution): 1.186540 s
+      Xi = 8.9214e-08 15
+
+Solution of the pressure and velocity fields: done
+
+Writing output files:
+velocity (writing): 0.151881 s
+bc_velocity (writing): 0.140261 s
+temperature (writing): 0.089722 s
+pressure (writing): 0.083597 s
+viscosity (writing): 0.090689 s
+density (writing): 0.109513 s
+heat (writing): 0.080179 s
+strain (writing): 0.071668 s
+strain_rate (writing): 0.077650 s
+X_depletion (writing): 0.084622 s
+Phi (writing): 0.105220 s
+dPhi (writing): 0.086683 s
+
+
+step = 1, time = 2.78e+03 yr, dt = 2.78e+03 yr
+Thermal (building): 0.107505 s
+Thermal (solution): 0.004736 s
+
+Solving Stokes system:
+  Velocity field (building): 0.418312 s
+    Velocity field (solution): 2.380386 s
+      Xi = 0.0227194 0
+
+  Velocity field (building): 0.307098 s
+    Velocity field (solution): 1.998415 s
+      Xi = 0.00297475 1
+
+  Velocity field (building): 0.332443 s
+    Velocity field (solution): 1.946767 s
+      Xi = 0.000363612 2
+
+  Velocity field (building): 0.316387 s
+    Velocity field (solution): 1.569203 s
+      Xi = 6.5777e-05 3
+
+  Velocity field (building): 0.307861 s
+    Velocity field (solution): 1.704359 s
+      Xi = 1.69107e-05 4
+
+  Velocity field (building): 0.301599 s
+    Velocity field (solution): 1.510197 s
+      Xi = 5.95421e-06 5
+
+  Velocity field (building): 0.302838 s
+    Velocity field (solution): 1.495698 s
+      Xi = 2.68388e-06 6
+
+  Velocity field (building): 0.327541 s
+    Velocity field (solution): 1.339422 s
+      Xi = 1.36848e-06 7
+
+  Velocity field (building): 0.306655 s
+    Velocity field (solution): 1.220549 s
+      Xi = 7.10359e-07 8
+
+  Velocity field (building): 0.303207 s
+    Velocity field (solution): 1.156186 s
+      Xi = 3.50806e-07 9
+
+  Velocity field (building): 0.322421 s
+    Velocity field (solution): 0.868620 s
+      Xi = 1.64867e-07 10
+
+  Velocity field (building): 0.271945 s
+    Velocity field (solution): 0.836488 s
+      Xi = 6.71548e-08 11
+
+Swarm advection: done
+
+
+
+step = 2, time = 7.78e+03 yr, dt = 5e+03 yr
+Thermal (building): 0.070065 s
+Thermal (solution): 0.002306 s
+
+Solving Stokes system:
+  Velocity field (building): 0.354781 s
+    Velocity field (solution): 2.261226 s
+      Xi = 0.00653077 0
+
+  Velocity field (building): 0.340912 s
+    Velocity field (solution): 2.322067 s
+      Xi = 0.000921359 1
+
+  Velocity field (building): 0.349771 s
+    Velocity field (solution): 2.088384 s
+      Xi = 0.000140333 2
+
+  Velocity field (building): 0.357089 s
+    Velocity field (solution): 1.984144 s
+      Xi = 2.9825e-05 3
+
+  Velocity field (building): 0.320678 s
+    Velocity field (solution): 1.558688 s
+      Xi = 7.90657e-06 4
+
+  Velocity field (building): 0.348998 s
+    Velocity field (solution): 1.316365 s
+      Xi = 2.49189e-06 5
+
+  Velocity field (building): 0.289634 s
+    Velocity field (solution): 1.212731 s
+      Xi = 8.90964e-07 6
+
+  Velocity field (building): 0.311707 s
+    Velocity field (solution): 1.126978 s
+      Xi = 3.71459e-07 7
+
+  Velocity field (building): 0.335551 s
+    Velocity field (solution): 0.949344 s
+      Xi = 1.6104e-07 8
+
+  Velocity field (building): 0.330915 s
+    Velocity field (solution): 0.787566 s
+      Xi = 6.11957e-08 9
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 3, time = 1.28e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.071962 s
+Thermal (solution): 0.003522 s
+
+Solving Stokes system:
+  Velocity field (building): 0.343216 s
+    Velocity field (solution): 2.240689 s
+      Xi = 0.00134512 0
+
+  Velocity field (building): 0.388991 s
+    Velocity field (solution): 2.209537 s
+      Xi = 0.000184304 1
+
+  Velocity field (building): 0.329679 s
+    Velocity field (solution): 1.567124 s
+      Xi = 3.89613e-05 2
+
+  Velocity field (building): 0.352564 s
+    Velocity field (solution): 1.382941 s
+      Xi = 1.05812e-05 3
+
+  Velocity field (building): 0.315219 s
+    Velocity field (solution): 1.200228 s
+      Xi = 3.34078e-06 4
+
+  Velocity field (building): 0.318569 s
+    Velocity field (solution): 1.273729 s
+      Xi = 1.1623e-06 5
+
+  Velocity field (building): 0.350024 s
+    Velocity field (solution): 0.954394 s
+      Xi = 3.95719e-07 6
+
+  Velocity field (building): 0.319367 s
+    Velocity field (solution): 0.930704 s
+      Xi = 1.75592e-07 7
+
+  Velocity field (building): 0.323443 s
+    Velocity field (solution): 0.768523 s
+      Xi = 7.2801e-08 8
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 4, time = 1.78e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.102350 s
+Thermal (solution): 0.003921 s
+
+Solving Stokes system:
+  Velocity field (building): 0.430495 s
+    Velocity field (solution): 2.528710 s
+      Xi = 0.00101359 0
+
+  Velocity field (building): 0.323484 s
+    Velocity field (solution): 2.065802 s
+      Xi = 5.58452e-05 1
+
+  Velocity field (building): 0.428836 s
+    Velocity field (solution): 1.821075 s
+      Xi = 1.45098e-05 2
+
+  Velocity field (building): 0.306882 s
+    Velocity field (solution): 1.099903 s
+      Xi = 4.65056e-06 3
+
+  Velocity field (building): 0.278544 s
+    Velocity field (solution): 0.987885 s
+      Xi = 1.63025e-06 4
+
+  Velocity field (building): 0.296989 s
+    Velocity field (solution): 0.782006 s
+      Xi = 6.02654e-07 5
+
+  Velocity field (building): 0.322208 s
+    Velocity field (solution): 0.751947 s
+      Xi = 2.44291e-07 6
+
+  Velocity field (building): 0.286755 s
+    Velocity field (solution): 0.565446 s
+      Xi = 9.28448e-08 7
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 5, time = 2.28e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.072922 s
+Thermal (solution): 0.002782 s
+
+Solving Stokes system:
+  Velocity field (building): 0.305532 s
+    Velocity field (solution): 1.839532 s
+      Xi = 0.00110427 0
+
+  Velocity field (building): 0.382027 s
+    Velocity field (solution): 2.288798 s
+      Xi = 3.25916e-05 1
+
+  Velocity field (building): 0.309635 s
+    Velocity field (solution): 1.371192 s
+      Xi = 8.70598e-06 2
+
+  Velocity field (building): 0.270721 s
+    Velocity field (solution): 1.030745 s
+      Xi = 2.91558e-06 3
+
+  Velocity field (building): 0.303397 s
+    Velocity field (solution): 1.027696 s
+      Xi = 1.05289e-06 4
+
+  Velocity field (building): 0.327824 s
+    Velocity field (solution): 0.820651 s
+      Xi = 3.95858e-07 5
+
+  Velocity field (building): 0.284534 s
+    Velocity field (solution): 0.627426 s
+      Xi = 1.59989e-07 6
+
+  Velocity field (building): 0.299835 s
+    Velocity field (solution): 0.515590 s
+      Xi = 6.98847e-08 7
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+Volume of magmatism created: 4.57467e+08 m2
+x,z: 1668917.858994 -87758.164190x_magma_high: 1668917.858994
+z_magma_high: -87758.164190
+
+Writing output files:
+temperature (writing): 0.092434 s
+viscosity (writing): 0.109663 s
+density (writing): 0.082967 s
+heat (writing): 0.090291 s
+strain (writing): 0.095534 s
+strain_rate (writing): 0.091193 s
+X_depletion (writing): 0.076177 s
+Phi (writing): 0.100081 s
+dPhi (writing): 0.107050 s
+velocity (writing): 0.190327 s
+pressure (writing): 0.076012 s
+
+
+step = 6, time = 2.78e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.066688 s
+Thermal (solution): 0.002238 s
+
+Solving Stokes system:
+  Velocity field (building): 0.358010 s
+    Velocity field (solution): 2.212838 s
+      Xi = 0.906671 0
+
+  Velocity field (building): 0.173981 s
+    Velocity field (solution): 1.241072 s
+      Xi = 0.105143 1
+
+  Velocity field (building): 0.180445 s
+    Velocity field (solution): 1.295797 s
+      Xi = 0.0149735 2
+
+  Velocity field (building): 0.179108 s
+    Velocity field (solution): 1.200987 s
+      Xi = 0.0030414 3
+
+  Velocity field (building): 0.176577 s
+    Velocity field (solution): 3.478045 s
+      Xi = 0.00158913 4
+
+  Velocity field (building): 0.172588 s
+    Velocity field (solution): 4.229210 s
+      Xi = 0.000807574 5
+
+  Velocity field (building): 0.171825 s
+    Velocity field (solution): 1.105618 s
+      Xi = 0.000435144 6
+
+  Velocity field (building): 0.172380 s
+    Velocity field (solution): 3.843014 s
+      Xi = 0.00021635 7
+
+  Velocity field (building): 0.172452 s
+    Velocity field (solution): 3.950834 s
+      Xi = 0.000113781 8
+
+  Velocity field (building): 0.172967 s
+    Velocity field (solution): 3.804934 s
+      Xi = 6.31543e-05 9
+
+  Velocity field (building): 0.171259 s
+    Velocity field (solution): 2.395575 s
+      Xi = 3.761e-05 10
+
+  Velocity field (building): 0.177624 s
+    Velocity field (solution): 0.942877 s
+      Xi = 2.11728e-05 11
+
+  Velocity field (building): 0.173517 s
+    Velocity field (solution): 1.047358 s
+      Xi = 1.22233e-05 12
+
+  Velocity field (building): 0.171328 s
+    Velocity field (solution): 3.169283 s
+      Xi = 7.32951e-06 13
+
+  Velocity field (building): 0.175083 s
+    Velocity field (solution): 2.335257 s
+      Xi = 4.69504e-06 14
+
+  Velocity field (building): 0.173449 s
+    Velocity field (solution): 1.959948 s
+      Xi = 3.20396e-06 15
+
+  Velocity field (building): 0.171495 s
+    Velocity field (solution): 2.055652 s
+      Xi = 2.33237e-06 16
+
+  Velocity field (building): 0.177892 s
+    Velocity field (solution): 1.361692 s
+      Xi = 1.72923e-06 17
+
+  Velocity field (building): 0.172794 s
+    Velocity field (solution): 2.061286 s
+      Xi = 1.34875e-06 18
+
+  Velocity field (building): 0.171044 s
+    Velocity field (solution): 0.565108 s
+      Xi = 1.05378e-06 19
+
+  Velocity field (building): 0.154758 s
+    Velocity field (solution): 0.537021 s
+      Xi = 8.38475e-07 20
+
+  Velocity field (building): 0.183085 s
+    Velocity field (solution): 0.537695 s
+      Xi = 6.7004e-07 21
+
+  Velocity field (building): 0.151199 s
+    Velocity field (solution): 0.544271 s
+      Xi = 5.40174e-07 22
+
+  Velocity field (building): 0.152138 s
+    Velocity field (solution): 0.357456 s
+      Xi = 4.42688e-07 23
+
+  Velocity field (building): 0.150687 s
+    Velocity field (solution): 0.458154 s
+      Xi = 3.62135e-07 24
+
+  Velocity field (building): 0.147344 s
+    Velocity field (solution): 0.338880 s
+      Xi = 2.99978e-07 25
+
+  Velocity field (building): 0.153058 s
+    Velocity field (solution): 0.387045 s
+      Xi = 2.43001e-07 26
+
+  Velocity field (building): 0.148498 s
+    Velocity field (solution): 0.354784 s
+      Xi = 1.97464e-07 27
+
+  Velocity field (building): 0.153858 s
+    Velocity field (solution): 0.361821 s
+      Xi = 1.61986e-07 28
+
+  Velocity field (building): 0.150473 s
+    Velocity field (solution): 0.341605 s
+      Xi = 1.33339e-07 29
+
+  Velocity field (building): 0.149693 s
+    Velocity field (solution): 0.384025 s
+      Xi = 1.11144e-07 30
+
+  Velocity field (building): 0.154812 s
+    Velocity field (solution): 0.206304 s
+      Xi = 8.60507e-08 31
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 7, time = 2.99e+04 yr, dt = 2.1e+03 yr
+Thermal (building): 0.029379 s
+Thermal (solution): 0.001961 s
+
+Solving Stokes system:
+  Velocity field (building): 0.152128 s
+    Velocity field (solution): 3.523838 s
+      Xi = 1.31953 0
+
+  Velocity field (building): 0.152096 s
+    Velocity field (solution): 1.006733 s
+      Xi = 0.00882381 1
+
+  Velocity field (building): 0.151991 s
+    Velocity field (solution): 0.950919 s
+      Xi = 0.00134855 2
+
+  Velocity field (building): 0.152067 s
+    Velocity field (solution): 0.892468 s
+      Xi = 0.000200603 3
+
+  Velocity field (building): 0.152937 s
+    Velocity field (solution): 0.776037 s
+      Xi = 2.05096e-05 4
+
+  Velocity field (building): 0.152486 s
+    Velocity field (solution): 0.709262 s
+      Xi = 2.99375e-05 5
+
+  Velocity field (building): 0.150846 s
+    Velocity field (solution): 0.677282 s
+      Xi = 7.19426e-05 6
+
+  Velocity field (building): 0.152237 s
+    Velocity field (solution): 0.670441 s
+      Xi = 0.000103004 7
+
+  Velocity field (building): 0.151773 s
+    Velocity field (solution): 0.652490 s
+      Xi = 9.96374e-05 8
+
+  Velocity field (building): 0.153284 s
+    Velocity field (solution): 0.677363 s
+      Xi = 7.86526e-05 9
+
+  Velocity field (building): 0.152668 s
+    Velocity field (solution): 0.623833 s
+      Xi = 5.64109e-05 10
+
+  Velocity field (building): 0.151941 s
+    Velocity field (solution): 0.646086 s
+      Xi = 3.81856e-05 11
+
+  Velocity field (building): 0.152231 s
+    Velocity field (solution): 0.609520 s
+      Xi = 2.47049e-05 12
+
+  Velocity field (building): 0.152190 s
+    Velocity field (solution): 0.601679 s
+      Xi = 1.5373e-05 13
+
+  Velocity field (building): 0.152779 s
+    Velocity field (solution): 0.578722 s
+      Xi = 9.18812e-06 14
+
+  Velocity field (building): 0.151950 s
+    Velocity field (solution): 0.523474 s
+      Xi = 5.27536e-06 15
+
+  Velocity field (building): 0.152029 s
+    Velocity field (solution): 0.492463 s
+      Xi = 2.90002e-06 16
+
+  Velocity field (building): 0.151489 s
+    Velocity field (solution): 0.444539 s
+      Xi = 1.51203e-06 17
+
+  Velocity field (building): 0.151396 s
+    Velocity field (solution): 0.389326 s
+      Xi = 7.59635e-07 18
+
+  Velocity field (building): 0.152368 s
+    Velocity field (solution): 0.339909 s
+      Xi = 3.81517e-07 19
+
+  Velocity field (building): 0.152468 s
+    Velocity field (solution): 0.306688 s
+      Xi = 1.85407e-07 20
+
+  Velocity field (building): 0.151803 s
+    Velocity field (solution): 0.278546 s
+      Xi = 9.36242e-08 21
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 8, time = 3.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.030136 s
+Thermal (solution): 0.001952 s
+
+Solving Stokes system:
+  Velocity field (building): 0.152777 s
+    Velocity field (solution): 0.897118 s
+      Xi = 0.00291337 0
+
+  Velocity field (building): 0.151323 s
+    Velocity field (solution): 0.893524 s
+      Xi = 0.000158818 1
+
+  Velocity field (building): 0.152806 s
+    Velocity field (solution): 0.651405 s
+      Xi = 2.97633e-05 2
+
+  Velocity field (building): 0.151521 s
+    Velocity field (solution): 0.575580 s
+      Xi = 6.12688e-06 3
+
+  Velocity field (building): 0.151911 s
+    Velocity field (solution): 0.434522 s
+      Xi = 1.41986e-06 4
+
+  Velocity field (building): 0.154425 s
+    Velocity field (solution): 0.357115 s
+      Xi = 3.46173e-07 5
+
+  Velocity field (building): 0.151204 s
+    Velocity field (solution): 0.267835 s
+      Xi = 7.89292e-08 6
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 9, time = 3.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029517 s
+Thermal (solution): 0.001874 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147851 s
+    Velocity field (solution): 0.811953 s
+      Xi = 0.00208327 0
+
+  Velocity field (building): 0.148039 s
+    Velocity field (solution): 0.784483 s
+      Xi = 0.000232928 1
+
+  Velocity field (building): 0.147511 s
+    Velocity field (solution): 0.573074 s
+      Xi = 5.03024e-05 2
+
+  Velocity field (building): 0.149097 s
+    Velocity field (solution): 0.493519 s
+      Xi = 1.25303e-05 3
+
+  Velocity field (building): 0.148494 s
+    Velocity field (solution): 0.426394 s
+      Xi = 3.44819e-06 4
+
+  Velocity field (building): 0.147934 s
+    Velocity field (solution): 0.334083 s
+      Xi = 9.81975e-07 5
+
+  Velocity field (building): 0.148009 s
+    Velocity field (solution): 0.277107 s
+      Xi = 2.74599e-07 6
+
+  Velocity field (building): 0.147661 s
+    Velocity field (solution): 0.204316 s
+      Xi = 1.08764e-07 7
+
+  Velocity field (building): 0.147677 s
+    Velocity field (solution): 0.174760 s
+      Xi = 3.34361e-08 8
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 10, time = 4.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029319 s
+Thermal (solution): 0.001874 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147318 s
+    Velocity field (solution): 0.773335 s
+      Xi = 0.00195109 0
+
+  Velocity field (building): 0.147345 s
+    Velocity field (solution): 0.759395 s
+      Xi = 0.000158398 1
+
+  Velocity field (building): 0.150879 s
+    Velocity field (solution): 0.568537 s
+      Xi = 4.01345e-05 2
+
+  Velocity field (building): 0.147819 s
+    Velocity field (solution): 0.487356 s
+      Xi = 1.19088e-05 3
+
+  Velocity field (building): 0.147267 s
+    Velocity field (solution): 0.399334 s
+      Xi = 3.92064e-06 4
+
+  Velocity field (building): 0.148466 s
+    Velocity field (solution): 0.355113 s
+      Xi = 1.3378e-06 5
+
+  Velocity field (building): 0.145742 s
+    Velocity field (solution): 0.293008 s
+      Xi = 4.70084e-07 6
+
+  Velocity field (building): 0.148701 s
+    Velocity field (solution): 0.237501 s
+      Xi = 2.03527e-07 7
+
+  Velocity field (building): 0.147061 s
+    Velocity field (solution): 0.203492 s
+      Xi = 7.16327e-08 8
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+Volume of magmatism created: 2.68698e+06 m2
+x,z: 1646906.620034 -90409.126864x_magma_high: 1646906.620034
+z_magma_high: -90409.126864
+
+Writing output files:
+temperature (writing): 0.038921 s
+viscosity (writing): 0.038675 s
+density (writing): 0.038635 s
+heat (writing): 0.038544 s
+strain (writing): 0.041395 s
+strain_rate (writing): 0.039185 s
+X_depletion (writing): 0.038085 s
+Phi (writing): 0.037438 s
+dPhi (writing): 0.037944 s
+velocity (writing): 0.078247 s
+pressure (writing): 0.039671 s
+
+
+step = 11, time = 4.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029847 s
+Thermal (solution): 0.001958 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147963 s
+    Velocity field (solution): 0.764011 s
+      Xi = 0.0018078 0
+
+  Velocity field (building): 0.147998 s
+    Velocity field (solution): 0.724146 s
+      Xi = 9.03623e-05 1
+
+  Velocity field (building): 0.146416 s
+    Velocity field (solution): 0.546564 s
+      Xi = 2.53875e-05 2
+
+  Velocity field (building): 0.147598 s
+    Velocity field (solution): 0.472819 s
+      Xi = 8.60605e-06 3
+
+  Velocity field (building): 0.146941 s
+    Velocity field (solution): 0.409934 s
+      Xi = 3.21293e-06 4
+
+  Velocity field (building): 0.147193 s
+    Velocity field (solution): 0.355986 s
+      Xi = 1.25027e-06 5
+
+  Velocity field (building): 0.148275 s
+    Velocity field (solution): 0.295092 s
+      Xi = 5.29228e-07 6
+
+  Velocity field (building): 0.146735 s
+    Velocity field (solution): 0.252105 s
+      Xi = 2.45035e-07 7
+
+  Velocity field (building): 0.152180 s
+    Velocity field (solution): 0.209562 s
+      Xi = 8.7075e-08 8
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 12, time = 5.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029272 s
+Thermal (solution): 0.001850 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147761 s
+    Velocity field (solution): 0.768850 s
+      Xi = 0.00168253 0
+
+  Velocity field (building): 0.146634 s
+    Velocity field (solution): 0.709576 s
+      Xi = 5.15873e-05 1
+
+  Velocity field (building): 0.147387 s
+    Velocity field (solution): 0.534445 s
+      Xi = 1.47225e-05 2
+
+  Velocity field (building): 0.148403 s
+    Velocity field (solution): 0.464174 s
+      Xi = 5.4303e-06 3
+
+  Velocity field (building): 0.148424 s
+    Velocity field (solution): 0.389804 s
+      Xi = 2.16217e-06 4
+
+  Velocity field (building): 0.151013 s
+    Velocity field (solution): 0.320025 s
+      Xi = 9.01114e-07 5
+
+  Velocity field (building): 0.148014 s
+    Velocity field (solution): 0.290091 s
+      Xi = 4.35458e-07 6
+
+  Velocity field (building): 0.147961 s
+    Velocity field (solution): 0.247484 s
+      Xi = 2.02888e-07 7
+
+  Velocity field (building): 0.147636 s
+    Velocity field (solution): 0.190422 s
+      Xi = 8.63722e-08 8
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 13, time = 5.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029506 s
+Thermal (solution): 0.001876 s
+
+Solving Stokes system:
+  Velocity field (building): 0.148427 s
+    Velocity field (solution): 0.737976 s
+      Xi = 0.00154872 0
+
+  Velocity field (building): 0.148327 s
+    Velocity field (solution): 0.698188 s
+      Xi = 3.13565e-05 1
+
+  Velocity field (building): 0.148550 s
+    Velocity field (solution): 0.526196 s
+      Xi = 8.37218e-06 2
+
+  Velocity field (building): 0.150715 s
+    Velocity field (solution): 0.421188 s
+      Xi = 3.19515e-06 3
+
+  Velocity field (building): 0.150988 s
+    Velocity field (solution): 0.351777 s
+      Xi = 1.23923e-06 4
+
+  Velocity field (building): 0.148015 s
+    Velocity field (solution): 0.293918 s
+      Xi = 5.40685e-07 5
+
+  Velocity field (building): 0.149593 s
+    Velocity field (solution): 0.249628 s
+      Xi = 2.83754e-07 6
+
+  Velocity field (building): 0.148158 s
+    Velocity field (solution): 0.207276 s
+      Xi = 1.13126e-07 7
+
+  Velocity field (building): 0.148660 s
+    Velocity field (solution): 0.188193 s
+      Xi = 7.56682e-08 8
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 14, time = 6.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029573 s
+Thermal (solution): 0.001851 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147960 s
+    Velocity field (solution): 0.716430 s
+      Xi = 0.00140567 0
+
+  Velocity field (building): 0.147922 s
+    Velocity field (solution): 0.664617 s
+      Xi = 2.11609e-05 1
+
+  Velocity field (building): 0.150260 s
+    Velocity field (solution): 0.474104 s
+      Xi = 5.04191e-06 2
+
+  Velocity field (building): 0.149588 s
+    Velocity field (solution): 0.382897 s
+      Xi = 1.75587e-06 3
+
+  Velocity field (building): 0.147029 s
+    Velocity field (solution): 0.331390 s
+      Xi = 6.62181e-07 4
+
+  Velocity field (building): 0.147390 s
+    Velocity field (solution): 0.275965 s
+      Xi = 3.49309e-07 5
+
+  Velocity field (building): 0.149061 s
+    Velocity field (solution): 0.232750 s
+      Xi = 1.70658e-07 6
+
+  Velocity field (building): 0.147646 s
+    Velocity field (solution): 0.149933 s
+      Xi = 3.81362e-08 7
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 15, time = 6.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029337 s
+Thermal (solution): 0.001863 s
+
+Solving Stokes system:
+  Velocity field (building): 0.145923 s
+    Velocity field (solution): 0.733946 s
+      Xi = 0.00126038 0
+
+  Velocity field (building): 0.147653 s
+    Velocity field (solution): 0.660547 s
+      Xi = 1.56616e-05 1
+
+  Velocity field (building): 0.147701 s
+    Velocity field (solution): 0.464079 s
+      Xi = 3.27437e-06 2
+
+  Velocity field (building): 0.149141 s
+    Velocity field (solution): 0.386450 s
+      Xi = 1.05808e-06 3
+
+  Velocity field (building): 0.152365 s
+    Velocity field (solution): 0.288794 s
+      Xi = 4.06802e-07 4
+
+  Velocity field (building): 0.148203 s
+    Velocity field (solution): 0.249141 s
+      Xi = 2.67939e-07 5
+
+  Velocity field (building): 0.148803 s
+    Velocity field (solution): 0.187817 s
+      Xi = 6.64276e-08 6
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+Volume of magmatism created: 3.82773e+06 m2
+x,z: 1644931.415339 -90162.847087x_magma_high: 1644931.415339
+z_magma_high: -90162.847087
+
+Writing output files:
+temperature (writing): 0.040379 s
+viscosity (writing): 0.039407 s
+density (writing): 0.039602 s
+heat (writing): 0.038634 s
+strain (writing): 0.039912 s
+strain_rate (writing): 0.040016 s
+X_depletion (writing): 0.038561 s
+Phi (writing): 0.038172 s
+dPhi (writing): 0.038872 s
+velocity (writing): 0.079210 s
+pressure (writing): 0.039071 s
+
+
+step = 16, time = 7.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029478 s
+Thermal (solution): 0.001894 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147160 s
+    Velocity field (solution): 0.833344 s
+      Xi = 0.000196788 0
+
+  Velocity field (building): 0.147033 s
+    Velocity field (solution): 0.565000 s
+      Xi = 1.21034e-05 1
+
+  Velocity field (building): 0.148930 s
+    Velocity field (solution): 0.449341 s
+      Xi = 5.64736e-06 2
+
+  Velocity field (building): 0.147980 s
+    Velocity field (solution): 0.401303 s
+      Xi = 2.86108e-06 3
+
+  Velocity field (building): 0.147743 s
+    Velocity field (solution): 0.347879 s
+      Xi = 1.47185e-06 4
+
+  Velocity field (building): 0.146621 s
+    Velocity field (solution): 0.308801 s
+      Xi = 8.23251e-07 5
+
+  Velocity field (building): 0.147732 s
+    Velocity field (solution): 0.274098 s
+      Xi = 4.79405e-07 6
+
+  Velocity field (building): 0.149365 s
+    Velocity field (solution): 0.231269 s
+      Xi = 2.35154e-07 7
+
+  Velocity field (building): 0.147688 s
+    Velocity field (solution): 0.206371 s
+      Xi = 1.2653e-07 8
+
+  Velocity field (building): 0.147274 s
+    Velocity field (solution): 0.171656 s
+      Xi = 6.38626e-08 9
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 17, time = 7.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029538 s
+Thermal (solution): 0.001875 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147437 s
+    Velocity field (solution): 1.003491 s
+      Xi = 0.0235647 0
+
+  Velocity field (building): 0.145633 s
+    Velocity field (solution): 0.789949 s
+      Xi = 0.00302009 1
+
+  Velocity field (building): 0.148021 s
+    Velocity field (solution): 0.806214 s
+      Xi = 0.00199534 2
+
+  Velocity field (building): 0.147730 s
+    Velocity field (solution): 0.786430 s
+      Xi = 0.00100703 3
+
+  Velocity field (building): 0.149245 s
+    Velocity field (solution): 0.607312 s
+      Xi = 0.000378982 4
+
+  Velocity field (building): 0.148234 s
+    Velocity field (solution): 0.568015 s
+      Xi = 0.000121229 5
+
+  Velocity field (building): 0.147254 s
+    Velocity field (solution): 0.519842 s
+      Xi = 3.72213e-05 6
+
+  Velocity field (building): 0.146536 s
+    Velocity field (solution): 0.439684 s
+      Xi = 1.18842e-05 7
+
+  Velocity field (building): 0.146116 s
+    Velocity field (solution): 0.409834 s
+      Xi = 4.08154e-06 8
+
+  Velocity field (building): 0.147584 s
+    Velocity field (solution): 0.338508 s
+      Xi = 1.43696e-06 9
+
+  Velocity field (building): 0.146196 s
+    Velocity field (solution): 0.304220 s
+      Xi = 6.15711e-07 10
+
+  Velocity field (building): 0.147669 s
+    Velocity field (solution): 0.259034 s
+      Xi = 2.97779e-07 11
+
+  Velocity field (building): 0.147418 s
+    Velocity field (solution): 0.246326 s
+      Xi = 1.55391e-07 12
+
+  Velocity field (building): 0.146257 s
+    Velocity field (solution): 0.198757 s
+      Xi = 8.29264e-08 13
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 18, time = 8.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029378 s
+Thermal (solution): 0.001869 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147912 s
+    Velocity field (solution): 0.856253 s
+      Xi = 0.00413088 0
+
+  Velocity field (building): 0.146474 s
+    Velocity field (solution): 0.747861 s
+      Xi = 0.000690949 1
+
+  Velocity field (building): 0.146297 s
+    Velocity field (solution): 0.628376 s
+      Xi = 0.0001368 2
+
+  Velocity field (building): 0.146200 s
+    Velocity field (solution): 0.584284 s
+      Xi = 2.559e-05 3
+
+  Velocity field (building): 0.147720 s
+    Velocity field (solution): 0.505568 s
+      Xi = 4.80786e-06 4
+
+  Velocity field (building): 0.148158 s
+    Velocity field (solution): 0.370216 s
+      Xi = 1.00614e-06 5
+
+  Velocity field (building): 0.149595 s
+    Velocity field (solution): 0.256701 s
+      Xi = 2.32645e-07 6
+
+  Velocity field (building): 0.148695 s
+    Velocity field (solution): 0.224864 s
+      Xi = 8.92096e-08 7
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 19, time = 8.99e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029310 s
+Thermal (solution): 0.001857 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147085 s
+    Velocity field (solution): 0.830584 s
+      Xi = 0.00181973 0
+
+  Velocity field (building): 0.148704 s
+    Velocity field (solution): 0.784484 s
+      Xi = 0.000250947 1
+
+  Velocity field (building): 0.147411 s
+    Velocity field (solution): 0.624538 s
+      Xi = 3.95965e-05 2
+
+  Velocity field (building): 0.147288 s
+    Velocity field (solution): 0.523982 s
+      Xi = 6.44508e-06 3
+
+  Velocity field (building): 0.148129 s
+    Velocity field (solution): 0.400512 s
+      Xi = 1.32136e-06 4
+
+  Velocity field (building): 0.146881 s
+    Velocity field (solution): 0.335735 s
+      Xi = 4.30013e-07 5
+
+  Velocity field (building): 0.147857 s
+    Velocity field (solution): 0.257490 s
+      Xi = 1.8539e-07 6
+
+  Velocity field (building): 0.146012 s
+    Velocity field (solution): 0.260258 s
+      Xi = 1.16702e-07 7
+
+  Velocity field (building): 0.148618 s
+    Velocity field (solution): 0.188172 s
+      Xi = 4.81019e-08 8
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+
+
+step = 20, time = 9.49e+04 yr, dt = 5e+03 yr
+Thermal (building): 0.029528 s
+Thermal (solution): 0.001875 s
+
+Solving Stokes system:
+  Velocity field (building): 0.147354 s
+    Velocity field (solution): 0.894138 s
+      Xi = 0.00554319 0
+
+  Velocity field (building): 0.147823 s
+    Velocity field (solution): 0.812609 s
+      Xi = 0.000868403 1
+
+  Velocity field (building): 0.147159 s
+    Velocity field (solution): 0.782558 s
+      Xi = 7.79754e-05 2
+
+  Velocity field (building): 0.148079 s
+    Velocity field (solution): 0.573922 s
+      Xi = 5.74505e-06 3
+
+  Velocity field (building): 0.147737 s
+    Velocity field (solution): 0.461831 s
+      Xi = 1.71774e-06 4
+
+  Velocity field (building): 0.149782 s
+    Velocity field (solution): 1.720423 s
+      Xi = 1.08585e-06 5
+
+  Velocity field (building): 0.146703 s
+    Velocity field (solution): 0.389327 s
+      Xi = 8.47648e-07 6
+
+  Velocity field (building): 0.148392 s
+    Velocity field (solution): 0.394245 s
+      Xi = 6.0555e-07 7
+
+  Velocity field (building): 0.148404 s
+    Velocity field (solution): 0.369510 s
+      Xi = 3.88869e-07 8
+
+  Velocity field (building): 0.147684 s
+    Velocity field (solution): 0.341399 s
+      Xi = 2.68233e-07 9
+
+  Velocity field (building): 0.147224 s
+    Velocity field (solution): 0.308032 s
+      Xi = 1.75129e-07 10
+
+  Velocity field (building): 0.148000 s
+    Velocity field (solution): 0.283520 s
+      Xi = 1.21992e-07 11
+
+  Velocity field (building): 0.147933 s
+    Velocity field (solution): 0.269197 s
+      Xi = 8.41817e-08 12
+
+[SP] surface horizontal advetion - outside: cx=0.0000e+00<=0.0
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+[SP] surface horizontal advetion - outside: cx=3.3358e+06>=3.3358e+06
+
+Swarm advection: done
+
+Volume of magmatism created: 1.09844e+07 m2
+x,z: 1666909.425587 -91832.590441x_magma_high: 1666909.425587
+z_magma_high: -91832.590441
+
+Writing output files:
+temperature (writing): 0.040143 s
+viscosity (writing): 0.039009 s
+density (writing): 0.038998 s
+heat (writing): 0.038003 s
+strain (writing): 0.039523 s
+strain_rate (writing): 0.039196 s
+X_depletion (writing): 0.038118 s
+Phi (writing): 0.038006 s
+dPhi (writing): 0.038769 s
+velocity (writing): 0.078177 s
+pressure (writing): 0.039230 s
+write
+Thermal (destroying): 0.000045
+Velocity field (destroying): 0.000078 s

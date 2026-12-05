@@ -1,0 +1,60 @@
+\section{Superfície, extração de fusão e FastScape no anel}\label{sec:sup}
+
+\subsection{O que foi implementado}
+
+A superfície é uma altura radial $z_s(x)$ sobre o arco no raio externo, a mesma representação do caso cartesiano. As mudanças são poucas:
+\begin{itemize}
+\item \textbf{Advecção:} os pontos da superfície andam com a velocidade das coordenadas lógicas, $(u\,R/r,\;w)$, como as partículas. No C++, o ramo de Euler de \code{sp.cpp} passou a multiplicar $u$ por $R/r$ (o RK4 já usava a função das partículas). No Julia, a advecção da superfície usa a interpolação de velocidade das partículas.
+\item \textbf{Extração de fusão:} o volume de fusão é $\sum\Phi\,(r/R)\,\Delta x\,\Delta z$ (nos dois códigos), porque $\Delta x$ é o arco no raio externo. A gaussiana da extrusão fica ao longo do arco.
+\item \textbf{Anel completo (só no Julia):} a superfície é periódica. A reamostragem e a difusão (\code{sp_mode = diffusion}) dão a volta. As sedimentações que partem das margens (\code{sedimentation_rate_limited}, \code{theunissen_sedimentation}) e o FastScape param com erro: o FastScape precisa de um nível de base fixo numa borda, e com todas as bordas cíclicas ele não converge (trava na correção dos mínimos locais).
+\item \textbf{C++ só em setores:} no C++, a superfície é um DMSwarm repartido entre os processos (bugs 20 e 21), e o anel completo periódico precisa de pelo menos 2 processos. Por isso, o C++ aceita a superfície só em setores do anel e para com uma mensagem no anel completo.
+\end{itemize}
+
+\noindent Testes de unidade no Julia (\code{test/test_annulus_surface.jl}, 1 a 4 processos): no setor, a superfície girada com $u=\Omega r$ e soerguida radialmente é igual (\SI{e-12}{m}) à da caixa com $U=\Omega R$; no anel completo, girando 0,4 do anel através da emenda, o erro cai com o quadrado do espaçamento dos pontos (é a difusão numérica da reamostragem, a mesma do caso cartesiano); a difusão periódica decai como $e^{-\kappa k^2 t}$ (\num{1.5e-4}) e conserva a média; o volume de fusão com $\Phi=1$ tem erro \num{4e-15}.
+
+\subsection{Cenário e corridas}
+
+É o cenário da seção~\ref{sec:mag} (setor de 30°, litosfera afinada para \SI{40}{km}, reologia 19), agora com \code{sp_surface_tracking}, \code{sp_mode = diffusion}, \code{magmatism_extraction = on} e \code{magmatic_layer = 3}. São 20 passos de até \SI{5}{kyr}, com saída e extração a cada 5 passos, 1 processo, no Mac mini. O Julia usa \code{fssa_legacy = True}. As entradas são geradas por \code{annulus_benchmarks/surface/make_inputs.py}.
+
+A primeira extração leva toda a fusão acumulada desde o início ($\sim\SI{4.6e8}{m^2}$) para uma gaussiana de $\sigma=\SI{10}{km}$ (fixo no C++): um pico de \SI{18}{km}. Com \code{sp_d_c} = \SI{1}{m^2/s} (a unidade do código; são \SI{3e7}{m^2/ano}), a difusão apaga o pico no passo seguinte, nos dois códigos. Com o FastScape (difusividade de \SI{e-2}{m^2/ano}), o pico erode devagar. O cenário é extremo, mas exercita a extrusão, a troca de partículas abaixo da superfície e a difusão.
+
+\subsection{Resultados}
+
+\begin{table}[H]
+\centering\small
+\caption{C++ contra Julia no passo 20 (maior diferença relativa nos campos; superfície em metros, relevo de $\sim\SI{500}{m}$ no passo 20 e de \SI{18}{km} no passo 5) e volume da primeira extração.}\label{tab:sup}
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+Caso & $u$ & $\Phi$ & viscosidade & \makecell{superfície\\(passo 5)} & \makecell{superfície\\(passo 20)} & \makecell{volume\\extraído}\\
+\midrule
+caixa & \num{4.7e-5} & \num{2.2e-3} & \num{1.2e-3} & \SI{29}{m} & \SI{2.5}{m} & \num{1.7e-3}\\
+anel, setor de 30° & \num{4.5e-5} & \num{2.3e-3} & \num{4.9e-4} & \SI{29}{m} & \SI{1.5}{m} & \num{1.7e-3}\\
+anel, $R=\SI{e6}{km}$ & \num{3.8e-5} & \num{2.1e-3} & \num{3.7e-3} & \SI{30}{m} & \SI{2.5}{m} & \num{1.7e-3}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Na caixa e no setor de 30°, o afinamento foi deslocado de 1/3 de elemento do centro (a razão está abaixo); com $R=\SI{e6}{km}$, está no centro, e o arredondamento é o da caixa. As diferenças são as do magmatismo (seção~\ref{sec:mag}: bug 22), iguais no anel e na caixa. As posições das quatro extrações coincidem nos dois códigos. Os volumes das extrações seguintes diferem até 4\% por serem pequenos ($\sim\SI{e6}{m^2}$): são diferenças de somas de $\Phi$, que levam a diferença de $\Phi$ ampliada.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/surface_steps.png}
+\caption{Superfície em torno do centro do setor nos passos 5, 10 e 20. C++ e Julia (difusão) se sobrepõem; com o FastScape, o anel e a caixa também.}\label{fig:sup}
+\end{figure}
+
+\noindent\textbf{Anel contra caixa (Julia):} com raio de \SI{e6}{km} (setor de 0,19°, o mesmo $L_x$), o anel reproduz a caixa: superfície a \SI{8}{m} no passo 20 e volumes extraídos a \num{1e-4}. Com $R=\SI{6371}{km}$, o primeiro volume é 1,5\% menor, que é o peso $r/R$ na profundidade da fusão (\SI{100}{km}: $6271/6371$). Depois, os modelos se afastam de verdade (a curvatura muda o fluxo).
+
+\noindent\textbf{FastScape (Julia, setor):} funciona como no cartesiano. O anel e a caixa diferem em \SI{65}{m} num relevo de \SI{11.5}{km} no passo 20.
+
+\noindent\textbf{Anel completo (Julia, 1001 × 71 nós, 4 processos, 10 passos):} o mesmo modelo com o afinamento em $x=L_x/2$ e em $x=0$ (sobre a emenda), comparado depois de girar meio anel. A extração funciona através da emenda: volumes a \num{1.3e-3}, posições a \SI{4}{km} (um elemento é \SI{40}{km}), superfície a \SI{8.6}{m} no passo 10. As diferenças nos campos ($u$ 2\%, $\Phi$ \num{1e-3}) não vêm da superfície. Com base sem deslizamento, a rotação é exata (\num{e-12} em todos os campos). Com deslizamento livre no topo e na base, como aqui, a rotação rígida é removida fixando $u=0$ num nó da base. Quando esse nó cai na astenosfera quente (sob a pluma, no caso com o afinamento na emenda), a solução muda em volta dele (0,5\% em $u$ já no passo 0). Isso é independente da superfície e do FSSA (sem o FSSA, a diferença é a mesma) e fica como pendência: o provável é um torque líquido residual no lado direito, que o nó fixo absorve como carga pontual.
+
+\subsection{Bugs encontrados (corrigidos nos dois códigos)}
+
+\begin{itemize}
+\item \textbf{Último ponto da superfície} (bug 32 do documento de bugs): \code{(Nx-1)*dx} pode passar de \code{Lx} por arredondamento, e o ponto em \code{Lx} era descartado, na criação e em cada reamostragem. No anel, $L_x=R\theta$: o setor ficava com 668 pontos em vez de 669. O C++ os mantinha em $[0, L_x-\Delta x/2]$, mas os consultava com o espaçamento $L_x/667$; o Julia os espalhava em $[0,L_x]$. Os dois códigos se afastavam já no passo 5.
+\item \textbf{Pressão na emenda} (bug 33): no anel periódico, a pressão nos nós 0 e $N_x-1$ (o mesmo ponto) era a média só dos elementos de um lado, e o ponto contava duas vezes na média do topo. Entra no solidus e na reologia 19.
+\item \textbf{\code{Phi}, \code{dPhi} e \code{X_depletion} na emenda} (bug 34, só no C++): no anel periódico, ficavam pela metade nos nós da emenda (não eram somados, mas eram divididos pelo peso somado). Depois da correção, C++ e Julia diferem em \num{1e-4} em \code{X_depletion} no anel completo (antes, 0,5).
+\item \textbf{\code{calc_magmatic_extraction} sem \code{return}} (bug 26): no macOS, toda extração parava com \code{SIGTRAP}. Corrigido no C++.
+\end{itemize}
+
+\noindent\textbf{Empate na posição da extração:} no setor com o afinamento exatamente no centro, as duas partículas mais rasas que fundiram são espelhadas (a \SI{\pm994}{m} do centro, profundidades iguais a \SI{1}{cm}). O C++ fica com a primeira na ordem do laço, e o arredondamento decide qual; o Julia considera empate até \SI{1}{cm} e fica com o menor $x$. Na caixa, o arredondamento é o mesmo nos dois códigos e eles escolhem a mesma; no anel, não, e a extrusão de \SI{18}{km} vai para posições \SI{2}{km} distantes, o que muda o resto da corrida (diferença de 3\% em $u$ no passo 20). Deslocando o afinamento de 1/3 de elemento, o empate some e o anel fica como a caixa (tabela~\ref{tab:sup}).

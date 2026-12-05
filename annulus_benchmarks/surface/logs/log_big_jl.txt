@@ -1,0 +1,37 @@
+annulus: radii 999300 to 1e+06 km, 0.191113 degrees
+mandyocjll: 1 MPI rank(s), mesh 335 x 71, 20 particles per element
+surface: 669 points, sp_mode = diffusion
+step 0: 16 nonlinear iterations, 27.2 s
+step 1: t = 3023 yr, dt = 3023 yr, 12 nonlinear iterations, 467600 particles (+0 -0)
+step 2: t = 8023 yr, dt = 5000 yr, 10 nonlinear iterations, 467600 particles (+0 -0)
+step 3: t = 1.302e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 467600 particles (+0 -0)
+step 4: t = 1.802e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 467600 particles (+0 -0)
+Volume of magmatism created: 4.65244e+08 m2
+x_magma_high: 1666781.601987
+z_magma_high: -87726.679570
+step 5: t = 2.302e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 467600 particles (+0 -0)
+step 6: t = 2.802e+04 yr, dt = 5000 yr, 30 nonlinear iterations, 467600 particles (+2 -2)
+step 7: t = 3.025e+04 yr, dt = 2223 yr, 22 nonlinear iterations, 467602 particles (+4 -2)
+step 8: t = 3.525e+04 yr, dt = 5000 yr, 7 nonlinear iterations, 467602 particles (+4 -4)
+step 9: t = 4.025e+04 yr, dt = 5000 yr, 8 nonlinear iterations, 467602 particles (+6 -6)
+Volume of magmatism created: 2.52205e+06 m2
+x_magma_high: 1686804.323320
+z_magma_high: -90407.984641
+step 10: t = 4.525e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 467602 particles (+8 -8)
+step 11: t = 5.025e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 467605 particles (+8 -5)
+step 12: t = 5.525e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 467612 particles (+8 -1)
+step 13: t = 6.025e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 467615 particles (+11 -8)
+step 14: t = 6.525e+04 yr, dt = 5000 yr, 7 nonlinear iterations, 467624 particles (+12 -3)
+Volume of magmatism created: 4.14147e+06 m2
+x_magma_high: 1690778.442643
+z_magma_high: -90129.494956
+step 15: t = 7.025e+04 yr, dt = 5000 yr, 13 nonlinear iterations, 467638 particles (+15 -1)
+step 16: t = 7.525e+04 yr, dt = 5000 yr, 16 nonlinear iterations, 467652 particles (+19 -5)
+step 17: t = 8.025e+04 yr, dt = 5000 yr, 14 nonlinear iterations, 467659 particles (+12 -5)
+step 18: t = 8.525e+04 yr, dt = 5000 yr, 6 nonlinear iterations, 467674 particles (+17 -2)
+step 19: t = 9.025e+04 yr, dt = 5000 yr, 5 nonlinear iterations, 467682 particles (+14 -6)
+Volume of magmatism created: 1.55599e+07 m2
+x_magma_high: 1668776.079342
+z_magma_high: -91485.202900
+step 20: t = 9.525e+04 yr, dt = 5000 yr, 9 nonlinear iterations, 467681 particles (+12 -13)
+done: 252.3 s, 0.29 s of them writing the outputs (5 times)

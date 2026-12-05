@@ -12,6 +12,7 @@ Hernlund and Tackley cases; they are not kept (`.gitignore`) and are regenerated
 | `hernlund_tackley_2008/` | Benchmark of Hernlund and Tackley (2008, PEPI 171, 48-54), Tables 1-4, rows "Scaled cylindrical": basal and internal heating, constant and temperature-dependent viscosity, Ra = 1e4 to 1e6; both codes |
 | `nonlinear_rheology/` | C++ vs Julia with `rheology_model` 9 and 19 (the rheologies of the group): 30 degree segment of the upper mantle with sticky air, crust, lithosphere and asthenosphere |
 | `magmatism/` | C++ vs Julia with magmatism (melting, latent heat), without extraction: the segment of `nonlinear_rheology` with a thinner lithosphere; the same case in Cartesian geometry shows the same differences |
+| `surface/` | Surface tracking, surface diffusion, melt extraction and FastScape in the annulus: C++ vs Julia in a 30 degree segment, annulus vs box (Julia, also with a radius of 1e6 km), FastScape in a segment (Julia), and the full ring with the thinning at the center and across the seam (Julia) |
 | `cpp_vs_julia_ring/` | C++ vs Julia, full ring, constant viscosity, Ra = 1e5, 10 steps |
 | `performance/` | Wall time of C++ and Julia, full ring, 4 ranks |
 | `example_julia_400_steps/` | The example `mandyocjll/examples/annulus_mantle_convection`, 400 steps |
@@ -68,3 +69,23 @@ python make_inputs.py runs/input
 python ../compare_cpp_julia.py runs/cpp runs/jl results/annulus.csv velocity temperature pressure viscosity strain_rate Phi dPhi X_depletion
 # the Cartesian case: the same param.txt without the lines geometry, outer_radius and angular_span
 ```
+
+## Surface, melt extraction and FastScape
+
+```bash
+cd surface
+python make_inputs.py inputs/seca --center 0.501            # 30 degree segment; --cartesian for the box
+python make_inputs.py inputs/big --radius 1e6 --span 0.191113  # large radius, the same Lx: tends to the box
+python make_inputs.py inputs/ring --span 360 --nx 1001 --steps 10             # full ring (Julia only)
+python make_inputs.py inputs/ring0 --span 360 --nx 1001 --steps 10 --center 0 # the same, thinning across the seam
+bash run.sh seca cpp 1; bash run.sh seca jl 1               # run.sh CASE CODE NP (Julia with fssa_legacy = True)
+python ../compare_cpp_julia.py seca_cpp seca_jl results/seca_cpp_vs_julia.csv velocity temperature pressure viscosity strain_rate Phi X_depletion
+python compare_surface.py seca_cpp seca_jl results/seca_surface_cpp_vs_julia.csv   # surface and extractions (any pair of runs)
+python compare_ring_shift.py ring_jl ring0_jl results/ring_center_vs_seam.csv      # full ring, rotated by half a ring
+python plot_surface.py results/surface_steps.png 5,10,20 "C++=seca_cpp" "Julia=seca_jl"
+```
+
+`--center 0.501` moves the thinning by 1/3 of an element: with it exactly at the center, the two shallowest melted
+particles are mirror images, and which one the C++ code takes for the extraction depends on the rounding (see the
+report). FastScape: the same inputs with `sp_mode = fastscape` (`fsa`, `fsc`). `logs/runs.txt` lists every run, in
+order, including the reruns after the fixes; `logs/` has the logs of the final runs.
