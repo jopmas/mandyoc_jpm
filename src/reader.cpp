@@ -119,6 +119,12 @@ extern PetscBool magmatism_flag;
 extern PetscBool magmatism_extraction_flag;
 extern PetscInt magmatic_layer;
 
+// >>> WINKLER
+extern int winkler_foundation;
+extern PetscReal winkler_delta_rho;
+extern PetscReal winkler_theta;
+// <<< WINKLER
+
 // Removed from parameter file
 extern double H_lito;
 extern double beta_max;
@@ -290,6 +296,19 @@ PetscErrorCode reader(int rank, const char fName[]){
 			else if (strcmp(tkn_w, "continental_slope") ==0) {continental_slope = atof(tkn_v);}
 			else if (strcmp(tkn_w, "strain_sed") ==0) {strain_sed = atof(tkn_v);}
 			else if (strcmp(tkn_w, "aggradation_rate") ==0) {aggradation_rate = atof(tkn_v);}
+			// >>> WINKLER
+			else if (strcmp(tkn_w, "winkler_foundation") == 0) {winkler_foundation = check_a_b(tkn_w, tkn_v, "True", "False");}
+			else if (strcmp(tkn_w, "winkler_delta_rho") == 0) {winkler_delta_rho = atof(tkn_v);}
+			else if (strcmp(tkn_w, "winkler_theta") == 0) {winkler_theta = atof(tkn_v);}
+			// parameters of the former kinematic correction (branch winkler_kin): stop with a clear message
+			else if (strcmp(tkn_w, "c_winkler") == 0 || strcmp(tkn_w, "theta_winkler") == 0 ||
+			         strcmp(tkn_w, "N_basal_vel_smooth") == 0 || strcmp(tkn_w, "wink_layer_n") == 0 ||
+			         strcmp(tkn_w, "wink_visc_factor") == 0) {
+				fprintf(stderr, "Error. <%s> (line %d) belonged to the former kinematic basal correction and was removed. "
+				                "Use winkler_foundation = True, winkler_delta_rho and winkler_theta, with bot_normal_velocity = free.\n", tkn_w, nline);
+				exit(1);
+			}
+			// <<< WINKLER
 
 			else if (strcmp(tkn_w, "A_healing") == 0) {A_healing = atof(tkn_v);}
 			else if (strcmp(tkn_w, "T0_healing") == 0) {T0_healing = atof(tkn_v);}
@@ -411,6 +430,25 @@ PetscErrorCode reader(int rank, const char fName[]){
 
 			PetscPrintf(PETSC_COMM_WORLD, "\nActivating 'sp_surface_tracking' since 'sp_surface_processes' is active.\n");
 		};
+
+		// >>> WINKLER: the traction acts on the vertical velocity of the basal nodes, which must be free
+		if (winkler_foundation == 1) {
+			if (bcv_bot_normal != 0) {
+				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True requires bot_normal_velocity = free.\n");
+				exit(1);
+			}
+			if (dimensions == 3 && periodic_boundary == 1) {
+				// the 3D assembly of mandyoc does not support periodic_boundary (DMv.cpp only warns)
+				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_foundation = True with periodic_boundary = True is only available in 2D.\n");
+				exit(1);
+			}
+			if (winkler_delta_rho < 0.0 || winkler_theta < 0.0 || winkler_theta > 1.0) {
+				PetscPrintf(PETSC_COMM_WORLD, "Error. winkler_delta_rho must be >= 0 and winkler_theta in [0, 1].\n");
+				exit(1);
+			}
+			PetscPrintf(PETSC_COMM_WORLD, "\nWinkler foundation at the base: delta_rho = %lg kg/m3, theta = %lg\n", winkler_delta_rho, winkler_theta);
+		}
+		// <<< WINKLER
 
 		/*
 		fscanf(f_parameters,"%s",str);
@@ -552,6 +590,11 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&continental_slope,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&strain_sed,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&aggradation_rate,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	// >>> WINKLER
+	MPI_Bcast(&winkler_foundation,1,MPI_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&winkler_delta_rho,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&winkler_theta,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	// <<< WINKLER
 
 	MPI_Bcast(&strain_healing,1,MPI_C_BOOL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&A_healing,1,MPIU_REAL,0,PETSC_COMM_WORLD);
@@ -587,6 +630,11 @@ PetscErrorCode reader(int rank, const char fName[]){
 
 		rho0_scaled = RHOM;
 		RHOM /= rho0_scaled;
+
+		// >>> WINKLER: the density contrast of the spring in the units of the run (gravity is already
+		// scaled; p0 comes from dRho and Lx, which are in the same units)
+		winkler_delta_rho /= rho0_scaled;
+		// <<< WINKLER
 
 		kappa0_scaled = kappa; //!!! check in the case of variable kappa
 		kappa /= kappa0_scaled;

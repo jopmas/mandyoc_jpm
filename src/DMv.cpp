@@ -167,6 +167,10 @@ extern int n_interfaces;
 
 extern PetscInt binary_output;
 
+// >>> WINKLER
+extern PetscReal *winkler_h;
+// <<< WINKLER
+
 PetscErrorCode create_veloc(int dimensions, PetscInt mx, PetscInt my, PetscInt mz, PetscInt Px, PetscInt Py, PetscInt Pz)
 {
 	PetscInt       dof,stencil_width;
@@ -689,6 +693,10 @@ PetscErrorCode destroy_veloc()
 	ierr = MatDestroy(&VA);CHKERRQ(ierr);
 	ierr = MatDestroy(&VB);CHKERRQ(ierr);
 	ierr = DMDestroy(&da_Veloc);CHKERRQ(ierr);
+
+	// >>> WINKLER
+	ierr = PetscFree(winkler_h);CHKERRQ(ierr);
+	// <<< WINKLER
 
 	PetscTime(&Tempo2);
 	PetscPrintf(PETSC_COMM_WORLD, "Velocity field (destroying): %lf s\n",Tempo2-Tempo1);
