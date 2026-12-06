@@ -169,7 +169,23 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         type: True/False :raw-html:`<br />`
         unit: :raw-html:`<br />`
         definition: if True, re-scales through time the precipitation profile using an ASCII file
+#. Magmatism 
 
+    * magmatism
+        default: off  :raw-html:`<br />`
+        type: on/off :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: calculates the melting rate and depletion
+    * magmatism_extraction
+        default: off  :raw-html:`<br />`
+        type: on/off :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: calculates the melt extracted - parameters export_lithology and sp_surface_tracking must be set to True
+    * magmatic_layer
+        default: 0  :raw-html:`<br />`
+        type: integer :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: layer ID corresponding to the magmatic_extraction parameters in the interfaces.txt file
 #. Time constrains
     
     * step_max                            
@@ -334,7 +350,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
 
 #. Strain softening parameters
 
-    * weakeing_min                 
+    * weakening_min                 
         default: 0.05 :raw-html:`<br />`
         type: real number :raw-html:`<br />`
         unit: :raw-html:`<br />`
