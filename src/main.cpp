@@ -67,6 +67,10 @@ PetscErrorCode validate_sp_mode_combination(PetscBool sp_enabled, SP_Mode mode);
 
 PetscErrorCode calc_magmatic_extraction();
 
+// >>> WINKLER
+PetscErrorCode update_winkler_displacement_2d();
+// <<< WINKLER
+
 int main(int argc,char **args)
 {
 	PetscErrorCode ierr;
@@ -301,6 +305,11 @@ int main(int argc,char **args)
 		ierr = solve_thermal(dimensions);CHKERRQ(ierr);
 
 		ierr = veloc_total(dimensions); CHKERRQ(ierr);
+
+		// >>> WINKLER: accumulate the basal displacement once per time step, with the converged velocity
+		// and the same dt_calor_sec used to advect the particles in this step
+		ierr = update_winkler_displacement_2d(); CHKERRQ(ierr);   // 2D and 3D
+		// <<< WINKLER
 
 		if (geoq_on){
 			if (RK4==1){
