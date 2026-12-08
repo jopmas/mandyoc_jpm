@@ -36,6 +36,10 @@ extern double h_air;
 extern double RHOM;
 
 extern int n_interfaces;
+extern PetscInt hdf5_output; // [jopmas/Claude]
+extern PetscInt zarr_output; // [jopmas/Claude]
+PetscErrorCode SwarmViewGP_hdf5(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/hdf5_output.cpp
+PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
 extern PetscScalar *interfaces;
 
 extern PetscScalar *inter_rho;
@@ -565,6 +569,10 @@ PetscErrorCode createSwarm_3d()
 	ierr = DMView(dms,PETSC_VIEWER_STDOUT_WORLD);CHKERRQ(ierr);
 
 	if (print_step_files==1){
+		if (hdf5_output==1 || zarr_output==1) { // [jopmas/Claude] step 0 particles to mandyoc_0.h5 / .zarr
+			if (hdf5_output==1) {ierr = SwarmViewGP_hdf5(dms,0,3);CHKERRQ(ierr);}
+			if (zarr_output==1) {ierr = SwarmViewGP_zarr(dms,0,3);CHKERRQ(ierr);}
+		} else // [jopmas/Claude] end
 		ierr = SwarmViewGP_3d(dms,"step_0");CHKERRQ(ierr);
 	}
 
