@@ -48,6 +48,13 @@ extern double dx_const, dz_const;
 extern double Lx, Ly, depth;
 extern long Nx, Nz;
 extern PetscInt zarr_compression;
+extern PetscInt zarr_output, netcdf_output;
+/* [jopmas/Claude] src/netcdf_output.cpp: the same gathered data written to .nc when netcdf_output = True */
+PetscMPIInt netcdf_root(const char *name);
+PetscErrorCode nc_write_lithology(int cont, const int8_t *mesh, PetscInt nx, PetscInt nz);
+PetscErrorCode nc_write_surface(int cont, const double *height, PetscInt n);
+PetscErrorCode nc_write_particles(int cont, const int32_t *ids, const double *x, const double *z, const double *lith,
+                                  const double *strain, PetscInt ne);
 
 #define ZARR_TIME_CHUNK 1024
 
@@ -414,7 +421,7 @@ PetscErrorCode ViewLithology_zarr(DM dms, int cont)
 	PetscFunctionBeginUser;
 	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
 	it = zarr_output_index(cont);
-	root = zarr_next_root();
+	root = zarr_output == 1 ? zarr_next_root() : netcdf_root("lithology");
 	PetscCall(DMSwarmGetLocalSize(dms, &npoints));
 	PetscCall(DMSwarmGetField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
 	PetscCall(DMSwarmGetField(dms, "layer", NULL, NULL, (void **)&layer));
@@ -438,6 +445,8 @@ PetscErrorCode ViewLithology_zarr(DM dms, int cont)
 		zarr_fill_lithology(mesh, Nzl, Nxl);
 		for (PetscInt k = 0; k < Nzl; k++) /* rows from the base (z = -lz) to the top */
 			memcpy(&flipped[(size_t)k * Nxl], &mesh[(size_t)(Nzl - 1 - k) * Nxl], Nxl);
+		if (netcdf_output == 1) PetscCall(nc_write_lithology(cont, flipped.data(), Nxl, Nzl));
+		if (zarr_output == 1) {
 		PetscCall(zarr_begin_store(store));
 		ZArray a = {"lithology", "|i1", {"time", "z", "x"}, {it + 1, Nzl, Nxl}, {1, Nzl, Nxl}, "\"long_name\": \"lithology\", \"units\": \"ID\""};
 		PetscCall(zarr_write_chunk(store, a, std::to_string((long long)it) + ".0.0", flipped.data(), flipped.size()));
@@ -446,6 +455,7 @@ PetscErrorCode ViewLithology_zarr(DM dms, int cont)
 		PetscCall(zarr_axis(store, "x", Nxl, 0.0, Lx, it, arrays));
 		PetscCall(zarr_axis(store, "z", Nzl, -depth, 0.0, it, arrays));
 		PetscCall(zarr_write_metadata(store, arrays, ""));
+		}
 	}
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -466,7 +476,7 @@ PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim)
 	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
 	PetscCallMPI(MPI_Comm_size(PETSC_COMM_WORLD, &size));
 	it = zarr_output_index(cont);
-	root = zarr_next_root();
+	root = zarr_output == 1 ? zarr_next_root() : netcdf_root("particles_trajectories");
 	PetscCall(DMSwarmGetLocalSize(dms, &npoints));
 	PetscCall(DMSwarmGetField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
 	PetscCall(DMSwarmGetField(dms, "itag", NULL, NULL, (void **)&itag));
@@ -521,6 +531,11 @@ PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim)
 			size_t i = pos - trajectory_ids.begin();
 			x[i] = all[5 * q + 1]; z[i] = all[5 * q + 2]; l[i] = all[5 * q + 3]; s[i] = all[5 * q + 4];
 		}
+		if (netcdf_output == 1) {
+			std::vector<int32_t> ids32(trajectory_ids.begin(), trajectory_ids.end());
+			PetscCall(nc_write_particles(cont, ids32.data(), x.data(), z.data(), l.data(), s.data(), ne));
+		}
+		if (zarr_output == 1) {
 		PetscCall(zarr_begin_store(store));
 		PetscInt cne = PetscMax(ne, 1);
 		ZArray vars[4] = {
@@ -544,6 +559,7 @@ PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim)
 		PetscCall(zarr_write_times(store, arrays));
 		PetscCall(zarr_write_metadata(store, arrays, "\"Conventions\": \"CF-1.8\", \"description\": \"particle trajectories\", "
 		                                             "\"featureType\": \"trajectory\", \"reference_timestep\": \"0\""));
+		}
 	}
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
@@ -560,7 +576,7 @@ PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim)
 	PetscFunctionBeginUser;
 	PetscCallMPI(MPI_Comm_rank(PETSC_COMM_WORLD, &rank));
 	it = zarr_output_index(cont);
-	root = zarr_next_root();
+	root = zarr_output == 1 ? zarr_next_root() : netcdf_root("surface");
 	PetscCall(DMSwarmCreateGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface));
 	PetscCall(zarr_gather(global_surface, root, coords));
 	PetscCall(DMSwarmDestroyGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface));
@@ -572,6 +588,8 @@ PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim)
 		std::vector<char> raw;
 
 		for (PetscInt i = 0; i < n; i++) height[i] = coords[(size_t)i * dim + dim - 1];
+		if (netcdf_output == 1) PetscCall(nc_write_surface(cont, height.data(), n));
+		if (zarr_output == 1) {
 		PetscCall(zarr_begin_store(store));
 		ZArray a = {"surface", "<f4", {"time", "x"}, {it + 1, n}, {1, n}, "\"long_name\": \"surface\", \"units\": \"m\""};
 		zarr_convert(height.data(), n, "<f4", raw);
@@ -580,6 +598,7 @@ PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim)
 		PetscCall(zarr_write_times(store, arrays));
 		PetscCall(zarr_axis(store, "x", n, 0.0, Lx, it, arrays));
 		PetscCall(zarr_write_metadata(store, arrays, ""));
+		}
 	}
 	PetscFunctionReturn(PETSC_SUCCESS);
 }

@@ -256,7 +256,7 @@ int main(int argc,char **args)
 
 	if (dimensions == 2 && sp_surface_tracking) {
 		ierr = PetscSNPrintf(prefix, PETSC_MAX_PATH_LEN-1,"surface_%d", tcont); CHKERRQ(ierr);
-		if (zarr_output==1) { // [jopmas/Claude] surface to mandyoc_<step>.zarr/surface
+		if (zarr_output==1 || netcdf_output==1) { // [jopmas/Claude] surface to .zarr and/or .nc
 			ierr = sp_view_zarr(dms_s, tcont, dimensions); CHKERRQ(ierr);
 		} else // [jopmas/Claude] end
 		ierr = sp_view_2d(dms_s, prefix); CHKERRQ(ierr);
@@ -379,17 +379,17 @@ int main(int argc,char **args)
 			PetscSNPrintf(prefix_litho,PETSC_MAX_PATH_LEN-1,"litho_%d",tcont);
 			if (geoq_on){
 				if (print_step_files==1){
-					if (hdf5_output==1 || zarr_output==1) { // [jopmas/Claude] particles to mandyoc_<step>.h5 / .zarr
+					if (hdf5_output==1 || zarr_output==1 || netcdf_output==1) { // [jopmas/Claude] particles to mandyoc_<step>.h5 / .zarr / .nc
 						PetscLogDouble Tp1,Tp2;
 						if (hdf5_output==1) {
 							PetscTime(&Tp1);
 							ierr = SwarmViewGP_hdf5(dms,tcont,dimensions);CHKERRQ(ierr);
 							PetscTime(&Tp2); PetscPrintf(PETSC_COMM_WORLD,"particles (writing hdf5): %lf s\n",Tp2-Tp1);
 						}
-						if (zarr_output==1) {
+						if (zarr_output==1 || netcdf_output==1) {
 							PetscTime(&Tp1);
 							ierr = SwarmViewGP_zarr(dms,tcont,dimensions);CHKERRQ(ierr);
-							PetscTime(&Tp2); PetscPrintf(PETSC_COMM_WORLD,"particles (writing zarr): %lf s\n",Tp2-Tp1);
+							PetscTime(&Tp2); PetscPrintf(PETSC_COMM_WORLD,"particles (writing %s): %lf s\n",zarr_output==1?"zarr":"netcdf",Tp2-Tp1);
 						}
 					} else // [jopmas/Claude] end
 					if (dimensions == 2) {
@@ -399,7 +399,7 @@ int main(int argc,char **args)
 					}
 				}
 				if (export_lithology==PETSC_TRUE){ //!!! Must be implemented for 3D version
-					if (zarr_output==1 && dimensions == 2) { // [jopmas/Claude] lithology to mandyoc_<step>.zarr/lithology
+					if ((zarr_output==1 || netcdf_output==1) && dimensions == 2) { // [jopmas/Claude] lithology to .zarr and/or .nc
 						PetscLogDouble Tl1,Tl2; PetscTime(&Tl1);
 						ierr = ViewLithology_zarr(dms,tcont);CHKERRQ(ierr);
 						PetscTime(&Tl2); PetscPrintf(PETSC_COMM_WORLD,"lithology (writing zarr): %lf s\n",Tl2-Tl1);
@@ -411,7 +411,7 @@ int main(int argc,char **args)
 
 				if (dimensions == 2 && sp_surface_tracking) {
 					ierr = PetscSNPrintf(prefix, PETSC_MAX_PATH_LEN-1,"surface_%d", tcont); CHKERRQ(ierr);
-					if (zarr_output==1) { // [jopmas/Claude] surface to mandyoc_<step>.zarr/surface
+					if (zarr_output==1 || netcdf_output==1) { // [jopmas/Claude] surface to .zarr and/or .nc
 						ierr = sp_view_zarr(dms_s, tcont, dimensions); CHKERRQ(ierr);
 					} else // [jopmas/Claude] end
 					ierr = sp_view_2d(dms_s, prefix); CHKERRQ(ierr);
