@@ -64,6 +64,9 @@ binary_output                       = False         # set if output is in binary
 hdf5_output                         = False         # [jopmas/Claude] one parallel HDF5 file per printed step (mandyoc_<step>.h5), default is False [True/False]
 zarr_output                         = False         # [jopmas/Claude] one Zarr v2 store per variable (temperature.zarr, ...), default is False [True/False]
 zarr_compression                    = 1             # [jopmas/Claude] zlib level of the Zarr chunks, 0 = none, default is 1 [0-9]
+netcdf_output                       = False         # [jopmas/Claude] one NetCDF-4 file per variable (temperature.nc, ...), default is False [True/False]
+netcdf_compression                  = 1             # [jopmas/Claude] deflate level of the NetCDF-4 chunks, 0 = none, default is 1 [0-9]
+netcdf_shuffle                      = True          # [jopmas/Claude] HDF5 shuffle filter before the deflate, default is True [True/False]
 print_step_files                    = True          # set if the particles position are printed to an output file, default is True [True/False]
 
 # Physical parameters

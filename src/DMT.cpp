@@ -517,6 +517,8 @@ PetscErrorCode write_all_hdf5_(int cont, Vec u, const char *variable_name); // [
 extern PetscInt hdf5_output; // [jopmas/Claude]
 PetscErrorCode write_all_zarr_(int cont, Vec u, const char *variable_name); // [jopmas/Claude] src/zarr_output.cpp
 extern PetscInt zarr_output; // [jopmas/Claude]
+PetscErrorCode write_all_netcdf_(int cont, Vec u, const char *variable_name); // [jopmas/Claude] src/netcdf_output.cpp
+extern PetscInt netcdf_output; // [jopmas/Claude]
 
 PetscErrorCode write_all_(int cont,Vec u, char *variable_name, PetscInt binary_out)
 {
@@ -530,7 +532,7 @@ PetscErrorCode write_all_(int cont,Vec u, char *variable_name, PetscInt binary_o
 
 	// [jopmas/Claude] begin: HDF5 and/or Zarr output (hdf5_output / zarr_output = True)
 	// bypass the original ASCII/binary writers below
-	if (hdf5_output==1 || zarr_output==1){
+	if (hdf5_output==1 || zarr_output==1 || netcdf_output==1){
 		PetscErrorCode ierr;
 		if (hdf5_output==1){
 			ierr = write_all_hdf5_(cont,u,variable_name);CHKERRQ(ierr);
@@ -542,6 +544,12 @@ PetscErrorCode write_all_(int cont,Vec u, char *variable_name, PetscInt binary_o
 			ierr = write_all_zarr_(cont,u,variable_name);CHKERRQ(ierr);
 			PetscTime(&Tempo2);
 			if (rank==0 && cont>=0) printf("%s (writing zarr): %lf s\n",variable_name,Tempo2-Tempo1);
+			Tempo1 = Tempo2;
+		}
+		if (netcdf_output==1){
+			ierr = write_all_netcdf_(cont,u,variable_name);CHKERRQ(ierr);
+			PetscTime(&Tempo2);
+			if (rank==0 && cont>=0) printf("%s (writing netcdf): %lf s\n",variable_name,Tempo2-Tempo1);
 		}
 		PetscFunctionReturn(0);
 	}

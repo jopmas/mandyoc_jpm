@@ -30,7 +30,8 @@ SOURCEC = $(SRC)/main.cpp \
 	$(SRC)/veloc_total.cpp \
 	$(SRC)/sp.cpp \
 	$(SRC)/hdf5_output.cpp \
-	$(SRC)/zarr_output.cpp # [jopmas/Claude]
+	$(SRC)/zarr_output.cpp \
+	$(SRC)/netcdf_output.cpp # [jopmas/Claude]
 OBJECTS = $(SOURCEC:%.cpp=%.o)
 PREFIX = $(HOME)/.local
 INSTALL_PATH = $(PREFIX)/bin
