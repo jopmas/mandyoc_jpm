@@ -15,7 +15,9 @@
  * Compression: deflate level `netcdf_compression` (0..9, 0 = none) with the shuffle filter if
  * `netcdf_shuffle = True` (tapIOca writes its .nc files with deflate 7 and shuffle).
  * Each file is gathered and written by one rank (fixed per variable, the files are spread over the ranks).
- * Only the grid fields: particles, lithology and surface keep their original files.
+ * Also lithology.nc (time, z, x), surface.nc (time, x) and particles_trajectories.nc (time, id), with the layout of the
+ * .zarr stores of src/zarr_output.cpp (they gather their data there and call nc_write_* below). With
+ * `netcdf_output = True` no original ASCII output is written any more.
  *
  * Read with xarray: xr.open_dataset("temperature.nc")
  */
@@ -273,11 +275,186 @@ PetscErrorCode write_all_netcdf_(int cont, Vec u, const char *variable_name)
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * Generic writer for lithology.nc, surface.nc and particles_trajectories.nc: one file per store, appended at each
+ * output by the rank that gathered the data (the file is created if it does not exist yet)
+ * ------------------------------------------------------------------------------------------------ */
+typedef std::vector<std::pair<std::string, std::string>> NcAttrs;
+
+struct NcScale {            /* coordinate variable (dimension scale) */
+	std::string name;
+	hid_t type;
+	hsize_t n;
+	const void *values;
+	NcAttrs attrs;
+};
+
+struct NcVar {              /* variable (time, dims...) */
+	std::string name;
+	hid_t type, memtype;
+	std::vector<std::string> dims;  /* without time */
+	std::vector<hsize_t> shape;     /* without time */
+	const void *data;
+	NcAttrs attrs;
+};
+
+static PetscErrorCode nc_set_attrs(hid_t ds, const NcAttrs &attrs)
+{
+	PetscFunctionBeginUser;
+	for (auto &kv : attrs) PetscCall(nc_string_attr(ds, kv.first.c_str(), kv.second));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+static PetscErrorCode nc_write_generic(const std::string &path, int cont, const std::vector<NcScale> &scales,
+                                       const std::vector<NcVar> &vars, const NcAttrs &file_attrs)
+{
+	struct stat st;
+	hid_t file;
+	hsize_t it;
+
+	PetscFunctionBeginUser;
+	if (stat(path.c_str(), &st) != 0) {
+		hid_t fcpl = H5Pcreate(H5P_FILE_CREATE), tds;
+		NC_CHECK(H5Pset_link_creation_order(fcpl, H5P_CRT_ORDER_TRACKED | H5P_CRT_ORDER_INDEXED));
+		NC_CHECK(H5Pset_attr_creation_order(fcpl, H5P_CRT_ORDER_TRACKED | H5P_CRT_ORDER_INDEXED));
+		file = H5Fcreate(path.c_str(), H5F_ACC_TRUNC, fcpl, H5P_DEFAULT);
+		NC_CHECK(file);
+		H5Pclose(fcpl);
+		PetscCall(nc_create_scale(file, "time", H5T_IEEE_F64LE, (hsize_t)-1, NULL, "Myr", "T"));
+		for (const NcScale &sc : scales) {
+			PetscCall(nc_create_scale(file, sc.name.c_str(), sc.type, sc.n, sc.values, NULL, NULL));
+			hid_t ds = H5Dopen2(file, sc.name.c_str(), H5P_DEFAULT);
+			PetscCall(nc_set_attrs(ds, sc.attrs));
+			H5Dclose(ds);
+		}
+		tds = H5Dopen2(file, "time", H5P_DEFAULT);
+		{ /* step (time) */
+			hsize_t cur = 0, max = H5S_UNLIMITED, chunk = 1024;
+			hid_t sp = H5Screate_simple(1, &cur, &max), dcpl = H5Pcreate(H5P_DATASET_CREATE), ds;
+			NC_CHECK(H5Pset_chunk(dcpl, 1, &chunk));
+			ds = H5Dcreate2(file, "step", H5T_STD_I32LE, sp, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+			NC_CHECK(ds);
+			NC_CHECK(H5DSattach_scale(ds, tds, 0));
+			PetscCall(nc_string_attr(ds, "long_name", "step"));
+			H5Dclose(ds); H5Pclose(dcpl); H5Sclose(sp);
+		}
+		for (const NcVar &v : vars) {
+			int r = (int)v.shape.size() + 1;
+			std::vector<hsize_t> cur(r), max(r), chunk(r);
+			for (int d = 0; d < r; d++) { cur[d] = d ? v.shape[d - 1] : 0; max[d] = d ? cur[d] : H5S_UNLIMITED; chunk[d] = d ? cur[d] : 1; }
+			hid_t sp = H5Screate_simple(r, cur.data(), max.data()), dcpl = H5Pcreate(H5P_DATASET_CREATE), ds;
+			NC_CHECK(H5Pset_chunk(dcpl, r, chunk.data()));
+			NC_CHECK(H5Pset_fill_time(dcpl, H5D_FILL_TIME_NEVER));
+			if (netcdf_compression > 0) {
+				if (netcdf_shuffle) NC_CHECK(H5Pset_shuffle(dcpl));
+				NC_CHECK(H5Pset_deflate(dcpl, (unsigned)netcdf_compression));
+			}
+			ds = H5Dcreate2(file, v.name.c_str(), v.type, sp, H5P_DEFAULT, dcpl, H5P_DEFAULT);
+			NC_CHECK(ds);
+			NC_CHECK(H5DSattach_scale(ds, tds, 0));
+			for (int d = 1; d < r; d++) {
+				hid_t sc = H5Dopen2(file, v.dims[d - 1].c_str(), H5P_DEFAULT);
+				NC_CHECK(H5DSattach_scale(ds, sc, (unsigned)d));
+				H5Dclose(sc);
+			}
+			PetscCall(nc_set_attrs(ds, v.attrs));
+			H5Dclose(ds); H5Pclose(dcpl); H5Sclose(sp);
+		}
+		H5Dclose(tds);
+		PetscCall(nc_set_attrs(file, file_attrs));
+	} else {
+		file = H5Fopen(path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
+		NC_CHECK(file);
+	}
+	{
+		hid_t ds = H5Dopen2(file, "time", H5P_DEFAULT), sp = H5Dget_space(ds);
+		hsize_t n;
+		H5Sget_simple_extent_dims(sp, &n, NULL);
+		it = n;
+		H5Sclose(sp); H5Dclose(ds);
+	}
+	double t = tempo / 1.0e6;
+	int32_t stp = (int32_t)cont;
+	PetscCall(nc_append_1d(file, "time", H5T_NATIVE_DOUBLE, &t, it));
+	PetscCall(nc_append_1d(file, "step", H5T_NATIVE_INT32, &stp, it));
+	for (const NcVar &v : vars) {
+		int r = (int)v.shape.size() + 1;
+		std::vector<hsize_t> start(r, 0), count(r), newshape(r);
+		start[0] = it;
+		for (int d = 0; d < r; d++) { count[d] = d ? v.shape[d - 1] : 1; newshape[d] = d ? v.shape[d - 1] : it + 1; }
+		hid_t ds = H5Dopen2(file, v.name.c_str(), H5P_DEFAULT), fs, ms;
+		NC_CHECK(ds);
+		NC_CHECK(H5Dset_extent(ds, newshape.data()));
+		fs = H5Dget_space(ds);
+		NC_CHECK(H5Sselect_hyperslab(fs, H5S_SELECT_SET, start.data(), NULL, count.data(), NULL));
+		ms = H5Screate_simple(r, count.data(), NULL);
+		NC_CHECK(H5Dwrite(ds, v.memtype, ms, fs, H5P_DEFAULT, v.data));
+		H5Sclose(ms); H5Sclose(fs); H5Dclose(ds);
+	}
+	H5Fclose(file);
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* rank that gathers and writes lithology.nc, surface.nc, particles_trajectories.nc when zarr_output is off */
+PetscMPIInt netcdf_root(const char *name)
+{
+	PetscMPIInt size;
+	MPI_Comm_size(PETSC_COMM_WORLD, &size);
+	if (!nc_roots.count(name)) nc_roots[name] = (PetscMPIInt)(nc_roots.size() % size);
+	return nc_roots[name];
+}
+
+/* lithology (time, z, x) i1: `mesh` has nz rows from the base (z = -depth) to the top, nx columns */
+PetscErrorCode nc_write_lithology(int cont, const int8_t *mesh, PetscInt nx, PetscInt nz)
+{
+	std::vector<float> xs(nx), zs(nz);
+	PetscFunctionBeginUser;
+	for (PetscInt i = 0; i < nx; i++) xs[i] = (float)(nx > 1 ? Lx * i / (nx - 1.0) : 0.0);
+	for (PetscInt i = 0; i < nz; i++) zs[i] = (float)(nz > 1 ? -depth + depth * i / (nz - 1.0) : -depth);
+	std::vector<NcScale> scales = {{"z", H5T_IEEE_F32LE, (hsize_t)nz, zs.data(), {{"long_name", "z"}, {"units", "m"}, {"axis", "Z"}}},
+	                               {"x", H5T_IEEE_F32LE, (hsize_t)nx, xs.data(), {{"long_name", "x"}, {"units", "m"}, {"axis", "X"}}}};
+	std::vector<NcVar> vars = {{"lithology", H5T_STD_I8LE, H5T_NATIVE_INT8, {"z", "x"}, {(hsize_t)nz, (hsize_t)nx}, mesh,
+	                            {{"long_name", "lithology"}, {"units", "ID"}}}};
+	PetscCall(nc_write_generic("lithology.nc", cont, scales, vars, {{"Conventions", "CF-1.8"}}));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* surface (time, x) f4: the height of the n points of the surface swarm, x from 0 to Lx */
+PetscErrorCode nc_write_surface(int cont, const double *height, PetscInt n)
+{
+	std::vector<float> xs(n);
+	PetscFunctionBeginUser;
+	for (PetscInt i = 0; i < n; i++) xs[i] = (float)(n > 1 ? Lx * i / (n - 1.0) : 0.0);
+	std::vector<NcScale> scales = {{"x", H5T_IEEE_F32LE, (hsize_t)n, xs.data(), {{"long_name", "x"}, {"units", "m"}, {"axis", "X"}}}};
+	std::vector<NcVar> vars = {{"surface", H5T_IEEE_F32LE, H5T_NATIVE_DOUBLE, {"x"}, {(hsize_t)n}, height,
+	                            {{"long_name", "surface"}, {"units", "m"}}}};
+	PetscCall(nc_write_generic("surface.nc", cont, scales, vars, {{"Conventions", "CF-1.8"}}));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* particles_trajectories (time, id): x, z (f4), lithology (i1), strain (f4); id (id) i4 */
+PetscErrorCode nc_write_particles(int cont, const int32_t *ids, const double *x, const double *z, const double *lith,
+                                  const double *strain, PetscInt ne)
+{
+	PetscFunctionBeginUser;
+	if (ne <= 0) PetscFunctionReturn(PETSC_SUCCESS);
+	std::vector<NcScale> scales = {{"id", H5T_STD_I32LE, (hsize_t)ne, ids, {{"cf_role", "trajectory_id"}, {"long_name", "particle_id"}}}};
+	hsize_t sh = (hsize_t)ne;
+	std::vector<NcVar> vars = {
+		{"x", H5T_IEEE_F32LE, H5T_NATIVE_DOUBLE, {"id"}, {sh}, x, {{"axis", "X"}, {"long_name", "x"}, {"standard_name", "projection_x_coordinate"}, {"units", "m"}}},
+		{"z", H5T_IEEE_F32LE, H5T_NATIVE_DOUBLE, {"id"}, {sh}, z, {{"axis", "Z"}, {"long_name", "z"}, {"standard_name", "depth"}, {"units", "m"}}},
+		{"lithology", H5T_STD_I8LE, H5T_NATIVE_DOUBLE, {"id"}, {sh}, lith, {{"coordinates", "time z x"}, {"long_name", "lithology"}}},
+		{"strain", H5T_IEEE_F32LE, H5T_NATIVE_DOUBLE, {"id"}, {sh}, strain, {{"long_name", "strain"}, {"units", "dimensionless"}}}};
+	PetscCall(nc_write_generic("particles_trajectories.nc", cont, scales, vars,
+	                           {{"Conventions", "CF-1.8"}, {"description", "particle trajectories"}, {"featureType", "trajectory"}, {"reference_timestep", "0"}}));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
 /* Called once after reading param.txt (all ranks): stops if the folder has the .nc outputs of a previous run */
 PetscErrorCode netcdf_check_output_folder(void)
 {
 	const char *vars[] = {"density", "viscosity", "pressure", "strain", "strain_rate", "temperature", "velocity", "heat",
-	                      "thermal_diffusivity", "X_depletion", "Phi", "dPhi"};
+	                      "thermal_diffusivity", "X_depletion", "Phi", "dPhi", "lithology", "surface", "particles_trajectories"};
 	struct stat st;
 
 	PetscFunctionBeginUser;

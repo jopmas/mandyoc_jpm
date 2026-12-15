@@ -297,7 +297,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         default: False  :raw-html:`<br />`
         type: True/False :raw-html:`<br />`
         unit: :raw-html:`<br />`
-        definition: write each grid field to one NetCDF-4 file appended at each printed step (density.nc, temperature.nc, velocity.nc, ...), with the names, dimensions, units and types of the .nc files of tapIOca, written with the HDF5 C API (src/netcdf_output.cpp). Only the grid fields. Requires HDF5
+        definition: write each grid field to one NetCDF-4 file appended at each printed step (density.nc, temperature.nc, velocity.nc, ...), with the names, dimensions, units and types of the .nc files of tapIOca, written with the HDF5 C API (src/netcdf_output.cpp). Also lithology.nc, surface.nc and particles_trajectories.nc (same layout as the .zarr stores); with it no ASCII output of these is written, and tapIOca can read the files directly, with no conversion. Requires HDF5
     * netcdf_compression (added by jopmas/Claude)
         default: 1  :raw-html:`<br />`
         type: integer (0-9) :raw-html:`<br />`
