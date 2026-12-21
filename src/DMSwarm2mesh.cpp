@@ -209,8 +209,10 @@ PetscErrorCode Swarm2Mesh_2d(){
 		rx = (cx-i*dx_const)/dx_const;
 		rz = (cz-(-depth+k*dz_const))/dz_const;
 
-		if (rx<0 || rx>1) {printf("weird rx=%f , Swarm2Mesh\n",rx); exit(1);}
-		if (rz<0 || rz>1) {printf("weird rz=%f , Swarm2Mesh\n",rz); exit(1);}
+		if (rx<-1e-12 || rx>1.0+1e-12) {printf("weird rx=%f , Swarm2Mesh\n",rx); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
+		rx = PetscMin(PetscMax(rx,0.0),1.0);
+		if (rz<-1e-12 || rz>1.0+1e-12) {printf("weird rz=%f , Swarm2Mesh\n",rz); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
+		rz = PetscMin(PetscMax(rz,0.0),1.0);
 
 		if (WITH_SHEAR_H == 1){
 			inter_H_aux = inter_H[layer_array[p]] + Xi_shear*4*geoq_fac[p]*strain_rate_fac[p]*strain_rate_fac[p]/inter_rho[layer_array[p]];
@@ -315,8 +317,10 @@ PetscErrorCode Swarm2Mesh_2d(){
 				rx = (cx-i*dx_const)/dx_const;
 				rz = (cz-(-depth+k*dz_const))/dz_const;
 
-				if (rx<0 || rx>1) {printf("weird rx=%f\n",rx); exit(1);}
-				if (rz<0 || rz>1) {printf("weird rz=%f\n",rz); exit(1);}
+				if (rx<-1e-12 || rx>1.0+1e-12) {printf("weird rx=%f\n",rx); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
+				rx = PetscMin(PetscMax(rx,0.0),1.0);
+				if (rz<-1e-12 || rz>1.0+1e-12) {printf("weird rz=%f\n",rz); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
+				rz = PetscMin(PetscMax(rz,0.0),1.0);
 
 				rfac = (1.0-rx)*(1.0-rz);
 				qq		[k][i] += rfac/geoq_fac[p]; //<--- harmonic
@@ -368,8 +372,10 @@ PetscErrorCode Swarm2Mesh_2d(){
 				rx = (cx-i*dx_const)/dx_const;
 				rz = (cz-(-depth+k*dz_const))/dz_const;
 
-				if (rx<0 || rx>1) {printf("weird rx=%f\n",rx); exit(1);}
-				if (rz<0 || rz>1) {printf("weird rz=%f\n",rz); exit(1);}
+				if (rx<-1e-12 || rx>1.0+1e-12) {printf("weird rx=%f\n",rx); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
+				rx = PetscMin(PetscMax(rx,0.0),1.0);
+				if (rz<-1e-12 || rz>1.0+1e-12) {printf("weird rz=%f\n",rz); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
+				rz = PetscMin(PetscMax(rz,0.0),1.0);
 
 
 				rfac = (1.0-rx)*(1.0-rz);
