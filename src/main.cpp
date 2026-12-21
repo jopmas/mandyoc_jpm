@@ -49,6 +49,13 @@ double Calc_dt_calor(int rank);
 PetscErrorCode annulus_build_matrices();
 PetscReal annulus_metric_x(PetscReal z);
 PetscErrorCode write_tempo(int cont);
+PetscErrorCode SwarmViewGP_hdf5(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/hdf5_output.cpp
+PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
+PetscErrorCode ViewLithology_zarr(DM dms, int cont); // [jopmas/Claude] src/zarr_output.cpp
+PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim); // [jopmas/Claude] src/zarr_output.cpp
+PetscErrorCode zarr_check_output_folder(void); // [jopmas/Claude] src/zarr_output.cpp
+PetscErrorCode netcdf_check_output_folder(void); // [jopmas/Claude] src/netcdf_output.cpp
+extern PetscInt netcdf_output; // [jopmas/Claude]
 PetscErrorCode calc_drho();
 PetscErrorCode veloc_total(int dimensions);
 PetscErrorCode rescaleVeloc(Vec Veloc_fut, double tempo);
@@ -112,6 +119,8 @@ int main(int argc,char **args)
 
 	// Read ASCII files
 	ierr = reader(rank, "param.txt"); CHKERRQ(ierr);
+	if (zarr_output==1) {ierr = zarr_check_output_folder(); CHKERRQ(ierr);} // [jopmas/Claude] src/zarr_output.cpp
+	if (netcdf_output==1) {ierr = netcdf_check_output_folder(); CHKERRQ(ierr);} // [jopmas/Claude] src/netcdf_output.cpp
 
 	// Check if the number of interfaces in "param.txt" is higher than then number read from command line
 	if (seed_layer_set && seed_layer_size > (n_interfaces + 1)) {
@@ -251,6 +260,9 @@ int main(int argc,char **args)
 
 	if (dimensions == 2 && sp_surface_tracking) {
 		ierr = PetscSNPrintf(prefix, PETSC_MAX_PATH_LEN-1,"surface_%d", tcont); CHKERRQ(ierr);
+		if (zarr_output==1 || netcdf_output==1) { // [jopmas/Claude] surface to .zarr and/or .nc
+			ierr = sp_view_zarr(dms_s, tcont, dimensions); CHKERRQ(ierr);
+		} else // [jopmas/Claude] end
 		ierr = sp_view_2d(dms_s, prefix); CHKERRQ(ierr);
 	}
 
@@ -371,6 +383,19 @@ int main(int argc,char **args)
 			PetscSNPrintf(prefix_litho,PETSC_MAX_PATH_LEN-1,"litho_%d",tcont);
 			if (geoq_on){
 				if (print_step_files==1){
+					if (hdf5_output==1 || zarr_output==1 || netcdf_output==1) { // [jopmas/Claude] particles to mandyoc_<step>.h5 / .zarr / .nc
+						PetscLogDouble Tp1,Tp2;
+						if (hdf5_output==1) {
+							PetscTime(&Tp1);
+							ierr = SwarmViewGP_hdf5(dms,tcont,dimensions);CHKERRQ(ierr);
+							PetscTime(&Tp2); PetscPrintf(PETSC_COMM_WORLD,"particles (writing hdf5): %lf s\n",Tp2-Tp1);
+						}
+						if (zarr_output==1 || netcdf_output==1) {
+							PetscTime(&Tp1);
+							ierr = SwarmViewGP_zarr(dms,tcont,dimensions);CHKERRQ(ierr);
+							PetscTime(&Tp2); PetscPrintf(PETSC_COMM_WORLD,"particles (writing %s): %lf s\n",zarr_output==1?"zarr":"netcdf",Tp2-Tp1);
+						}
+					} else // [jopmas/Claude] end
 					if (dimensions == 2) {
 						ierr = SwarmViewGP_2d(dms,prefix);CHKERRQ(ierr);
 					} else {
@@ -378,6 +403,11 @@ int main(int argc,char **args)
 					}
 				}
 				if (export_lithology==PETSC_TRUE){ //!!! Must be implemented for 3D version
+					if ((zarr_output==1 || netcdf_output==1) && dimensions == 2) { // [jopmas/Claude] lithology to .zarr and/or .nc
+						PetscLogDouble Tl1,Tl2; PetscTime(&Tl1);
+						ierr = ViewLithology_zarr(dms,tcont);CHKERRQ(ierr);
+						PetscTime(&Tl2); PetscPrintf(PETSC_COMM_WORLD,"lithology (writing zarr): %lf s\n",Tl2-Tl1);
+					} else // [jopmas/Claude] end
 					if (dimensions == 2) {
 						ierr = ViewLithology_2d(dms,prefix_litho);CHKERRQ(ierr);
 					}
@@ -385,6 +415,9 @@ int main(int argc,char **args)
 
 				if (dimensions == 2 && sp_surface_tracking) {
 					ierr = PetscSNPrintf(prefix, PETSC_MAX_PATH_LEN-1,"surface_%d", tcont); CHKERRQ(ierr);
+					if (zarr_output==1 || netcdf_output==1) { // [jopmas/Claude] surface to .zarr and/or .nc
+						ierr = sp_view_zarr(dms_s, tcont, dimensions); CHKERRQ(ierr);
+					} else // [jopmas/Claude] end
 					ierr = sp_view_2d(dms_s, prefix); CHKERRQ(ierr);
 				}
 			}
