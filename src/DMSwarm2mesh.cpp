@@ -440,6 +440,12 @@ PetscErrorCode Swarm2Mesh_2d(){
 		ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_strain,local_geoq_strain,qq_strain,1);
 		ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_strain_rate,local_geoq_strain_rate,qq_strain_rate,1);
 		ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_cont,local_geoq_cont,qq_cont,1);
+		if (magmatism_flag==PETSC_TRUE){
+			// without these, X_depletion, Phi and dPhi were halved at the nodes of the seam (divided by the summed geoq_cont)
+			ierr = mean_value_periodic_boundary_2d(da_Thermal,X_depletion,local_X_depletion,qq_X,1);
+			ierr = mean_value_periodic_boundary_2d(da_Thermal,Phi,local_Phi,qq_Phi,1);
+			ierr = mean_value_periodic_boundary_2d(da_Thermal,dPhi,local_dPhi,qq_dPhi,1);
+		}
 	}
 
 

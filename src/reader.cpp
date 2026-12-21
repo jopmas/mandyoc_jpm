@@ -434,8 +434,8 @@ PetscErrorCode reader(int rank, const char fName[]){
 				Lx = 2.0*PETSC_PI*outer_radius;
 				periodic_boundary = 1;
 			}
-			if (sp_surface_tracking == PETSC_TRUE || sp_surface_processes == PETSC_TRUE) {
-				fprintf(stderr, "Error. geometry = annulus: the surface tracking and the surface processes are not available yet.\n");
+			if (periodic_boundary && (sp_surface_tracking == PETSC_TRUE || sp_surface_processes == PETSC_TRUE)) {
+				fprintf(stderr, "Error. geometry = annulus: the surface tracking in the full ring is available only in mandyocjll; use a sector.\n");
 				exit(1);
 			}
 		}

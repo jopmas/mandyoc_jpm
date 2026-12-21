@@ -96,6 +96,7 @@ PetscInt get_i(PetscReal cx);
 PetscInt get_k(PetscReal cz);
 PetscReal get_rx(PetscReal cx, PetscInt i);
 PetscReal get_rz(PetscReal cz, PetscInt k);
+PetscReal annulus_metric_x(PetscReal z);
 bool verbose_debug=false;
 
 PetscErrorCode sp_create_surface_swarm_2d()
@@ -159,6 +160,8 @@ PetscErrorCode sp_create_surface_swarm_2d()
             for (PetscInt i = 0; i < dms_s_ppe; i++) {
                 rx = (i * dx_const)/(dms_s_ppe);
                 px = p * dx_const + rx;
+                // (Nx-1)*dx can exceed Lx by a rounding error (e.g. Lx = R*theta in the annulus): keep that point at Lx
+                if (px > Lx && px - Lx < 1.0e-9 * dx_const) px = Lx;
 
                 if (p < milocal - 1) {
                     pz = (1.0 - (rx / dx_const)) * (interfaces[(n_interfaces-1) * Nx + p]) + (rx / dx_const) * (interfaces[(n_interfaces-1) * Nx + p + 1]);
@@ -285,7 +288,8 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
         if (use_rk4) {
             rk4_velocity_2d(cx, cz, dt, &vx, &vz);
         } else {
-            vx = linear_interpolation(rx, rz, VV[k][i].u, VV[k][i+1].u, VV[k+1][i].u, VV[k+1][i+1].u);
+            // annulus: the velocity of the logical x (u R_outer/r), as the particles; 1 in a box
+            vx = linear_interpolation(rx, rz, VV[k][i].u, VV[k][i+1].u, VV[k+1][i].u, VV[k+1][i+1].u)*annulus_metric_x(cz);
             vz = linear_interpolation(rx, rz, VV[k][i].w, VV[k][i+1].w, VV[k+1][i].w, VV[k+1][i+1].w);
         }
         array[2 * p] += dt * vx;
@@ -428,6 +432,7 @@ PetscErrorCode sp_surface_swarm_interpolation()
         for (j = 0; j < dms_s_ppe; j++) {
             rx = (j * dx_const)/(dms_s_ppe);
             px = i * dx_const + rx;
+            if (px > Lx && px - Lx < 1.0e-9 * dx_const) px = Lx;   // rounding of (Nx-1)*dx, as in the creation
 
             if (px > Lx) {
                 break;
