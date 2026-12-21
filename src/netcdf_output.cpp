@@ -33,6 +33,8 @@
 
 extern double tempo;
 extern double Lx, Ly, depth;
+extern PetscInt geometry_annulus;
+extern PetscReal outer_radius;
 extern PetscInt netcdf_compression;
 extern PetscInt netcdf_shuffle;
 
@@ -92,6 +94,29 @@ static PetscErrorCode nc_string_attr(hid_t obj, const char *name, const std::str
 {
 	PetscFunctionBeginUser;
 	NC_CHECK(H5LTset_attribute_string(obj, ".", name, value.c_str()));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+static PetscErrorCode nc_double_attr(hid_t obj, const char *name, double value)
+{
+	PetscFunctionBeginUser;
+	NC_CHECK(H5LTset_attribute_double(obj, ".", name, &value, 1));
+	PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+/* attributes of the geometry in every file, as the .zarr stores and mandyocjll: in the annulus x is the arc length at
+ * the outer radius and z = r - outer_radius (nothing in a box) */
+static PetscErrorCode nc_geometry_attrs(hid_t file)
+{
+	PetscFunctionBeginUser;
+	if (geometry_annulus) {
+		PetscCall(nc_string_attr(file, "geometry", "annulus"));
+		PetscCall(nc_double_attr(file, "outer_radius", (double)outer_radius));
+		PetscCall(nc_double_attr(file, "inner_radius", (double)outer_radius - depth));
+		PetscCall(nc_double_attr(file, "lx", Lx));
+		PetscCall(nc_double_attr(file, "angular_span_degrees", Lx / (double)outer_radius * 180.0 / PETSC_PI));
+		PetscCall(nc_string_attr(file, "velocity_components", "vx: tangential (increasing x, clockwise), vz: radial (outward)"));
+	}
 	PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -238,6 +263,7 @@ PetscErrorCode write_all_netcdf_(int cont, Vec u, const char *variable_name)
 			}
 			H5Dclose(tds);
 			PetscCall(nc_string_attr(file, "Conventions", "CF-1.8"));
+			PetscCall(nc_geometry_attrs(file));
 		} else {
 			file = H5Fopen(path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
 			NC_CHECK(file);
@@ -362,6 +388,7 @@ static PetscErrorCode nc_write_generic(const std::string &path, int cont, const 
 		}
 		H5Dclose(tds);
 		PetscCall(nc_set_attrs(file, file_attrs));
+		PetscCall(nc_geometry_attrs(file));
 	} else {
 		file = H5Fopen(path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
 		NC_CHECK(file);

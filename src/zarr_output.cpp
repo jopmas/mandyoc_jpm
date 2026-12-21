@@ -48,6 +48,8 @@ extern double dx_const, dz_const;
 extern double Lx, Ly, depth;
 extern long Nx, Nz;
 extern PetscInt zarr_compression;
+extern PetscInt geometry_annulus;
+extern PetscReal outer_radius;
 extern PetscInt zarr_output, netcdf_output;
 /* [jopmas/Claude] src/netcdf_output.cpp: the same gathered data written to .nc when netcdf_output = True */
 PetscMPIInt netcdf_root(const char *name);
@@ -107,6 +109,26 @@ static std::string json_strs(const std::vector<std::string> &v)
 	std::string s = "[";
 	for (size_t i = 0; i < v.size(); i++) s += (i ? ", " : "") + json_str(v[i]);
 	return s + "]";
+}
+
+/* attributes of the geometry in the .zattrs of every store, as mandyocjll: in the annulus x is the arc length at the
+ * outer radius and z = r - outer_radius (empty in a box) */
+static std::string zarr_geometry_attrs(void)
+{
+	char b[512];
+	if (!geometry_annulus) return "";
+	snprintf(b, sizeof b, "\"geometry\": \"annulus\", \"outer_radius\": %.17g, \"inner_radius\": %.17g, \"lx\": %.17g, "
+	         "\"angular_span_degrees\": %.17g, \"velocity_components\": \"vx: tangential (increasing x, clockwise), vz: radial (outward)\"",
+	         (double)outer_radius, (double)outer_radius - depth, Lx, Lx / (double)outer_radius * 180.0 / PETSC_PI);
+	return b;
+}
+
+/* group attributes: those given, then those of the geometry */
+static std::string zarr_group_attrs(const std::string &attrs)
+{
+	std::string g = zarr_geometry_attrs();
+	if (g.empty()) return attrs;
+	return attrs.empty() ? g : attrs + ", " + g;
 }
 
 static PetscErrorCode zarr_mkdir(const std::string &path)
@@ -172,7 +194,7 @@ static PetscErrorCode zarr_write_metadata(const std::string &store, const std::v
 
 	PetscFunctionBeginUser;
 	meta[".zgroup"] = "{\"zarr_format\": 2}";
-	meta[".zattrs"] = "{" + group_attrs + "}";
+	meta[".zattrs"] = "{" + zarr_group_attrs(group_attrs) + "}";
 	for (const ZArray &a : arrays) {
 		/* fill_value null: xarray masks the values equal to a fill_value of zarr v2 */
 		meta[a.name + "/.zarray"] = "{\"chunks\": " + json_ints(a.chunks) + ", \"compressor\": " + comp +
