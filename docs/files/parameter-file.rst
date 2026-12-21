@@ -78,6 +78,26 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         type: True/False :raw-html:`<br />`
         unit: :raw-html:`<br />`
         definition: allows simulation with periodic boundary in the horizontal direction
+    * geometry
+        default: cartesian  :raw-html:`<br />`
+        type: cartesian/annulus :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: annulus solves the 2D problem in polar coordinates (a ring or a segment of a ring, as in StagYY). The mesh stays logical: x is the arc length at the outer radius, z = r - outer_radius; u is the tangential velocity and w the radial (outward) velocity; gravity is radial. Only in 2D; surface processes are not available
+    * outer_radius
+        default: 6371.0e3  :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: m :raw-html:`<br />`
+        definition: outer radius of the annulus; the inner radius is outer_radius - Lz
+    * angular_span
+        default: Lx/outer_radius  :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: degrees :raw-html:`<br />`
+        definition: angle of the annulus segment; it sets Lx = outer_radius * angle. 360 gives the full ring, which is made periodic
+    * remove_net_rotation
+        default: True  :raw-html:`<br />`
+        type: True/False :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: in the full ring with free slip at the top and the bottom, pins the tangential velocity of one node and removes the rigid rotation after each Stokes solve
     * high_kappa_in_asthenosphere         
         default: False  :raw-html:`<br />`
         type: True/False :raw-html:`<br />`

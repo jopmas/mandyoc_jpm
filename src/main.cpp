@@ -46,6 +46,8 @@ PetscErrorCode write_veloc(int cont, PetscInt binary_out);
 PetscErrorCode write_veloc_cond(int cont, PetscInt binary_out);
 PetscErrorCode destroy_veloc();
 double Calc_dt_calor(int rank);
+PetscErrorCode annulus_build_matrices();
+PetscReal annulus_metric_x(PetscReal z);
 PetscErrorCode write_tempo(int cont);
 PetscErrorCode calc_drho();
 PetscErrorCode veloc_total(int dimensions);
@@ -161,6 +163,8 @@ int main(int argc,char **args)
 	dx_const = Lx/(Nx-1);
 	dy_const = Ly/(Ny-1);
 	dz_const = depth/(Nz-1);
+
+	if (geometry_annulus == 1) {ierr = annulus_build_matrices(); CHKERRQ(ierr);}
 
 	//PetscPrintf(PETSC_COMM_WORLD, "dx=%lf dz=%lf\n",dx_const,dz_const);
 
@@ -425,6 +429,7 @@ double Calc_dt_calor(int rank) {
 
 	if (dimensions == 2) {
 		dh_v_mod = dx_const; //check: only in 2d
+		if (geometry_annulus == 1) dh_v_mod = dx_const/annulus_metric_x(-depth); // arc length at the inner radius
 		if (ind_v_mod%2==1) dh_v_mod = dz_const; //check: only in 2d
 		dt_calor = 0.1*(dh_v_mod/max_mod_v)/(seg_per_ano*sub_division_time_step);
 	} else {

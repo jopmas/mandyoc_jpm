@@ -170,6 +170,9 @@ extern int n_interfaces;
 
 extern PetscInt binary_output;
 
+PetscInt annulus_rotation_pinned();
+PetscErrorCode annulus_remove_net_rotation_2d(DM da, Vec V);
+
 PetscErrorCode create_veloc(int dimensions, PetscInt mx, PetscInt my, PetscInt mz, PetscInt Px, PetscInt Py, PetscInt Pz)
 {
 	PetscInt       dof,stencil_width;
@@ -426,6 +429,10 @@ PetscErrorCode create_veloc(int dimensions, PetscInt mx, PetscInt my, PetscInt m
 					if (k==P-1 && bcv_top_slip==1){
 						ff2d[k][i].u = 0.0;
 					}
+
+					// full annulus with free slip: the tangential velocity of one node removes the rigid rotation. Not in
+					// the column i = 0, which receives the forces of its periodic copy (i = Nx-1) in AssembleF_Veloc_2d
+					if (i==1 && k==0 && annulus_rotation_pinned()) ff2d[k][i].u = 0.0;
 
 				}
 			}
@@ -690,6 +697,7 @@ PetscErrorCode solve_veloc(int dimensions)
 
 	if (dimensions == 2) {
 		shift_pressure_2d();
+		ierr = annulus_remove_net_rotation_2d(da_Veloc, Veloc_fut); CHKERRQ(ierr);
 	} else {
 		shift_pressure_3d();
 	}
