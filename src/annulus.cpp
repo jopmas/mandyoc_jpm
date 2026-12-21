@@ -1,5 +1,6 @@
-// Annulus geometry (geometry = annulus): 2D ring or ring segment, as the spherical annulus of StagYY
-// (Hernlund and Tackley, 2008; Tackley, 2008), with finite elements.
+// Annulus geometry (geometry = annulus): 2D ring or ring segment in polar coordinates (the cylindrical annulus;
+// the spherical annulus of Hernlund and Tackley, 2008, is not implemented), with finite elements, as StagYY does
+// for the whole mantle in 2D (Tackley, 2008).
 //
 // The mesh stays the logical, uniform mesh of Mandyoc: x is the arc length at the outer radius (0 to Lx) and z is
 // the radius minus the outer radius (-depth to 0). The two velocity components of a node are the tangential (u,
