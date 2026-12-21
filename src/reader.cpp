@@ -86,6 +86,10 @@ extern PetscInt checkered;
 extern PetscReal pressure_const;
 extern PetscInt initial_dynamic_range;
 extern PetscInt periodic_boundary;
+extern PetscInt geometry_annulus;
+extern PetscReal outer_radius;
+extern PetscReal angular_span;
+extern PetscInt remove_net_rotation;
 extern PetscInt nx_ppe;
 extern PetscInt ny_ppe;
 extern PetscInt nz_ppe;
@@ -345,6 +349,10 @@ PetscErrorCode reader(int rank, const char fName[]){
 			else if (strcmp(tkn_w, "checkered") == 0) {checkered = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "initial_dynamic_range") == 0) {initial_dynamic_range = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "periodic_boundary") == 0) {periodic_boundary = check_a_b(tkn_w, tkn_v, "True", "False");}
+			else if (strcmp(tkn_w, "geometry") == 0) {geometry_annulus = check_a_b(tkn_w, tkn_v, "annulus", "cartesian");}
+			else if (strcmp(tkn_w, "outer_radius") == 0) {outer_radius = atof(tkn_v);}
+			else if (strcmp(tkn_w, "angular_span") == 0) {angular_span = atof(tkn_v);}
+			else if (strcmp(tkn_w, "remove_net_rotation") == 0) {remove_net_rotation = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "sp_surface_tracking") == 0) {sp_surface_tracking = check_a_b_bool(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "sp_surface_processes") == 0) {sp_surface_processes = check_a_b_bool(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "plot_sediment") == 0) {plot_sediment = check_a_b_bool(tkn_w, tkn_v, "True", "False");}
@@ -405,6 +413,32 @@ PetscErrorCode reader(int rank, const char fName[]){
 		if (nz_ppe < 0) nz_ppe = 0;
 		if (initial_print_step < 0) initial_print_step = 0;
 		if (sp_d_c > 0) set_sp_d_c = PETSC_TRUE;
+
+		// annulus (annulus.cpp): lx is the arc length at the outer radius; angular_span (degrees) replaces it. A full
+		// ring (360 degrees) is periodic in x
+		if (geometry_annulus == 1) {
+			if (dimensions != 2) {
+				fprintf(stderr, "Error. geometry = annulus is 2D (dimensions = 2); the 3D spherical shell is not available yet.\n");
+				exit(1);
+			}
+			if (angular_span > 0.0) Lx = outer_radius*angular_span*PETSC_PI/180.0;
+			if (depth >= outer_radius) {
+				fprintf(stderr, "Error. lz (%lg m) must be smaller than outer_radius (%lg m).\n", depth, outer_radius);
+				exit(1);
+			}
+			if (Lx/outer_radius > 2.0*PETSC_PI*(1.0 + 1.0E-9)) {
+				fprintf(stderr, "Error. The annulus spans more than 360 degrees (lx/outer_radius = %lg).\n", Lx/outer_radius);
+				exit(1);
+			}
+			if (PetscAbsReal(Lx/outer_radius - 2.0*PETSC_PI) < 1.0E-9*2.0*PETSC_PI) {
+				Lx = 2.0*PETSC_PI*outer_radius;
+				periodic_boundary = 1;
+			}
+			if (sp_surface_tracking == PETSC_TRUE || sp_surface_processes == PETSC_TRUE) {
+				fprintf(stderr, "Error. geometry = annulus: the surface tracking and the surface processes are not available yet.\n");
+				exit(1);
+			}
+		}
 
 		if (sp_surface_processes == PETSC_TRUE && sp_surface_tracking == PETSC_FALSE) {
 			sp_surface_tracking = PETSC_TRUE;
@@ -519,6 +553,10 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&pressure_const,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&initial_dynamic_range,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&periodic_boundary,1,MPI_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&geometry_annulus,1,MPIU_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&outer_radius,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&angular_span,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&remove_net_rotation,1,MPIU_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&nx_ppe,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&ny_ppe,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&nz_ppe,1,MPI_INT,0,PETSC_COMM_WORLD);
@@ -575,6 +613,7 @@ PetscErrorCode reader(int rank, const char fName[]){
 		h0_scaled = depth;
 		depth /= h0_scaled;
 		Lx /= h0_scaled;
+		outer_radius /= h0_scaled;
 		if (dimensions==3) Ly /= h0_scaled;
 
 		visc0_scaled = visc_MAX;
