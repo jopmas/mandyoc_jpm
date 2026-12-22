@@ -31,6 +31,7 @@ extern PetscReal z_magma_high;
 extern PetscInt magmatic_layer;
 
 extern PetscReal previous_magmatic_volume;
+extern PetscReal h0_scaled;
 
 extern PetscInt geometry_annulus;
 extern double depth;
@@ -67,7 +68,7 @@ PetscErrorCode calc_magmatic_extraction(){
 
     previous_magmatic_volume = total_magmatism;
 
-    PetscPrintf(PETSC_COMM_WORLD,"Volume of magmatism created: %lg m2\n",magmatism_volume);
+    PetscPrintf(PETSC_COMM_WORLD,"Volume of magmatism created: %lg m2\n",magmatism_volume*h0_scaled*h0_scaled);
 
 
 
@@ -161,7 +162,7 @@ PetscErrorCode magmatic_extrusive(PetscReal magma_volume,PetscReal x_center)
 
         //magmatic
 
-        PetscReal sigma = 10000.0; // !!! make it free for the user
+        PetscReal sigma = 10000.0/h0_scaled; // !!! make it free for the user
 
         //maximum thickness of the magmatism: Area/(sigma*sqrt(2*pi))
         PetscReal magma_amplitude = magma_volume/(sigma*sqrt(2*3.14159));

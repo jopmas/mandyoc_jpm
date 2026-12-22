@@ -35,6 +35,8 @@ extern double tempo;
 extern double Lx, Ly, depth;
 extern PetscInt geometry_annulus;
 extern PetscReal outer_radius;
+extern PetscReal h0_scaled;
+double output_si_scale(const std::string &name); /* zarr_output.cpp */
 extern PetscInt netcdf_compression;
 extern PetscInt netcdf_shuffle;
 
@@ -111,9 +113,9 @@ static PetscErrorCode nc_geometry_attrs(hid_t file)
 	PetscFunctionBeginUser;
 	if (geometry_annulus) {
 		PetscCall(nc_string_attr(file, "geometry", "annulus"));
-		PetscCall(nc_double_attr(file, "outer_radius", (double)outer_radius));
-		PetscCall(nc_double_attr(file, "inner_radius", (double)outer_radius - depth));
-		PetscCall(nc_double_attr(file, "lx", Lx));
+		PetscCall(nc_double_attr(file, "outer_radius", (double)outer_radius * h0_scaled));
+		PetscCall(nc_double_attr(file, "inner_radius", ((double)outer_radius - depth) * h0_scaled));
+		PetscCall(nc_double_attr(file, "lx", Lx * h0_scaled));
 		PetscCall(nc_double_attr(file, "angular_span_degrees", Lx / (double)outer_radius * 180.0 / PETSC_PI));
 		PetscCall(nc_string_attr(file, "velocity_components", "vx: tangential (increasing x, clockwise), vz: radial (outward)"));
 	}
@@ -208,7 +210,8 @@ PetscErrorCode write_all_netcdf_(int cont, Vec u, const char *variable_name)
 
 		if (dim == 2) shape[2] = (hsize_t)M;
 		nc_variable_info(name, f4, units);
-		for (double &x : data) if (PetscAbsReal(x) < 1e-50) x = 0;
+		double si = output_si_scale(name);
+		for (double &x : data) x = PetscAbsReal(x) < 1e-50 ? 0 : x * si;
 
 		if (!nc_created.count(name)) {
 			hid_t fcpl = H5Pcreate(H5P_FILE_CREATE);
@@ -220,9 +223,9 @@ PetscErrorCode write_all_netcdf_(int cont, Vec u, const char *variable_name)
 			nc_created.insert(name);
 
 			std::vector<float> xs(M), zs(dim == 3 ? P : N), ys(dim == 3 ? N : 0);
-			for (PetscInt i = 0; i < M; i++) xs[i] = (float)(M > 1 ? Lx * i / (M - 1.0) : 0.0);
-			for (size_t i = 0; i < zs.size(); i++) zs[i] = (float)(zs.size() > 1 ? -depth + depth * i / (zs.size() - 1.0) : -depth);
-			for (size_t i = 0; i < ys.size(); i++) ys[i] = (float)(ys.size() > 1 ? Ly * i / (ys.size() - 1.0) : 0.0);
+			for (PetscInt i = 0; i < M; i++) xs[i] = (float)((M > 1 ? Lx * i / (M - 1.0) : 0.0) * h0_scaled);
+			for (size_t i = 0; i < zs.size(); i++) zs[i] = (float)((zs.size() > 1 ? -depth + depth * i / (zs.size() - 1.0) : -depth) * h0_scaled);
+			for (size_t i = 0; i < ys.size(); i++) ys[i] = (float)((ys.size() > 1 ? Ly * i / (ys.size() - 1.0) : 0.0) * h0_scaled);
 			PetscCall(nc_create_scale(file, "time", H5T_IEEE_F64LE, (hsize_t)-1, NULL, "Myr", "T"));
 			PetscCall(nc_create_scale(file, "z", H5T_IEEE_F32LE, zs.size(), zs.data(), "m", "Z"));
 			if (dim == 3) PetscCall(nc_create_scale(file, "y", H5T_IEEE_F32LE, ys.size(), ys.data(), "m", "Y"));
@@ -436,8 +439,8 @@ PetscErrorCode nc_write_lithology(int cont, const int8_t *mesh, PetscInt nx, Pet
 {
 	std::vector<float> xs(nx), zs(nz);
 	PetscFunctionBeginUser;
-	for (PetscInt i = 0; i < nx; i++) xs[i] = (float)(nx > 1 ? Lx * i / (nx - 1.0) : 0.0);
-	for (PetscInt i = 0; i < nz; i++) zs[i] = (float)(nz > 1 ? -depth + depth * i / (nz - 1.0) : -depth);
+	for (PetscInt i = 0; i < nx; i++) xs[i] = (float)((nx > 1 ? Lx * i / (nx - 1.0) : 0.0) * h0_scaled);
+	for (PetscInt i = 0; i < nz; i++) zs[i] = (float)((nz > 1 ? -depth + depth * i / (nz - 1.0) : -depth) * h0_scaled);
 	std::vector<NcScale> scales = {{"z", H5T_IEEE_F32LE, (hsize_t)nz, zs.data(), {{"long_name", "z"}, {"units", "m"}, {"axis", "Z"}}},
 	                               {"x", H5T_IEEE_F32LE, (hsize_t)nx, xs.data(), {{"long_name", "x"}, {"units", "m"}, {"axis", "X"}}}};
 	std::vector<NcVar> vars = {{"lithology", H5T_STD_I8LE, H5T_NATIVE_INT8, {"z", "x"}, {(hsize_t)nz, (hsize_t)nx}, mesh,
@@ -451,7 +454,7 @@ PetscErrorCode nc_write_surface(int cont, const double *height, PetscInt n)
 {
 	std::vector<float> xs(n);
 	PetscFunctionBeginUser;
-	for (PetscInt i = 0; i < n; i++) xs[i] = (float)(n > 1 ? Lx * i / (n - 1.0) : 0.0);
+	for (PetscInt i = 0; i < n; i++) xs[i] = (float)((n > 1 ? Lx * i / (n - 1.0) : 0.0) * h0_scaled);
 	std::vector<NcScale> scales = {{"x", H5T_IEEE_F32LE, (hsize_t)n, xs.data(), {{"long_name", "x"}, {"units", "m"}, {"axis", "X"}}}};
 	std::vector<NcVar> vars = {{"surface", H5T_IEEE_F32LE, H5T_NATIVE_DOUBLE, {"x"}, {(hsize_t)n}, height,
 	                            {{"long_name", "surface"}, {"units", "m"}}}};

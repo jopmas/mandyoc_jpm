@@ -82,7 +82,7 @@ double calc_visco_ponto(double T,double P, double x, double z,double geoq_ponto,
 		double Q = 225.0/log(r)-0.25*log(r);
 		double G = 15./log(r)-0.5;
 		
-		return(geoq_ponto*visco_ref*exp(  Q/(T/Delta_T+G) - Q/(0.5+G)    ));
+		return(geoq_ponto*visco_ref*exp(  Q/(T/Delta_T+G) - Q/(0.5+G)    )/visc0_scaled);
 	}
 	else if (rheol==2)
 	{

@@ -83,6 +83,8 @@ extern PetscInt RK4;
 extern PetscInt periodic_boundary;
 
 extern PetscReal epsilon_x;
+extern PetscReal time0_scaled;
+extern PetscReal pressure0_scaled;
 
 extern int tcont;
 
@@ -126,6 +128,7 @@ PetscReal linear_interpolation(PetscReal rx, PetscReal rz,PetscScalar V0, PetscS
 
 PetscInt get_i(PetscReal cx){
 	PetscInt i = (int)(cx/dx_const);
+	if (i==Nx-1 && cx<=Lx*(1.0+1e-12)) i=Nx-2; // x = Lx up to round-off, e.g. -1e-10 + Lx when wrapping across the seam
 	if (i<0 || i>=Nx-1) {printf("weird i=%d get_i cx = %lf\n",i,cx); exit(1);}
 	if (i==Nx-1) i=Nx-2;
 
@@ -594,7 +597,7 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 			strain_rate_fac[p] = E2_invariant;
 
 			if (strain_healing==PETSC_TRUE){ 
-				strain_fac[p]-=dt*A_healing*exp(-k_healing*(T0_healing+273.)/(tp+273.0));
+				strain_fac[p]-=dt*time0_scaled*A_healing*exp(-k_healing*(T0_healing+273.)/(tp+273.0));
 				if (strain_fac[p]<0.0) strain_fac[p]=0.0;
 			}
 
@@ -606,7 +609,7 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 			if (magmatism_flag==PETSC_TRUE){ // !!! Should be included for the 3D version
 				
 
-				float Ts = Ts0 + dTsdP * Pp + dTsdX * (X_array[p]-1);
+				float Ts = Ts0 + dTsdP * (Pp*pressure0_scaled) + dTsdX * (X_array[p]-1);
 
 				float facX = dTsdX*X_array[p]/(1-Phi_array[p]);
 				float L = tp*dS/c_heat_capacity;
@@ -832,7 +835,7 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 			strain_rate_fac[p] = E2_invariant;
 
 			if (strain_healing==PETSC_TRUE){
-				strain_fac[p]-=dt*A_healing*exp(-k_healing*(T0_healing+273.)/(tp+273.0));
+				strain_fac[p]-=dt*time0_scaled*A_healing*exp(-k_healing*(T0_healing+273.)/(tp+273.0));
 				if (strain_fac[p]<0.0) strain_fac[p]=0.0;
 			}
 
@@ -848,7 +851,7 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 				float dTsdX = 440.0; //K //!!! Include in the parameters file
 				float dS = 400.0; //J/kg/K //!!! Include in the parameters file
 
-				float Ts = Ts0 + dTsdP * Pp + dTsdX * (X_array[p]-1);
+				float Ts = Ts0 + dTsdP * (Pp*pressure0_scaled) + dTsdX * (X_array[p]-1);
 
 				float facX = dTsdX*X_array[p]/(1-Phi_array[p]);
 				float L = tp*dS/c_heat_capacity;

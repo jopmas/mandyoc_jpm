@@ -95,8 +95,8 @@ PetscErrorCode montaKeThermal_simplif_2d(double *Ke_local,double *Ke,double kapp
 
 	double eps[2],a_aux[2];
 
-	a_aux[0]= vv[0]*dx_const/(kappa_eff*2.0);
-	a_aux[1]= vv[1]*dz_const/(kappa_eff*2.0);
+	a_aux[0]= vv[0]*dx_const/(kappa_eff*diffusion_scaled*2.0);
+	a_aux[1]= vv[1]*dz_const/(kappa_eff*diffusion_scaled*2.0);
 
 
 	for (i=0;i<2;i++){
@@ -318,9 +318,9 @@ PetscErrorCode montaKeThermal_simplif_3d(double *Ke_local,double *Ke){
 
 	double eps[3],a_aux[3];
 
-	a_aux[0]= vv[0]*dx_const/(kappa*2.0);
-	a_aux[1]= vv[1]*dy_const/(kappa*2.0);
-	a_aux[2]= vv[2]*dz_const/(kappa*2.0);
+	a_aux[0]= vv[0]*dx_const/(kappa*diffusion_scaled*2.0);
+	a_aux[1]= vv[1]*dy_const/(kappa*diffusion_scaled*2.0);
+	a_aux[2]= vv[2]*dz_const/(kappa*diffusion_scaled*2.0);
 
 
 	for (i=0;i<3;i++){

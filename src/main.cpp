@@ -282,12 +282,7 @@ int main(int argc,char **args)
 			print_step = print_step_aux;
 			PetscPrintf(PETSC_COMM_WORLD, "\n\n*** Restored print_step = %d\n\n", print_step);
 		}
-		if (non_dim==1){
-			PetscPrintf(PETSC_COMM_WORLD,"\n\nstep = %d, time = %.3g, dt = %.3g\n",tcont,tempo,dt_calor);
-		}
-		else{
-			PetscPrintf(PETSC_COMM_WORLD,"\n\nstep = %d, time = %.3g yr, dt = %.3g yr\n",tcont,tempo,dt_calor);
-		}
+		PetscPrintf(PETSC_COMM_WORLD,"\n\nstep = %d, time = %.3g yr, dt = %.3g yr\n",tcont,tempo,dt_calor);
 
 
 		//PetscPrintf(PETSC_COMM_WORLD,"next sp %.3g Myr\n\n", sp_eval_time);
@@ -478,8 +473,6 @@ double Calc_dt_calor(int rank) {
 
 	if (dt_calor>dt_MAX) dt_calor=dt_MAX;
 	dt_calor_sec = dt_calor*seg_per_ano;
-
-	if (non_dim==1) dt_calor*=seg_per_ano;
 
 	return dt_calor_sec;
 }

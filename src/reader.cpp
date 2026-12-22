@@ -185,6 +185,8 @@ char str[100];
 extern PetscInt non_dim;
 
 extern PetscReal h0_scaled;
+extern double seg_per_ano;
+extern PetscReal epsilon_x;
 extern PetscReal visc0_scaled;
 extern PetscReal g0_scaled;
 extern PetscReal rho0_scaled;
@@ -652,6 +654,8 @@ PetscErrorCode reader(int rank, const char fName[]){
 		kappa0_scaled = kappa; //!!! check in the case of variable kappa
 		kappa /= kappa0_scaled;
 
+		epsilon_x /= h0_scaled;
+
 	}
 
 	if (rank==0){
@@ -678,6 +682,10 @@ PetscErrorCode reader(int rank, const char fName[]){
 	veloc0_scaled = rho0_scaled*g0_scaled*h0_scaled*h0_scaled/visc0_scaled;
 
 	time0_scaled = h0_scaled/veloc0_scaled;
+
+	// nondimensionalization: one year in units of time0_scaled. The times (tempo, dt_calor, dt_max, time_max and those
+	// of the input files) stay in years, and only the time step of the equations (dt_calor_sec) is nondimensional
+	seg_per_ano /= time0_scaled;
 	//if (time0_scaled!=1.0 || veloc0_scaled!=1) non_dim=1;
 
 	advection_scaled = veloc0_scaled*time0_scaled/h0_scaled;
@@ -847,6 +855,7 @@ PetscErrorCode reader(int rank, const char fName[]){
 					for (PetscInt i = 0; i < n_interfaces + 1; i++)
 					{
 						fscanf(f_interfaces, "%lf", &conductivity[i]);
+						conductivity[i] /= kappa0_scaled;
 					}
 				}
 				else if (strcmp(str, "weakening_seed") == 0)
