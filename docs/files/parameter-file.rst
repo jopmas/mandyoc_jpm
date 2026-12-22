@@ -92,7 +92,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         default: Lx/outer_radius  :raw-html:`<br />`
         type: real number :raw-html:`<br />`
         unit: degrees :raw-html:`<br />`
-        definition: angle of the annulus segment; it sets Lx = outer_radius * angle. 360 gives the full ring, which is made periodic
+        definition: angle of the annulus segment; it sets Lx = outer_radius * angle. 360 gives the full ring, which is made periodic. In the full ring the surface tracking is periodic; sp_mode = sedimentation_rate_limited and theunissen_sedimentation, which deposit from the margins, need a sector
     * remove_net_rotation
         default: True  :raw-html:`<br />`
         type: True/False :raw-html:`<br />`
