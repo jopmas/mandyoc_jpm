@@ -446,8 +446,9 @@ PetscErrorCode reader(int rank, const char fName[]){
 				Lx = 2.0*PETSC_PI*outer_radius;
 				periodic_boundary = 1;
 			}
-			if (periodic_boundary && (sp_surface_tracking == PETSC_TRUE || sp_surface_processes == PETSC_TRUE)) {
-				fprintf(stderr, "Error. geometry = annulus: the surface tracking in the full ring is available only in mandyocjll; use a sector.\n");
+			if (periodic_boundary && sp_surface_processes == PETSC_TRUE &&
+				(sp_mode == SP_SEDIMENTATION_RATE_LIMITED || sp_mode == SP_THEUNISSEN_SEDIMENTATION)) {
+				fprintf(stderr, "Error. geometry = annulus: this sp_mode deposits from the margins of the model; use a sector, not the full ring.\n");
 				exit(1);
 			}
 		}

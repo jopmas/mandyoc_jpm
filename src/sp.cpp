@@ -1,3 +1,4 @@
+#include <math.h>
 #include <petscdmda.h>
 #include <petscdmshell.h>
 #include <petscdmswarm.h>
@@ -97,6 +98,14 @@ PetscInt get_k(PetscReal cz);
 PetscReal get_rx(PetscReal cx, PetscInt i);
 PetscReal get_rz(PetscReal cz, PetscInt k);
 PetscReal annulus_metric_x(PetscReal z);
+PetscInt annulus_full();
+
+// full ring: the surface is periodic in x (the points at x = 0 and x = Lx are the same)
+static PetscReal sp_wrap_x(PetscReal x)
+{
+    x = fmod(x, Lx);
+    return x < 0.0 ? x + Lx : x;
+}
 bool verbose_debug=false;
 
 PetscErrorCode sp_create_surface_swarm_2d()
@@ -163,7 +172,8 @@ PetscErrorCode sp_create_surface_swarm_2d()
                 // (Nx-1)*dx can exceed Lx by a rounding error (e.g. Lx = R*theta in the annulus): keep that point at Lx
                 if (px > Lx && px - Lx < 1.0e-9 * dx_const) px = Lx;
 
-                if (p < milocal - 1) {
+                // p is a global index: every node but the last one has a right neighbor
+                if (p < Nx - 1) {
                     pz = (1.0 - (rx / dx_const)) * (interfaces[(n_interfaces-1) * Nx + p]) + (rx / dx_const) * (interfaces[(n_interfaces-1) * Nx + p + 1]);
                 } else {
                     pz = interfaces[(n_interfaces-1) * Nx + p];
@@ -261,12 +271,14 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
         cx = array[2 * p];
         cz = array[2 * p + 1];
 
+        if (annulus_full()) cx = sp_wrap_x(cx);
+
         if (cx >= Lx) {
             printf("[SP] surface horizontal advetion - outside: cx=%.4e>=%.4e\n\n", cx, Lx);
             cx = Lx - epsilon_x;
         }
 
-        if (cx <= 0.0) {
+        if (cx <= 0.0 && !annulus_full()) {
             printf("[SP] surface horizontal advetion - outside: cx=%.4e<=0.0\n\n", cx);
             cx = epsilon_x;
         }
@@ -294,6 +306,8 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
         }
         array[2 * p] += dt * vx;
         array[2 * p + 1] += dt * vz;
+        // a point that leaves the ring by one end enters by the other (before the migration)
+        if (annulus_full()) array[2 * p] = sp_wrap_x(array[2 * p]);
     }
 
     if (use_rk4) {ierr = rk4_velocity_end_2d(); CHKERRQ(ierr);}
@@ -448,8 +462,11 @@ PetscErrorCode sp_surface_swarm_interpolation()
             p_aux_l = PETSC_FALSE;
             p_aux_r = PETSC_FALSE;
 
+            // full ring: the images one period to the left and to the right are also neighbors
+            PetscInt n_images = annulus_full() ? 1 : 0;
+            for (PetscInt image = -n_images; image <= n_images; image++)
             for (p = 0; p < dms_s_size; p++) {
-                cx_aux = seq_array[2*p];
+                cx_aux = seq_array[2*p] + image*Lx;
                 cz_aux = seq_array[2*p+1];
 
                 if (cx_aux < px && (px - cx_aux) < delta_x_l) {
@@ -600,8 +617,10 @@ PetscErrorCode sp_evaluate_surface_processes_2d_diffusion(PetscReal dt)
 
         r = sp_d_c*sp_dt/(sp_dx*sp_dx);
 
-        seq_array[1] = seq_array[3];
-        seq_array[2*n-1] = seq_array[2*n-3];
+        if (!annulus_full()) {
+            seq_array[1] = seq_array[3];
+            seq_array[2*n-1] = seq_array[2*n-3];
+        }
 
         t = 0;
         do {
@@ -609,9 +628,17 @@ PetscErrorCode sp_evaluate_surface_processes_2d_diffusion(PetscReal dt)
                 z[j] = seq_array[2*j+1];
             }
 
-            // TODO: exclude left/right borders?
-            for (j = 1; j < n-1; j++) {
-                seq_array[2*j+1] = z[j] + r*(z[j+1] - 2.0*z[j] + z[j-1]);
+            if (annulus_full()) {
+                // periodic: the points 0 and n-1 are the same (x = 0 and x = Lx)
+                for (j = 0; j < n-1; j++) {
+                    seq_array[2*j+1] = z[j] + r*(z[j+1] - 2.0*z[j] + z[j == 0 ? n-2 : j-1]);
+                }
+                seq_array[2*(n-1)+1] = seq_array[1];
+            } else {
+                // TODO: exclude left/right borders?
+                for (j = 1; j < n-1; j++) {
+                    seq_array[2*j+1] = z[j] + r*(z[j+1] - 2.0*z[j] + z[j-1]);
+                }
             }
 
             t++;

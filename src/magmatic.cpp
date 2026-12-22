@@ -16,6 +16,8 @@ extern DM dms;
 extern DM da_Veloc;
 
 extern DM dms_s;
+extern double Lx;
+extern long Nx;
 extern PetscInt dms_s_ppe;
 
 extern Vec Phi;
@@ -33,6 +35,7 @@ extern PetscReal previous_magmatic_volume;
 extern PetscInt geometry_annulus;
 extern double depth;
 PetscReal annulus_metric_x(PetscReal z);
+PetscInt annulus_full();
 
 PetscErrorCode calc_magmatic_extraction(){
 
@@ -48,8 +51,10 @@ PetscErrorCode calc_magmatic_extraction(){
         PetscReal local_sum = 0.0;
         ierr = DMDAGetCorners(da_Thermal, &sx, &sz, NULL, &mx, &mz, NULL); CHKERRQ(ierr);
         ierr = DMDAVecGetArray(da_Thermal, Phi, &pp); CHKERRQ(ierr);
-        for (k = sz; k < sz + mz; k++) for (i = sx; i < sx + mx; i++)
+        for (k = sz; k < sz + mz; k++) for (i = sx; i < sx + mx; i++) {
+            if (annulus_full() && i == Nx-1) continue; // full ring: the copy of the column i = 0
             local_sum += pp[k][i]/annulus_metric_x(-depth + k*dz_const);
+        }
         ierr = DMDAVecRestoreArray(da_Thermal, Phi, &pp); CHKERRQ(ierr);
         ierr = MPI_Allreduce(&local_sum, &total_magmatism, 1, MPIU_REAL, MPI_SUM, PETSC_COMM_WORLD); CHKERRQ(ierr);
     }
@@ -163,6 +168,8 @@ PetscErrorCode magmatic_extrusive(PetscReal magma_volume,PetscReal x_center)
 
         for (j=0; j<n; j++){
             Delta_x = j*dx_sed - x_center;
+            // full ring: the shortest way around (x = 0 and x = Lx are the same point)
+            if (annulus_full()) Delta_x -= Lx*floor(Delta_x/Lx + 0.5);
             diff_h = magma_amplitude*exp(-Delta_x*Delta_x/(2*sigma*sigma));
 
             seq_array[2*j+1] += diff_h;
