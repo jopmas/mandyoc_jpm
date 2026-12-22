@@ -111,6 +111,9 @@ extern PetscReal rtol;
 extern PetscInt periodic_boundary;
 
 extern PetscScalar basal_heat;
+extern PetscReal h0_scaled;
+extern PetscReal rho0_scaled;
+extern PetscReal kappa0_scaled;
 extern double kappa;
 extern double RHOM;
 extern double c_heat_capacity;
@@ -439,7 +442,7 @@ PetscErrorCode Heat_flow_at_the_base(){
 	int k,i;
 
 	PetscScalar condutivity = kappa*RHOM*c_heat_capacity;
-	PetscScalar delta_T_basal = basal_heat*dz_const/condutivity;
+	PetscScalar delta_T_basal = basal_heat*(dz_const*h0_scaled)/(condutivity*kappa0_scaled*rho0_scaled);
 
 	for (k=sz; k<sz+mmz; k++) {
 		for (i=sx; i<sx+mmx; i++) {

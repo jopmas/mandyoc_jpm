@@ -50,6 +50,26 @@ extern long Nx, Nz;
 extern PetscInt zarr_compression;
 extern PetscInt geometry_annulus;
 extern PetscReal outer_radius;
+extern PetscReal h0_scaled;
+extern PetscReal visc0_scaled;
+extern PetscReal rho0_scaled;
+extern PetscReal kappa0_scaled;
+extern PetscReal veloc0_scaled;
+extern PetscReal pressure0_scaled;
+extern PetscReal strain_rate0_scaled;
+
+/* nondimensionalization = True: factor from the units of the solution to those of the attributes (SI) of the .zarr and
+ * .nc outputs, 1 in SI units. The ASCII outputs keep the nondimensional values. */
+double output_si_scale(const std::string &name)
+{
+	if (name == "density") return rho0_scaled;
+	if (name == "viscosity") return visc0_scaled;
+	if (name == "pressure") return pressure0_scaled;
+	if (name == "strain_rate") return strain_rate0_scaled;
+	if (name == "velocity") return veloc0_scaled;
+	if (name == "thermal_diffusivity") return kappa0_scaled;
+	return 1.0;
+}
 extern PetscInt zarr_output, netcdf_output;
 /* [jopmas/Claude] src/netcdf_output.cpp: the same gathered data written to .nc when netcdf_output = True */
 PetscMPIInt netcdf_root(const char *name);
@@ -119,7 +139,7 @@ static std::string zarr_geometry_attrs(void)
 	if (!geometry_annulus) return "";
 	snprintf(b, sizeof b, "\"geometry\": \"annulus\", \"outer_radius\": %.17g, \"inner_radius\": %.17g, \"lx\": %.17g, "
 	         "\"angular_span_degrees\": %.17g, \"velocity_components\": \"vx: tangential (increasing x, clockwise), vz: radial (outward)\"",
-	         (double)outer_radius, (double)outer_radius - depth, Lx, Lx / (double)outer_radius * 180.0 / PETSC_PI);
+	         (double)outer_radius * h0_scaled, ((double)outer_radius - depth) * h0_scaled, Lx * h0_scaled, Lx / (double)outer_radius * 180.0 / PETSC_PI);
 	return b;
 }
 
@@ -246,7 +266,7 @@ static PetscErrorCode zarr_axis(const std::string &store, const char *name, Pets
 	PetscFunctionBeginUser;
 	if (it == 0) {
 		std::vector<float> v(n);
-		for (PetscInt i = 0; i < n; i++) v[i] = (float)(n > 1 ? a + (b - a) * (double)i / (double)(n - 1) : a);
+		for (PetscInt i = 0; i < n; i++) v[i] = (float)((n > 1 ? a + (b - a) * (double)i / (double)(n - 1) : a) * h0_scaled);
 		PetscCall(zarr_write_chunk(store, ax, "0", v.data(), v.size() * sizeof(float)));
 	}
 	arrays.push_back(ax);
@@ -389,7 +409,8 @@ PetscErrorCode write_all_zarr_(int cont, Vec u, const char *variable_name)
 		else names = {"vx", "vy", "vz"};
 		zarr_variable_info(name, dtype, units);
 		PetscCall(zarr_begin_store(store));
-		for (double &x : data) if (PetscAbsReal(x) < 1e-50) x = 0;
+		double si = output_si_scale(name);
+		for (double &x : data) x = PetscAbsReal(x) < 1e-50 ? 0 : x * si;
 		for (PetscInt c = 0; c < dof; c++) {
 			for (size_t i = 0; i < npoints; i++) component[i] = data[i * dof + c];
 			ZArray a = {names[c], dtype, dims, shape, chunks, "\"long_name\": " + json_str(names[c]) + ", \"units\": " + json_str(units)};
@@ -551,7 +572,7 @@ PetscErrorCode SwarmViewGP_zarr(DM dms, int cont, PetscInt dim)
 			auto pos = std::lower_bound(trajectory_ids.begin(), trajectory_ids.end(), (PetscInt)all[5 * q]);
 			if (pos == trajectory_ids.end() || *pos != (PetscInt)all[5 * q]) continue;
 			size_t i = pos - trajectory_ids.begin();
-			x[i] = all[5 * q + 1]; z[i] = all[5 * q + 2]; l[i] = all[5 * q + 3]; s[i] = all[5 * q + 4];
+			x[i] = all[5 * q + 1] * h0_scaled; z[i] = all[5 * q + 2] * h0_scaled; l[i] = all[5 * q + 3]; s[i] = all[5 * q + 4];
 		}
 		if (netcdf_output == 1) {
 			std::vector<int32_t> ids32(trajectory_ids.begin(), trajectory_ids.end());
@@ -609,7 +630,7 @@ PetscErrorCode sp_view_zarr(DM dms_s, int cont, PetscInt dim)
 		std::vector<double> height(n);
 		std::vector<char> raw;
 
-		for (PetscInt i = 0; i < n; i++) height[i] = coords[(size_t)i * dim + dim - 1];
+		for (PetscInt i = 0; i < n; i++) height[i] = coords[(size_t)i * dim + dim - 1] * h0_scaled;
 		if (netcdf_output == 1) PetscCall(nc_write_surface(cont, height.data(), n));
 		if (zarr_output == 1) {
 		PetscCall(zarr_begin_store(store));

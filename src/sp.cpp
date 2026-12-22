@@ -33,6 +33,8 @@ extern DM dms_s;
 extern PetscInt buffer_s;
 extern PetscInt dms_s_ppe;
 extern PetscReal epsilon_x;
+extern PetscReal h0_scaled;
+extern PetscReal time0_scaled;
 extern Vec local_V;
 extern Vec Veloc_weight;
 
@@ -359,7 +361,7 @@ PetscReal sp_evaluate_adjusted_mean_elevation_with_sea_level()
         }
 
         mean_h /= cont;
-        hsl = mean_h + sea_level;
+        hsl = mean_h + sea_level/h0_scaled;
     }
 
     ierr = MPI_Bcast(&hsl, 1, MPIU_SCALAR, 0, PETSC_COMM_WORLD); CHKERRQ(ierr);
@@ -608,14 +610,15 @@ PetscErrorCode sp_evaluate_surface_processes_2d_diffusion(PetscReal dt)
 
         sp_dx = Lx/(n-1);
 
-        sp_dt = sp_dx*sp_dx/sp_d_c/4.0;
+        PetscReal d_c = sp_d_c*time0_scaled/(h0_scaled*h0_scaled); // sp_d_c in m2/s
+        sp_dt = sp_dx*sp_dx/d_c/4.0;
         max_steps = (int)(PetscFloorReal(dt/sp_dt)) + 1;
         if (max_steps < 10) {
             max_steps = 10;
         }
         sp_dt = dt/max_steps;
 
-        r = sp_d_c*sp_dt/(sp_dx*sp_dx);
+        r = d_c*sp_dt/(sp_dx*sp_dx);
 
         if (!annulus_full()) {
             seq_array[1] = seq_array[3];
@@ -759,7 +762,7 @@ PetscErrorCode sp_evaluate_surface_processes_2d_sedimentation_rate_limited(Petsc
 
     if (!rank) {
 
-        PetscReal sed_per_dt = sedimentation_rate * dt/seg_per_ano; // m^2
+        PetscReal sed_per_dt = sedimentation_rate * dt/seg_per_ano/(h0_scaled*h0_scaled); // m^2
         PetscReal sed_aux, diff_h;
         PetscReal dx_sed = seq_array[2*1]-seq_array[2*0];
         PetscReal sed_sum = sed_per_dt/dx_sed; // m (cumulative sedimentation per dx_sed)
@@ -937,7 +940,7 @@ PetscErrorCode sp_evaluate_surface_processes_2d_theunissen(PetscReal dt){
     VecScatter ctx;
     PetscReal *seq_array;
     PetscReal *array;
-    PetscReal Ld=35000.0; // (m) characteristic length scale   
+    PetscReal Ld=35000.0/h0_scaled; // (m) characteristic length scale   
 
     // Data to process rank 0
     ierr = DMSwarmCreateGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface); CHKERRQ(ierr);
@@ -966,7 +969,7 @@ PetscErrorCode sp_evaluate_surface_processes_2d_theunissen(PetscReal dt){
     if (!rank){
         PetscReal dx_sed = seq_array[2*1]-seq_array[2*0]; // (m) spatial resolution for topography - constant
         PetscReal dep_factor = dx_sed/Ld; // dimensionless deposition factor
-        PetscReal Qs_total = sedimentation_rate * (dt/seg_per_ano); // (m^2) sediment volume in the time step
+        PetscReal Qs_total = sedimentation_rate * (dt/seg_per_ano)/(h0_scaled*h0_scaled); // (m^2) sediment volume in the time step
         PetscReal Qs_flux, Qs_potential, Qs_excess, Qs_real_dep, h_potential, h_dep; // aux variables to calculate Qs in each node and the potential height
         PetscReal current_topo, h_accommodation; // topography and accomodation thickness 
         Qs_flux = Qs_total;

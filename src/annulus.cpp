@@ -29,6 +29,7 @@ extern double c_heat_capacity;
 extern PetscReal *v_vec_aux_ele;
 extern PetscReal advection_scaled;
 extern PetscReal diffusion_scaled;
+extern PetscReal h0_scaled;
 
 extern PetscInt geometry_annulus;
 extern PetscReal outer_radius;
@@ -178,7 +179,7 @@ PetscErrorCode annulus_build_matrices()
 	}
 
 	PetscPrintf(PETSC_COMM_WORLD, "\nAnnulus: radii %.6g to %.6g km, %.6g degrees%s\n",
-		(outer_radius - depth)/1.0E3, outer_radius/1.0E3, Lx/outer_radius*180.0/PETSC_PI,
+		(outer_radius - depth)*h0_scaled/1.0E3, outer_radius*h0_scaled/1.0E3, Lx/outer_radius*180.0/PETSC_PI,
 		annulus_full() ? (annulus_rotation_pinned() ? " (full ring, periodic, net rotation removed)" : " (full ring, periodic)") : "");
 
 	PetscFunctionReturn(0);
@@ -207,7 +208,7 @@ PetscErrorCode montaKeThermal_simplif_annulus_2d(double *Ke_local, PetscInt ek, 
 	double h[2] = {annulus_arc_dx(ek), dz_const};
 	double eps[2], a_aux[2], kappa_arti = 0.0;
 	for (i = 0; i < 2; i++) {
-		a_aux[i] = vv[i]*h[i]/(kappa_eff*2.0);
+		a_aux[i] = vv[i]*h[i]/(kappa_eff*diffusion_scaled*2.0);
 		if (a_aux[i] < -1.0) eps[i] = -1. - 1./a_aux[i];
 		else if (a_aux[i] <= 1.0) eps[i] = 0;
 		else eps[i] = 1. - 1./a_aux[i];

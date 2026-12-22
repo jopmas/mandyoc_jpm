@@ -83,6 +83,9 @@ extern PetscInt WITH_RADIOGENIC_H;
 
 extern PetscReal radiogenic_scaled;
 extern PetscReal adiabatic_scaled;
+extern PetscReal h0_scaled;
+extern PetscReal kappa0_scaled;
+extern PetscReal time0_scaled;
 
 extern unsigned int seed;
 
@@ -712,8 +715,8 @@ PetscErrorCode Thermal_init_2d(Vec F,DM thermal_da)
 		for (k=sz; k<sz+mmz; k++) {
 			for (i=sx; i<sx+mmx; i++) {
 
-				xx = i*Lx/(M-1);
-				zz = -(P-1-k)*depth/(P-1);
+				xx = i*Lx/(M-1)*h0_scaled; // m
+				zz = -(P-1-k)*depth/(P-1)*h0_scaled;
 
 				zz += h_air;
 
@@ -747,7 +750,7 @@ PetscErrorCode Thermal_init_2d(Vec F,DM thermal_da)
 
 
 				if (T_initial_cond==9){
-					temper_aux=(depth/H_lito)*(Delta_T*(P-1-k))/(P-1);
+					temper_aux=(depth*h0_scaled/H_lito)*(Delta_T*(P-1-k))/(P-1);
 
 					if (temper_aux>Delta_T) temper_aux=Delta_T;
 
@@ -861,7 +864,7 @@ PetscReal Temper4_2d(double xx,double zz){
 	double t_inic = 1001.0E6*seg_per_ano;
 	Temper = Thermal_profile_2d(t_inic, zz);
 
-	Temper*=(1.0+(beta_max-1.0)*(cos(10*xx/Lx)+1.0)/4.0);
+	Temper*=(1.0+(beta_max-1.0)*(cos(10*xx/(Lx*h0_scaled))+1.0)/4.0);
 
 	if (Temper>Delta_T) Temper = Delta_T;
 	if (Temper<0.0) Temper = 0;
@@ -885,7 +888,7 @@ double Thermal_profile_2d(double t, double zz){
 
 	if (z>0){
 		for (long n=1;n<100;n++){
-			T+=(2.0/PI)*sin(n*PI*z/a_q)*exp(-n*n*PI*PI*kappa*t/(a_q*a_q))/n;
+			T+=(2.0/PI)*sin(n*PI*z/a_q)*exp(-n*n*PI*PI*(kappa*kappa0_scaled)*(t*time0_scaled)/(a_q*a_q))/n;
 		}
 	}
 	else T=0.0;

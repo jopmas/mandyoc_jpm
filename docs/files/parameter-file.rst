@@ -78,6 +78,11 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         type: True/False :raw-html:`<br />`
         unit: :raw-html:`<br />`
         definition: allows simulation with periodic boundary in the horizontal direction
+    * nondimensionalization
+        default: False :raw-html:`<br />`
+        type: True/False :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: solves the equations in nondimensional units (box and annulus). Every parameter and input file stays in SI units and every time in years, as without this option; the scales are lz, viscosity_max, gravity_acceleration, density_mantle and thermal_diffusivity_coefficient, with v0 = density_mantle*gravity_acceleration*lz^2/viscosity_max. The exception is denok, compared with the residual in the units of the solution: divide the SI value by (v0*lz)^2 in 2D and by (v0*lz^2)^2 in 3D. The ASCII outputs are nondimensional (the scales are written to dimensional_convertion.txt; the times are in years), and the .zarr and .nc outputs are in SI units.
     * geometry
         default: cartesian  :raw-html:`<br />`
         type: cartesian/annulus :raw-html:`<br />`

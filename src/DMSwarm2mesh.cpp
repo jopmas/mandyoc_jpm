@@ -45,6 +45,8 @@ extern double visc_MIN;
 extern PetscReal air_threshold_density;
 
 extern PetscReal rho0_scaled;
+extern PetscReal visc0_scaled;
+extern PetscReal strain_rate0_scaled;
 
 extern PetscReal epsilon_x;
 
@@ -215,7 +217,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 		rz = PetscMin(PetscMax(rz,0.0),1.0);
 
 		if (WITH_SHEAR_H == 1){
-			inter_H_aux = inter_H[layer_array[p]] + Xi_shear*4*geoq_fac[p]*strain_rate_fac[p]*strain_rate_fac[p]/inter_rho[layer_array[p]];
+			inter_H_aux = inter_H[layer_array[p]] + Xi_shear*4*geoq_fac[p]*strain_rate_fac[p]*strain_rate_fac[p]/inter_rho[layer_array[p]]
+				*(visc0_scaled*strain_rate0_scaled*strain_rate0_scaled/rho0_scaled); // W/kg
 		}
 		else {
 			inter_H_aux = inter_H[layer_array[p]];
