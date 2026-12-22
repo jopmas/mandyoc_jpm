@@ -19,6 +19,7 @@ extern double dx_const;
 extern double dz_const;
 
 extern double Lx, depth;
+extern PetscInt periodic_boundary;
 
 extern double H_lito;
 extern double escala_viscosidade;
@@ -450,7 +451,9 @@ PetscErrorCode createSwarm_2d()
 					rx = 1.0*(float)rand_r(&seed)/RAND_MAX-0.5;
 					rz = 1.0*(float)rand_r(&seed)/RAND_MAX-0.5;
 
-					px = LA_coors[2*p+0] + (0.5+contx+rx*particles_perturb_factor)*(dx_const/nx_part);
+					// periodic: the coordinates of the DMDA are spaced by Lx/Nx, not by the size of the elements, Lx/(Nx-1)
+					PetscReal x0 = periodic_boundary ? (si + p%milocal)*dx_const : LA_coors[2*p+0];
+					px = x0 + (0.5+contx+rx*particles_perturb_factor)*(dx_const/nx_part);
 					pz = LA_coors[2*p+1] + (0.5+contz+rz*particles_perturb_factor)*(dz_const/nz_part);
 					if ((px>=0) && (px<=Lx) && (pz>=-depth) && (pz<=0)) {
 						array[bs*cnt+0] = px;
