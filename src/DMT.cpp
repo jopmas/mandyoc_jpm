@@ -59,6 +59,8 @@ extern Vec Pressure_aux;
 extern Vec geoq,local_geoq;
 extern Vec geoq_rho,local_geoq_rho;
 extern Vec geoq_H,local_geoq_H;
+extern PetscBool latent_heat;
+extern Vec geoq_latent_z, local_geoq_latent_z, geoq_latent_T, local_geoq_latent_T;
 extern Vec geoq_strain,local_geoq_strain;
 extern Vec geoq_strain_rate,local_geoq_strain_rate;
 extern Vec geoq_kappa, local_geoq_kappa;
@@ -256,6 +258,12 @@ PetscErrorCode create_thermal(int dimensions, PetscInt mx, PetscInt my, PetscInt
 	ierr = DMCreateLocalVector(da_Thermal,&local_geoq);
 	ierr = DMCreateLocalVector(da_Thermal,&local_geoq_rho);
 	ierr = DMCreateLocalVector(da_Thermal,&local_geoq_H);
+	if (latent_heat==PETSC_TRUE){
+		ierr = DMCreateGlobalVector(da_Thermal,&geoq_latent_z);CHKERRQ(ierr);
+		ierr = DMCreateGlobalVector(da_Thermal,&geoq_latent_T);CHKERRQ(ierr);
+		ierr = DMCreateLocalVector(da_Thermal,&local_geoq_latent_z);CHKERRQ(ierr);
+		ierr = DMCreateLocalVector(da_Thermal,&local_geoq_latent_T);CHKERRQ(ierr);
+	}
 	ierr = DMCreateLocalVector(da_Thermal,&local_geoq_strain);
 	ierr = DMCreateLocalVector(da_Thermal,&local_geoq_strain_rate);
 	ierr = DMCreateLocalVector(da_Thermal,&local_geoq_cont);

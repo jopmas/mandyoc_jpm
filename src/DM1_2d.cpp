@@ -61,6 +61,10 @@ extern Vec local_FT;
 extern Vec local_Temper;
 
 extern Vec geoq_H,local_geoq_H;
+extern PetscBool latent_heat;
+extern Vec geoq_latent_z, local_geoq_latent_z, geoq_latent_T, local_geoq_latent_T;
+extern double c_heat_capacity;
+extern PetscReal veloc0_scaled;
 extern Vec geoq_kappa, local_geoq_kappa;
 
 extern Vec local_TC;
@@ -159,6 +163,14 @@ PetscErrorCode DMDAGetElementCorners_2d(DM da,PetscInt *sx,PetscInt *sz,PetscInt
 }
 
 
+// Latent heat of the reactions: heat capacity (with the entropy that changes with the temperature) divided by cp, in an element
+static PetscReal latent_capacity(PetscScalar **tt, PetscScalar **ss, PetscInt i, PetscInt k)
+{
+	PetscReal T_mean = (tt[k][i] + tt[k][i+1] + tt[k+1][i] + tt[k+1][i+1])/4.0 + 273.0;
+	PetscReal S_mean = (ss[k][i] + ss[k][i+1] + ss[k+1][i] + ss[k+1][i+1])/4.0;
+	return PetscMax(1.0 + T_mean*S_mean/c_heat_capacity, 0.1); // positive, even with a table that is not consistent
+}
+
 PetscErrorCode AssembleA_Thermal_2d(Mat A,DM thermal_da,PetscReal *TKe,PetscReal *TMe,PetscReal *TFe,
 								 DM veloc_da, Vec Veloc_total)
 {
@@ -215,6 +227,13 @@ PetscErrorCode AssembleA_Thermal_2d(Mat A,DM thermal_da,PetscReal *TKe,PetscReal
 
 	ierr = DMDAVecGetArray(thermal_da,local_geoq_kappa,&qq_kappa);CHKERRQ(ierr);
 
+
+	PetscScalar **ss_T;
+	if (latent_heat==PETSC_TRUE){
+		ierr = DMGlobalToLocalBegin(thermal_da,geoq_latent_T,INSERT_VALUES,local_geoq_latent_T);CHKERRQ(ierr);
+		ierr = DMGlobalToLocalEnd(thermal_da,geoq_latent_T,INSERT_VALUES,local_geoq_latent_T);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(thermal_da,local_geoq_latent_T,&ss_T);CHKERRQ(ierr);
+	}
 
 	PetscInt               M,P;
 
@@ -293,11 +312,16 @@ PetscErrorCode AssembleA_Thermal_2d(Mat A,DM thermal_da,PetscReal *TKe,PetscReal
 				if (kappa_eff>kappa*50) kappa_eff = kappa*50;
 			}
 
+			// latent heat: the element matrices times the capacity (the diffusion, divided and multiplied by it, does not change)
+			PetscReal capacity = latent_heat==PETSC_TRUE ? latent_capacity(tt, ss_T, ei, ek) : 1.0;
+			if (latent_heat==PETSC_TRUE) kappa_eff /= capacity;
+
 			if (geometry_annulus) montaKeThermal_simplif_annulus_2d(TCe_fut, ek, kappa_eff);
 			else montaKeThermal_simplif_2d(TCe_fut, TKe, kappa_eff);//check: modify the simplified version
 			PetscReal *TMe_e = geometry_annulus ? annulus_TM(ek) : TMe;
 
 			for (c=0;c<T_NE*T_NE;c++) Ttotal[c] = TMe_e[c] + alpha_thermal*dt_calor_sec*TCe_fut[c];
+			if (latent_heat==PETSC_TRUE) for (c=0;c<T_NE*T_NE;c++) Ttotal[c] *= capacity;
 
 			if (periodic_boundary==1){
 				if (ei+1==Nx-1){
@@ -328,6 +352,9 @@ PetscErrorCode AssembleA_Thermal_2d(Mat A,DM thermal_da,PetscReal *TKe,PetscReal
 	ierr = DMDAVecRestoreArray(thermal_da,local_TC,&TTC);CHKERRQ(ierr);
 	ierr = DMDAVecRestoreArray(thermal_da,local_Temper,&tt);CHKERRQ(ierr);
 	ierr = DMDAVecRestoreArray(thermal_da,local_geoq_kappa,&qq_kappa);CHKERRQ(ierr);
+	if (latent_heat==PETSC_TRUE){
+		ierr = DMDAVecRestoreArray(thermal_da,local_geoq_latent_T,&ss_T);CHKERRQ(ierr);
+	}
 
 
 	PetscFunctionReturn(0);
@@ -386,6 +413,16 @@ PetscErrorCode AssembleF_Thermal_2d(Vec F,DM thermal_da,PetscReal *TKe,PetscReal
 	ierr = DMDAVecGetArray(thermal_da,local_geoq_kappa,&qq_kappa);CHKERRQ(ierr);
 
 
+
+	PetscScalar **ss_T,**ss_z;
+	if (latent_heat==PETSC_TRUE){
+		ierr = DMGlobalToLocalBegin(thermal_da,geoq_latent_T,INSERT_VALUES,local_geoq_latent_T);CHKERRQ(ierr);
+		ierr = DMGlobalToLocalEnd(thermal_da,geoq_latent_T,INSERT_VALUES,local_geoq_latent_T);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(thermal_da,local_geoq_latent_T,&ss_T);CHKERRQ(ierr);
+		ierr = DMGlobalToLocalBegin(thermal_da,geoq_latent_z,INSERT_VALUES,local_geoq_latent_z);CHKERRQ(ierr);
+		ierr = DMGlobalToLocalEnd(thermal_da,geoq_latent_z,INSERT_VALUES,local_geoq_latent_z);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(thermal_da,local_geoq_latent_z,&ss_z);CHKERRQ(ierr);
+	}
 
 	/* get acces to the vector */
 
@@ -465,12 +502,17 @@ PetscErrorCode AssembleF_Thermal_2d(Vec F,DM thermal_da,PetscReal *TKe,PetscReal
 				if (kappa_eff>kappa*50) kappa_eff = kappa*50;
 			}
 
+			// latent heat: the element matrices times the capacity (the diffusion, divided and multiplied by it, does not change)
+			PetscReal capacity = latent_heat==PETSC_TRUE ? latent_capacity(tt, ss_T, ei, ek) : 1.0;
+			if (latent_heat==PETSC_TRUE) kappa_eff /= capacity;
+
 			if (geometry_annulus) montaKeThermal_simplif_annulus_2d(TCe, ek, kappa_eff);
 			else montaKeThermal_simplif_2d(TCe, TKe, kappa_eff);//check: modify the simplified version
 			PetscReal *TMe_e = geometry_annulus ? annulus_TM(ek) : TMe;
 			PetscReal *TFe_e = geometry_annulus ? annulus_TF(ek) : TFe;
 
 			for (c=0;c<T_NE*T_NE;c++) Ttotal_b[c] = TMe_e[c] - comp_alpha_thermal*dt_calor_sec*TCe[c];
+			if (latent_heat==PETSC_TRUE) for (c=0;c<T_NE*T_NE;c++) Ttotal_b[c] *= capacity;
 
 
 
@@ -498,6 +540,16 @@ PetscErrorCode AssembleF_Thermal_2d(Vec F,DM thermal_da,PetscReal *TKe,PetscReal
 				H_efetivo += -T_mean*alpha_exp_thermo*gravity*Vz_mean*adiabatic_scaled;
 			}
 			
+			if (latent_heat==PETSC_TRUE){ // -T dS/dP DP/Dt, with DP/Dt = -rho g w
+				double T_mean=0.0,S_mean=0.0,Vz_mean=0.0;
+				for (j=0;j<T_NE;j++){
+					T_mean+=tt[ind[j].j][ind[j].i]/T_NE;
+					S_mean+=ss_z[ind[j].j][ind[j].i]/T_NE;
+					Vz_mean+=VV[ind[j].j][ind[j].i].w/T_NE;
+				}
+				H_efetivo += (T_mean+273.0)*S_mean*Vz_mean*veloc0_scaled*time0_scaled;
+			}
+
 			if (magmatism_flag==PETSC_TRUE){ //!!! non-dimentional scale not included yet
 				double T_mean=0.0;
 				for (j=0;j<T_NE;j++) T_mean+=tt[ind[j].j][ind[j].i];
@@ -575,6 +627,10 @@ PetscErrorCode AssembleF_Thermal_2d(Vec F,DM thermal_da,PetscReal *TKe,PetscReal
 		ierr = DMDAVecRestoreArray(thermal_da,local_dPhi,&ddphi);CHKERRQ(ierr);
 	}
 	ierr = DMDAVecRestoreArray(thermal_da,local_geoq_kappa,&qq_kappa);CHKERRQ(ierr);
+	if (latent_heat==PETSC_TRUE){
+		ierr = DMDAVecRestoreArray(thermal_da,local_geoq_latent_T,&ss_T);CHKERRQ(ierr);
+		ierr = DMDAVecRestoreArray(thermal_da,local_geoq_latent_z,&ss_z);CHKERRQ(ierr);
+	}
 
 	if (periodic_boundary==1){
 

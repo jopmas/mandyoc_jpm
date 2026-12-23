@@ -69,6 +69,11 @@ SCENARIOS = {
         "steps": [0, 2],
         "fields": MAIN_FIELDS,
     },
+    # eclogite_box with the latent heat of the transformation (latent_heat)
+    "latent_heat_box": {
+        "steps": [0, 20],
+        "fields": MAIN_FIELDS,
+    },
     # periodic_box with the density of the crust from a table of temperature and pressure (density_table)
     "density_table_box": {
         "steps": [0, 2],

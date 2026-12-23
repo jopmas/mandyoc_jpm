@@ -104,7 +104,14 @@ The optional line *rho_eclogite* gives the density of each layer after its trans
 
 The optional line *density_table* takes the density from a phase diagram instead: it has the number of the table of each layer (0 for none), and the layer with number *N* reads ``density_table_N.txt``. After the comments (lines that start with #), the first line of this file has *nT nP Tmin Tmax Pmin Pmax* (°C and Pa) and each of the next *nT x nP* lines, with the temperature varying faster, starts with the density of the rock **minus the density of the mantle at the same temperature and pressure** (kg/m³); other columns are ignored. The density of the layer is this difference plus *density_table_reference* (``param.txt``; default *density_mantle*), and it receives the thermal expansion as the other layers. Outside the table, the value at its border is used, and below *eclogite_temperature_min* the rock keeps *rho*. Such tables can be computed, for example, with `MAGEMin <https://github.com/ComputationalThermodynamics/MAGEMin>`_.
 
-Both options are reversible and change only the density (no latent heat, volume change or change of rheology).
+Both options are reversible and change only the density (no volume change or change of rheology).
+
+The latent heat of these reactions is optional: with *latent_heat = on* in ``param.txt`` (default *off*), the entropy of the reactions :math:`S(T,P)` enters the equation of the temperature,
+
+.. math::
+   \left(c_p + T \frac{\partial S}{\partial T}\right) \frac{DT}{Dt} = \ldots - T \frac{\partial S}{\partial P} \frac{DP}{Dt}, \qquad \frac{DP}{Dt} = -\rho g w
+
+A layer with *rho_eclogite* takes the entropy from the slope of its transition line, :math:`S = -\gamma (1/\rho - 1/\rho_{eclogite}) X`, where :math:`X` is the fraction of eclogite. The other layers need the optional line *entropy_table*, with the number of the table of each layer (0: no latent heat): the layer with number *N* reads ``entropy_table_N.txt``, in the format of the density tables, with the entropy of the reactions in J/kg/K (only its variation matters). For a phase transition with Clapeyron slope :math:`\gamma` and density increase :math:`\Delta\rho`, it is :math:`S = -\gamma \Delta\rho/\rho^2` times the fraction transformed. Without the line *entropy_table*, or with *latent_heat = off*, the density tables do not produce heat. There is no latent heat below *eclogite_temperature_min*.
 
 ..
    3-D Initial interfaces

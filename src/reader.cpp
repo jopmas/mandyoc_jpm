@@ -143,6 +143,8 @@ extern PetscScalar *inter_rho_eclogite;
 extern PetscBool eclogite_flag;
 extern PetscBool reactions_flag;
 extern PetscInt *inter_density_table;
+extern PetscInt *inter_entropy_table;
+extern PetscBool latent_heat;
 extern PetscReal density_table_reference;
 PetscErrorCode read_density_tables();
 extern PetscReal eclogite_pressure;
@@ -320,6 +322,7 @@ PetscErrorCode reader(int rank, const char fName[]){
 			else if (strcmp(tkn_w, "strain_healing") == 0) {strain_healing = check_a_b_bool(tkn_w, tkn_v, "True", "False");}
 
 			else if (strcmp(tkn_w, "density_table_reference") == 0) {density_table_reference = atof(tkn_v);}
+			else if (strcmp(tkn_w, "latent_heat") == 0) {latent_heat = check_a_b_bool(tkn_w, tkn_v, "on", "off");}
 			else if (strcmp(tkn_w, "eclogite_pressure") == 0) {eclogite_pressure = atof(tkn_v);}
 			else if (strcmp(tkn_w, "eclogite_temperature") == 0) {eclogite_temperature = atof(tkn_v);}
 			else if (strcmp(tkn_w, "eclogite_clapeyron") == 0) {eclogite_clapeyron = atof(tkn_v);}
@@ -518,6 +521,7 @@ PetscErrorCode reader(int rank, const char fName[]){
 
 	MPI_Bcast(&air_threshold_density,1,MPI_DOUBLE,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&density_table_reference,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&latent_heat,1,MPIU_BOOL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&eclogite_pressure,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&eclogite_temperature,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&eclogite_clapeyron,1,MPIU_REAL,0,PETSC_COMM_WORLD);
@@ -753,6 +757,7 @@ PetscErrorCode reader(int rank, const char fName[]){
 	PetscCalloc1(n_interfaces+1,&inter_rho);
 	PetscCalloc1(n_interfaces+1,&inter_rho_eclogite);
 	PetscCalloc1(n_interfaces+1,&inter_density_table);
+	PetscCalloc1(n_interfaces+1,&inter_entropy_table);
 	PetscCalloc1(n_interfaces+1,&inter_H);
 	PetscCalloc1(n_interfaces+1,&inter_A);
 	PetscCalloc1(n_interfaces+1,&inter_n);
@@ -834,8 +839,9 @@ PetscErrorCode reader(int rank, const char fName[]){
 						inter_rho[i] /= rho0_scaled;
 					}
 				}
-				else if (strcmp(str, "density_table") == 0)
+				else if (strcmp(str, "density_table") == 0 || strcmp(str, "entropy_table") == 0)
 				{
+					PetscBool entropy = strcmp(str, "entropy_table") == 0 ? PETSC_TRUE : PETSC_FALSE;
 					for (PetscInt i = 0; i < n_interfaces + 1; i++)
 					{
 						int number = 0;
@@ -845,8 +851,9 @@ PetscErrorCode reader(int rank, const char fName[]){
 							ErrorInterfaces();
 							exit(1);
 						}
-						inter_density_table[i] = number;
-						if (number > 0) reactions_flag = PETSC_TRUE;
+						if (entropy) inter_entropy_table[i] = number;
+						else inter_density_table[i] = number;
+						if (number > 0 && (!entropy || latent_heat == PETSC_TRUE)) reactions_flag = PETSC_TRUE;
 					}
 				}
 				else if (strcmp(str, "rho_eclogite") == 0)
@@ -981,7 +988,12 @@ PetscErrorCode reader(int rank, const char fName[]){
 		if (eclogite_flag == PETSC_TRUE) reactions_flag = PETSC_TRUE;
 		if (reactions_flag == PETSC_TRUE && dimensions != 2)
 		{
-			PetscPrintf(PETSC_COMM_SELF, "ERROR. rho_eclogite and density_table are only available in 2D.\n");
+			PetscPrintf(PETSC_COMM_SELF, "ERROR. rho_eclogite, density_table and entropy_table are only available in 2D.\n");
+			MPI_Abort(PETSC_COMM_WORLD, 1);
+		}
+		if (latent_heat == PETSC_TRUE && reactions_flag == PETSC_FALSE)
+		{
+			PetscPrintf(PETSC_COMM_SELF, "ERROR. latent_heat = on: no layer has rho_eclogite or entropy_table.\n");
 			MPI_Abort(PETSC_COMM_WORLD, 1);
 		}
 		// Eclogite: 0 (or a negative value) means that the layer does not change
@@ -1139,6 +1151,7 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&eclogite_flag,1,MPIU_BOOL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&reactions_flag,1,MPIU_BOOL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(inter_density_table,n_interfaces+1,MPIU_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(inter_entropy_table,n_interfaces+1,MPIU_INT,0,PETSC_COMM_WORLD);
 	if (reactions_flag == PETSC_TRUE) read_density_tables();
 	MPI_Bcast(inter_H,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
 	MPI_Bcast(inter_A,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
@@ -1390,6 +1403,7 @@ PetscBool check_prop(char *s)
 						   "rho",
 						   "rho_eclogite",
 						   "density_table",
+						   "entropy_table",
 						   "H",
 						   "A",
 						   "n",
@@ -1402,7 +1416,7 @@ PetscBool check_prop(char *s)
 						   "friction_angle_min",
 						   "friction_angle_max"};
 
-	PetscInt n = 15;
+	PetscInt n = 16;
 
 	for (int i = 0; i < n; i++)
 	{
