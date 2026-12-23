@@ -576,13 +576,19 @@ PetscErrorCode Swarm2Mesh_2d(){
 			ierr = DMGlobalToLocalEnd(  da_Thermal,geoq_rho,INSERT_VALUES,local_geoq_rho);
 			ierr = DMDAVecGetArray(da_Thermal,local_geoq_rho,&qq_rho);CHKERRQ(ierr);
 			PetscReal rho_min=5.0/rho0_scaled,rho_max=2700.0*0.8/rho0_scaled, rho_mean; //check: in the future, make this free to the user modify
-			for (k=sz; k<sz+mmz-1; k++) {
-				for (i=sx; i<sx+mmx-1; i++) {
-					rho_mean = (qq_rho[k][i] + qq_rho[k][i+1] + qq_rho[k+1][i] + qq_rho[k+1][i+1])/4.0;
-					if (rho_mean>rho_min && rho_mean<rho_max){
-						if (qq[k][i]<visc_MIN*50) qq[k][i]=visc_MIN*50;
-						if (qq[k][i+1]<visc_MIN*50) qq[k][i+1]=visc_MIN*50;
-					}
+			// an element is changed if it, or the one on its left, is at the interface: each rank changes only its elements and
+			// reads the density of the neighbours in the ghosts, so that the result does not depend on the number of ranks
+			auto blanket = [&](PetscInt ie, PetscInt ke) {
+				rho_mean = (qq_rho[ke][ie] + qq_rho[ke][ie+1] + qq_rho[ke+1][ie] + qq_rho[ke+1][ie+1])/4.0;
+				return rho_mean>rho_min && rho_mean<rho_max;
+			};
+			for (k=sz; k<PetscMin(sz+mmz,Nz-1); k++) {
+				for (i=sx; i<sx+mmx; i++) {
+					PetscBool change = PETSC_FALSE;
+					if (i<Nx-1 && blanket(i,k)) change = PETSC_TRUE;
+					if (i>0 && blanket(i-1,k)) change = PETSC_TRUE;
+					if (i==0 && periodic_boundary==1 && blanket(-2,k)) change = PETSC_TRUE; // across the seam: the ghosts -2 and -1 are the nodes Nx-2 and Nx-1
+					if (change && qq[k][i]<visc_MIN*50) qq[k][i]=visc_MIN*50;
 				}
 			}
 
@@ -1122,17 +1128,17 @@ PetscErrorCode Swarm2Mesh_3d(){ ///!!!  geoq_kappa for 3D models have to be impl
 			ierr = DMGlobalToLocalEnd(  da_Thermal,geoq_rho,INSERT_VALUES,local_geoq_rho);
 			ierr = DMDAVecGetArray(da_Thermal,local_geoq_rho,&qq_rho);CHKERRQ(ierr);
 			PetscReal rho_min=5.0/rho0_scaled,rho_max=2700.0*0.8/rho0_scaled, rho_mean; //check: in the future, make this free to the user modify
-			for (k=sz; k<sz+mmz-1; k++) {
-				for (j=sy; j<sy+mmy-1; j++) {
-					for (i=sx; i<sx+mmx-1; i++) {
-						rho_mean = (qq_rho[k][j][i] + qq_rho[k][j][i+1] + qq_rho[k+1][j][i] + qq_rho[k+1][j][i+1])/8.0;
-						rho_mean+= (qq_rho[k][j+1][i] + qq_rho[k][j+1][i+1] + qq_rho[k+1][j+1][i] + qq_rho[k+1][j+1][i+1])/8.0;
-						if (rho_mean>rho_min && rho_mean<rho_max){
-							if (qq[k][j][i]<visc_MIN*50) qq[k][j][i]=visc_MIN*50;
-							if (qq[k][j][i+1]<visc_MIN*50) qq[k][j][i+1]=visc_MIN*50;
-							if (qq[k][j+1][i]<visc_MIN*50) qq[k][j+1][i]=visc_MIN*50;
-							if (qq[k][j+1][i+1]<visc_MIN*50) qq[k][j+1][i+1]=visc_MIN*50;
-						}
+			// as in 2D: each rank changes only its elements, from the elements at the interface among it and its lower neighbours in x and y
+			auto blanket = [&](PetscInt ie, PetscInt je, PetscInt ke) {
+				if (ie<0 || je<0 || ie>=Nx-1 || je>=Ny-1) return false;
+				rho_mean = (qq_rho[ke][je][ie] + qq_rho[ke][je][ie+1] + qq_rho[ke+1][je][ie] + qq_rho[ke+1][je][ie+1])/8.0;
+				rho_mean+= (qq_rho[ke][je+1][ie] + qq_rho[ke][je+1][ie+1] + qq_rho[ke+1][je+1][ie] + qq_rho[ke+1][je+1][ie+1])/8.0;
+				return rho_mean>rho_min && rho_mean<rho_max;
+			};
+			for (k=sz; k<PetscMin(sz+mmz,Nz-1); k++) {
+				for (j=sy; j<sy+mmy; j++) {
+					for (i=sx; i<sx+mmx; i++) {
+						if ((blanket(i,j,k) || blanket(i-1,j,k) || blanket(i,j-1,k) || blanket(i-1,j-1,k)) && qq[k][j][i]<visc_MIN*50) qq[k][j][i]=visc_MIN*50;
 					}
 				}
 			}
