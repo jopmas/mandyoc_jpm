@@ -394,6 +394,11 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         type: real number :raw-html:`<br />`
         unit: kg/m³ :raw-html:`<br />`
         definition: density of the mantle to which the differences of the density tables (density_table in interfaces.txt) are added
+    * latent_heat
+        default: off :raw-html:`<br />`
+        type: on/off :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: set if the latent heat of the reactions (rho_eclogite and entropy_table in interfaces.txt) changes the temperature. 2-D only
     * eclogite_pressure
         default: 1.5E9 :raw-html:`<br />`
         type: real number :raw-html:`<br />`

@@ -12,6 +12,8 @@ extern Vec geoq,local_geoq;
 extern Vec geoq_rho,local_geoq_rho;
 extern Vec geoq_cont,local_geoq_cont;
 extern Vec geoq_H,local_geoq_H;
+extern PetscBool latent_heat;
+extern Vec geoq_latent_z, local_geoq_latent_z, geoq_latent_T, local_geoq_latent_T;
 extern Vec geoq_strain, local_geoq_strain;
 extern Vec geoq_strain_rate, local_geoq_strain_rate;
 extern Vec geoq_kappa, local_geoq_kappa;
@@ -37,6 +39,10 @@ extern PetscScalar *inter_rho;
 extern PetscBool reactions_flag;
 PetscBool layer_has_reactions(PetscInt layer);
 PetscReal layer_density(PetscInt layer, PetscReal T, PetscReal P);
+PetscBool layer_has_latent_heat(PetscInt layer);
+void layer_entropy_derivatives(PetscInt layer, PetscReal T, PetscReal P, PetscReal *dS);
+extern double alpha_exp_thermo, gravity;
+extern PetscReal rho0_scaled, g0_scaled;
 extern Vec Pressure_aux,local_P_aux;
 extern PetscReal pressure0_scaled;
 extern PetscScalar *inter_H;
@@ -163,6 +169,17 @@ PetscErrorCode Swarm2Mesh_2d(){
 	PetscReal inter_H_aux;
 	PetscReal rho_p;
 
+	// entropy of the reactions, for the latent heat
+	PetscScalar **qq_latent_z,**qq_latent_T;
+	if (latent_heat==PETSC_TRUE){
+		ierr = VecSet(geoq_latent_z,0.0);CHKERRQ(ierr);
+		ierr = VecSet(geoq_latent_T,0.0);CHKERRQ(ierr);
+		ierr = VecZeroEntries(local_geoq_latent_z);CHKERRQ(ierr);
+		ierr = VecZeroEntries(local_geoq_latent_T);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_Thermal,local_geoq_latent_z,&qq_latent_z);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_Thermal,local_geoq_latent_T,&qq_latent_T);CHKERRQ(ierr);
+	}
+
 	// T and P at the nodes, for the metamorphic reactions
 	PetscScalar **tt_rho,**pp_rho;
 	if (reactions_flag==PETSC_TRUE){
@@ -236,10 +253,20 @@ PetscErrorCode Swarm2Mesh_2d(){
 		rz = PetscMin(PetscMax(rz,0.0),1.0);
 
 		rho_p = inter_rho[layer_array[p]];
-		if (reactions_flag==PETSC_TRUE && layer_has_reactions(layer_array[p])){
+		if (reactions_flag==PETSC_TRUE && (layer_has_reactions(layer_array[p]) || layer_has_latent_heat(layer_array[p]))){
 			PetscReal T_p = (1.0-rz)*((1.0-rx)*tt_rho[k][i] + rx*tt_rho[k][i+1]) + rz*((1.0-rx)*tt_rho[k+1][i] + rx*tt_rho[k+1][i+1]);
 			PetscReal P_p = (1.0-rz)*((1.0-rx)*pp_rho[k][i] + rx*pp_rho[k][i+1]) + rz*((1.0-rx)*pp_rho[k+1][i] + rx*pp_rho[k+1][i+1]);
-			rho_p = layer_density(layer_array[p], T_p, P_p*pressure0_scaled);
+			if (layer_has_reactions(layer_array[p])) rho_p = layer_density(layer_array[p], T_p, P_p*pressure0_scaled);
+			if (layer_has_latent_heat(layer_array[p])){
+				PetscReal dS[2];
+				layer_entropy_derivatives(layer_array[p], T_p, P_p*pressure0_scaled, dS);
+				dS[1] *= rho_p*rho0_scaled*(1.0-alpha_exp_thermo*T_p)*gravity*g0_scaled; // dS/dP * weight of the rock
+				PetscReal N_p[4] = {(1.0-rx)*(1.0-rz), rx*(1.0-rz), (1.0-rx)*rz, rx*rz};
+				for (PetscInt q=0; q<4; q++){
+					qq_latent_T[k+q/2][i+q%2] += N_p[q]*dS[0];
+					qq_latent_z[k+q/2][i+q%2] += N_p[q]*dS[1];
+				}
+			}
 		}
 
 		if (WITH_SHEAR_H == 1){
@@ -440,6 +467,15 @@ PetscErrorCode Swarm2Mesh_2d(){
 	ierr = DMLocalToGlobalBegin(da_Thermal,local_geoq_H,ADD_VALUES,geoq_H);CHKERRQ(ierr);
 	ierr = DMLocalToGlobalEnd(da_Thermal,local_geoq_H,ADD_VALUES,geoq_H);CHKERRQ(ierr);
 
+	if (latent_heat==PETSC_TRUE){
+		ierr = DMDAVecRestoreArray(da_Thermal,local_geoq_latent_z,&qq_latent_z);CHKERRQ(ierr);
+		ierr = DMLocalToGlobalBegin(da_Thermal,local_geoq_latent_z,ADD_VALUES,geoq_latent_z);CHKERRQ(ierr);
+		ierr = DMLocalToGlobalEnd(da_Thermal,local_geoq_latent_z,ADD_VALUES,geoq_latent_z);CHKERRQ(ierr);
+		ierr = DMDAVecRestoreArray(da_Thermal,local_geoq_latent_T,&qq_latent_T);CHKERRQ(ierr);
+		ierr = DMLocalToGlobalBegin(da_Thermal,local_geoq_latent_T,ADD_VALUES,geoq_latent_T);CHKERRQ(ierr);
+		ierr = DMLocalToGlobalEnd(da_Thermal,local_geoq_latent_T,ADD_VALUES,geoq_latent_T);CHKERRQ(ierr);
+	}
+
 	ierr = DMDAVecRestoreArray(da_Thermal,local_geoq_strain,&qq_strain);CHKERRQ(ierr);
 	ierr = DMLocalToGlobalBegin(da_Thermal,local_geoq_strain,ADD_VALUES,geoq_strain);CHKERRQ(ierr);
 	ierr = DMLocalToGlobalEnd(da_Thermal,local_geoq_strain,ADD_VALUES,geoq_strain);CHKERRQ(ierr);
@@ -470,6 +506,10 @@ PetscErrorCode Swarm2Mesh_2d(){
 	if (periodic_boundary==1){
 		ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_rho,local_geoq_rho,qq_rho,1);
 		ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_H,local_geoq_H,qq_H,1);
+		if (latent_heat==PETSC_TRUE){
+			ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_latent_z,local_geoq_latent_z,qq_latent_z,1);
+			ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_latent_T,local_geoq_latent_T,qq_latent_T,1);
+		}
 		ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq,local_geoq,qq,1);
 		ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_strain,local_geoq_strain,qq_strain,1);
 		ierr = mean_value_periodic_boundary_2d(da_Thermal,geoq_strain_rate,local_geoq_strain_rate,qq_strain_rate,1);
@@ -488,6 +528,10 @@ PetscErrorCode Swarm2Mesh_2d(){
 
 	VecPointwiseDivide(geoq_rho,geoq_rho,geoq_cont);
 	VecPointwiseDivide(geoq_H,geoq_H,geoq_cont);
+	if (latent_heat==PETSC_TRUE){
+		VecPointwiseDivide(geoq_latent_z,geoq_latent_z,geoq_cont);
+		VecPointwiseDivide(geoq_latent_T,geoq_latent_T,geoq_cont);
+	}
 	VecPointwiseDivide(geoq_strain,geoq_strain,geoq_cont);
 	VecPointwiseDivide(geoq_strain_rate,geoq_strain_rate,geoq_cont);
 

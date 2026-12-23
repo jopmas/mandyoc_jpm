@@ -438,6 +438,10 @@ PetscReal air_threshold_density = 100.0;
 PetscBool eclogite_flag = PETSC_FALSE;
 PetscBool reactions_flag = PETSC_FALSE;     // some layer has rho_eclogite or density_table
 PetscInt *inter_density_table;              // number of the density table of each layer (0: none)
+PetscBool latent_heat = PETSC_FALSE;         // latent heat of the reactions (rho_eclogite and entropy_table)
+PetscInt *inter_entropy_table;              // number of the entropy table of each layer (0: none)
+Vec geoq_latent_z, local_geoq_latent_z;     // J/kg/K/m, change of the entropy of the reactions with the depth, by the pressure
+Vec geoq_latent_T, local_geoq_latent_T;     // J/kg/K2, change of the entropy of the reactions with the temperature
 PetscReal density_table_reference = -1.0;   // kg/m3, density of the mantle of the tables (default: density_mantle)
 PetscReal eclogite_pressure = 1.5E9;        // Pa, middle of the transition at eclogite_temperature
 PetscReal eclogite_temperature = 600.0;     // oC
