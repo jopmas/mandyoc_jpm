@@ -59,6 +59,11 @@ SCENARIOS = {
         "steps": [0, 10000],
         "fields": MAIN_FIELDS,
     },
+    # periodic_boundary and sticky_blanket_air, with a surface step on the boundary between the two processes
+    "periodic_box": {
+        "steps": [0, 2],
+        "fields": MAIN_FIELDS,
+    },
 }
 
 

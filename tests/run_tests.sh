@@ -11,6 +11,7 @@ declare -a scenarios=(
     "punch"
     "Schmalholz_2011"
     "two_layers_with_variable_conductivity"
+    "periodic_box"
 )
 
 # Delete old test summary
