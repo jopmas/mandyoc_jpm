@@ -32,6 +32,13 @@ extern PetscInt visc_const_per_element;
 extern PetscInt sticky_blanket_air;
 
 extern PetscScalar *inter_rho;
+
+// Metamorphic reactions (density_table.cpp)
+extern PetscBool reactions_flag;
+PetscBool layer_has_reactions(PetscInt layer);
+PetscReal layer_density(PetscInt layer, PetscReal T, PetscReal P);
+extern Vec Pressure_aux,local_P_aux;
+extern PetscReal pressure0_scaled;
 extern PetscScalar *inter_H;
 extern PetscScalar *conductivity;
 
@@ -154,6 +161,18 @@ PetscErrorCode Swarm2Mesh_2d(){
 	PetscInt *layer_array;
 
 	PetscReal inter_H_aux;
+	PetscReal rho_p;
+
+	// T and P at the nodes, for the metamorphic reactions
+	PetscScalar **tt_rho,**pp_rho;
+	if (reactions_flag==PETSC_TRUE){
+		ierr = DMGlobalToLocalBegin(da_Thermal,Temper,INSERT_VALUES,local_Temper);CHKERRQ(ierr);
+		ierr = DMGlobalToLocalEnd(  da_Thermal,Temper,INSERT_VALUES,local_Temper);CHKERRQ(ierr);
+		ierr = DMGlobalToLocalBegin(da_Thermal,Pressure_aux,INSERT_VALUES,local_P_aux);CHKERRQ(ierr);
+		ierr = DMGlobalToLocalEnd(  da_Thermal,Pressure_aux,INSERT_VALUES,local_P_aux);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_Thermal,local_Temper,&tt_rho);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_Thermal,local_P_aux,&pp_rho);CHKERRQ(ierr);
+	}
 
 	ierr = DMSwarmGetLocalSize(dms,&nlocal);CHKERRQ(ierr);
 
@@ -216,8 +235,15 @@ PetscErrorCode Swarm2Mesh_2d(){
 		if (rz<-1e-12 || rz>1.0+1e-12) {printf("weird rz=%f , Swarm2Mesh\n",rz); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
 		rz = PetscMin(PetscMax(rz,0.0),1.0);
 
+		rho_p = inter_rho[layer_array[p]];
+		if (reactions_flag==PETSC_TRUE && layer_has_reactions(layer_array[p])){
+			PetscReal T_p = (1.0-rz)*((1.0-rx)*tt_rho[k][i] + rx*tt_rho[k][i+1]) + rz*((1.0-rx)*tt_rho[k+1][i] + rx*tt_rho[k+1][i+1]);
+			PetscReal P_p = (1.0-rz)*((1.0-rx)*pp_rho[k][i] + rx*pp_rho[k][i+1]) + rz*((1.0-rx)*pp_rho[k+1][i] + rx*pp_rho[k+1][i+1]);
+			rho_p = layer_density(layer_array[p], T_p, P_p*pressure0_scaled);
+		}
+
 		if (WITH_SHEAR_H == 1){
-			inter_H_aux = inter_H[layer_array[p]] + Xi_shear*4*geoq_fac[p]*strain_rate_fac[p]*strain_rate_fac[p]/inter_rho[layer_array[p]]
+			inter_H_aux = inter_H[layer_array[p]] + Xi_shear*4*geoq_fac[p]*strain_rate_fac[p]*strain_rate_fac[p]/rho_p
 				*(visc0_scaled*strain_rate0_scaled*strain_rate0_scaled/rho0_scaled); // W/kg
 		}
 		else {
@@ -226,28 +252,28 @@ PetscErrorCode Swarm2Mesh_2d(){
 
 
 		rfac = (1.0-rx)*(1.0-rz);
-		qq_rho	[k][i] += rfac*inter_rho[layer_array[p]];
+		qq_rho	[k][i] += rfac*rho_p;
 		qq_H	[k][i] += rfac*inter_H_aux;
 		qq_strain[k][i] += rfac*strain_fac[p];
 		qq_strain_rate[k][i] += rfac*strain_rate_fac[p];
 		qq_cont	[k][i] += rfac;
 
 		rfac = (rx)*(1.0-rz);
-		qq_rho	[k][i+1] += rfac*inter_rho[layer_array[p]];
+		qq_rho	[k][i+1] += rfac*rho_p;
 		qq_H	[k][i+1] += rfac*inter_H_aux;
 		qq_strain[k][i+1] += rfac*strain_fac[p];
 		qq_strain_rate[k][i+1] += rfac*strain_rate_fac[p];
 		qq_cont	[k][i+1] += rfac;
 
 		rfac = (1.0-rx)*(rz);
-		qq_rho	[k+1][i] += rfac*inter_rho[layer_array[p]];
+		qq_rho	[k+1][i] += rfac*rho_p;
 		qq_H	[k+1][i] += rfac*inter_H_aux;
 		qq_strain[k+1][i] += rfac*strain_fac[p];
 		qq_strain_rate[k+1][i] += rfac*strain_rate_fac[p];
 		qq_cont	[k+1][i] += rfac;
 
 		rfac = (rx)*(rz);
-		qq_rho	[k+1][i+1] += rfac*inter_rho[layer_array[p]];
+		qq_rho	[k+1][i+1] += rfac*rho_p;
 		qq_H	[k+1][i+1] += rfac*inter_H_aux;
 		qq_strain[k+1][i+1] += rfac*strain_fac[p];
 		qq_strain_rate[k+1][i+1] += rfac*strain_rate_fac[p];
@@ -275,6 +301,11 @@ PetscErrorCode Swarm2Mesh_2d(){
 			qq_dPhi[k+1][i+1] += rfac*dPhi_array[p];
 		}
 	}
+	if (reactions_flag==PETSC_TRUE){
+		ierr = DMDAVecRestoreArray(da_Thermal,local_Temper,&tt_rho);CHKERRQ(ierr);
+		ierr = DMDAVecRestoreArray(da_Thermal,local_P_aux,&pp_rho);CHKERRQ(ierr);
+	}
+
 
 	if (visc_const_per_element==0){
 

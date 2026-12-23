@@ -1,0 +1,15 @@
+# Synthetic table for the test: density of the crust minus density of the mantle (kg/m3), facies
+# nT nP Tmin (oC) Tmax Pmin (Pa) Pmax
+4 3 200 800 0 1.6e9
+-550 0
+-540 1
+-530 2
+-520 3
+-450 0
+-350 1
+-250 2
+-200 3
+-300 0
+-50 1
+50 2
+100 3

@@ -64,6 +64,16 @@ SCENARIOS = {
         "steps": [0, 2],
         "fields": MAIN_FIELDS,
     },
+    # periodic_box with a crust that goes to eclogite (rho_eclogite)
+    "eclogite_box": {
+        "steps": [0, 2],
+        "fields": MAIN_FIELDS,
+    },
+    # periodic_box with the density of the crust from a table of temperature and pressure (density_table)
+    "density_table_box": {
+        "steps": [0, 2],
+        "fields": MAIN_FIELDS,
+    },
 }
 
 

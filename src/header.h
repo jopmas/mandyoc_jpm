@@ -142,6 +142,7 @@ long V_GT = V_NE*V_GN;
 // Interfaces file variables
 PetscScalar *interfaces;
 PetscScalar *inter_rho;
+PetscScalar *inter_rho_eclogite; // density of each layer as eclogite (= inter_rho: no transformation)
 PetscScalar *inter_geoq;
 PetscScalar *inter_H;
 PetscScalar *inter_A;
@@ -432,6 +433,17 @@ PetscReal strain_rate0_scaled;
 PetscReal pressure0_scaled;
 
 PetscReal air_threshold_density = 100.0;
+
+// Transformation to eclogite (layers with rho_eclogite in interfaces.txt; 2D). Always in SI units and Celsius.
+PetscBool eclogite_flag = PETSC_FALSE;
+PetscBool reactions_flag = PETSC_FALSE;     // some layer has rho_eclogite or density_table
+PetscInt *inter_density_table;              // number of the density table of each layer (0: none)
+PetscReal density_table_reference = -1.0;   // kg/m3, density of the mantle of the tables (default: density_mantle)
+PetscReal eclogite_pressure = 1.5E9;        // Pa, middle of the transition at eclogite_temperature
+PetscReal eclogite_temperature = 600.0;     // oC
+PetscReal eclogite_clapeyron = 1.5E6;       // Pa/K
+PetscReal eclogite_pressure_width = 0.5E9;  // Pa, from no eclogite to 100%
+PetscReal eclogite_temperature_min = 400.0; // oC, no reaction below it (metastable crust)
 
 PetscBool export_kappa = PETSC_FALSE;
 

@@ -15,6 +15,7 @@ SOURCEC = $(SRC)/main.cpp \
         $(SRC)/options.cpp \
 	$(SRC)/calc_drho.cpp \
 	$(SRC)/calc_visc.cpp \
+	$(SRC)/density_table.cpp \
 	$(SRC)/DM1_2d.cpp \
 	$(SRC)/DM1_3d.cpp \
 	$(SRC)/DM1_v.cpp \
