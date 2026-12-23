@@ -115,4 +115,6 @@ def test_result(scenario, field, step):
         output = read(out_file)
         expected = read(exp_file)
 
-        npt.assert_allclose(output, expected, rtol=2e-4, atol=1.0e-18)
+        # dPhi is a small difference in single precision (up to ~1e-4): its round-off is above rtol
+        atol = 1.0e-7 if field == "dPhi" else 1.0e-18
+        npt.assert_allclose(output, expected, rtol=2e-4, atol=atol)
