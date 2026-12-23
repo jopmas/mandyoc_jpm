@@ -379,6 +379,8 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 			if (periodic_boundary==1){
 				if (array[2*p]>Lx) array[2*p]-=Lx;
 				if (array[2*p]<0) array[2*p]+=Lx;
+				// x = Lx up to round-off (e.g. -1e-10 + Lx) would be searched in the element Nx-1, which does not exist
+				if (array[2*p]>Lx-epsilon_x) array[2*p]=Lx-epsilon_x;
 			}
 
 
