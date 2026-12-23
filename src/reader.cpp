@@ -139,6 +139,17 @@ extern double h_air;
 // Parameters from the interfaces.txt
 extern PetscScalar *interfaces;
 extern PetscScalar *inter_rho;
+extern PetscScalar *inter_rho_eclogite;
+extern PetscBool eclogite_flag;
+extern PetscBool reactions_flag;
+extern PetscInt *inter_density_table;
+extern PetscReal density_table_reference;
+PetscErrorCode read_density_tables();
+extern PetscReal eclogite_pressure;
+extern PetscReal eclogite_temperature;
+extern PetscReal eclogite_clapeyron;
+extern PetscReal eclogite_pressure_width;
+extern PetscReal eclogite_temperature_min;
 extern PetscScalar *inter_geoq;
 extern PetscScalar *inter_H;
 extern PetscScalar *inter_A;
@@ -308,6 +319,12 @@ PetscErrorCode reader(int rank, const char fName[]){
 			else if (strcmp(tkn_w, "k_healing") == 0) {k_healing = atof(tkn_v);}
 			else if (strcmp(tkn_w, "strain_healing") == 0) {strain_healing = check_a_b_bool(tkn_w, tkn_v, "True", "False");}
 
+			else if (strcmp(tkn_w, "density_table_reference") == 0) {density_table_reference = atof(tkn_v);}
+			else if (strcmp(tkn_w, "eclogite_pressure") == 0) {eclogite_pressure = atof(tkn_v);}
+			else if (strcmp(tkn_w, "eclogite_temperature") == 0) {eclogite_temperature = atof(tkn_v);}
+			else if (strcmp(tkn_w, "eclogite_clapeyron") == 0) {eclogite_clapeyron = atof(tkn_v);}
+			else if (strcmp(tkn_w, "eclogite_pressure_width") == 0) {eclogite_pressure_width = atof(tkn_v);}
+			else if (strcmp(tkn_w, "eclogite_temperature_min") == 0) {eclogite_temperature_min = atof(tkn_v);}
 			else if (strcmp(tkn_w, "air_threshold_density") == 0) {air_threshold_density = atof(tkn_v);}
 
 			// String parameters
@@ -500,6 +517,12 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&print_step,1,MPI_LONG,0,PETSC_COMM_WORLD);
 
 	MPI_Bcast(&air_threshold_density,1,MPI_DOUBLE,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&density_table_reference,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&eclogite_pressure,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&eclogite_temperature,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&eclogite_clapeyron,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&eclogite_pressure_width,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&eclogite_temperature_min,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 
 	MPI_Bcast(&visco_r,1,MPI_DOUBLE,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&visc_MAX,1,MPI_DOUBLE,0,PETSC_COMM_WORLD);
@@ -728,6 +751,8 @@ PetscErrorCode reader(int rank, const char fName[]){
 
 	PetscCalloc1(n_interfaces+1,&inter_geoq);
 	PetscCalloc1(n_interfaces+1,&inter_rho);
+	PetscCalloc1(n_interfaces+1,&inter_rho_eclogite);
+	PetscCalloc1(n_interfaces+1,&inter_density_table);
 	PetscCalloc1(n_interfaces+1,&inter_H);
 	PetscCalloc1(n_interfaces+1,&inter_A);
 	PetscCalloc1(n_interfaces+1,&inter_n);
@@ -807,6 +832,35 @@ PetscErrorCode reader(int rank, const char fName[]){
 					{
 						check_fscanf = fscanf(f_interfaces, "%lf", &inter_rho[i]);
 						inter_rho[i] /= rho0_scaled;
+					}
+				}
+				else if (strcmp(str, "density_table") == 0)
+				{
+					for (PetscInt i = 0; i < n_interfaces + 1; i++)
+					{
+						int number = 0;
+						check_fscanf = fscanf(f_interfaces, "%d", &number);
+						if (check_fscanf != 1)
+						{
+							ErrorInterfaces();
+							exit(1);
+						}
+						inter_density_table[i] = number;
+						if (number > 0) reactions_flag = PETSC_TRUE;
+					}
+				}
+				else if (strcmp(str, "rho_eclogite") == 0)
+				{
+					eclogite_flag = PETSC_TRUE;
+					for (PetscInt i = 0; i < n_interfaces + 1; i++)
+					{
+						check_fscanf = fscanf(f_interfaces, "%lf", &inter_rho_eclogite[i]);
+						if (check_fscanf != 1)
+						{
+							ErrorInterfaces();
+							exit(1);
+						}
+						inter_rho_eclogite[i] /= rho0_scaled;
 					}
 				}
 				else if (strcmp(str, "H") == 0)
@@ -924,6 +978,23 @@ PetscErrorCode reader(int rank, const char fName[]){
 			PetscPrintf(PETSC_COMM_WORLD, "Mandatory properties are missing in the <interfaces.txt> file.\n");
 			exit(1);
 		}
+		if (eclogite_flag == PETSC_TRUE) reactions_flag = PETSC_TRUE;
+		if (reactions_flag == PETSC_TRUE && dimensions != 2)
+		{
+			PetscPrintf(PETSC_COMM_SELF, "ERROR. rho_eclogite and density_table are only available in 2D.\n");
+			MPI_Abort(PETSC_COMM_WORLD, 1);
+		}
+		// Eclogite: 0 (or a negative value) means that the layer does not change
+		if (eclogite_flag == PETSC_TRUE)
+		{
+			if (eclogite_pressure_width <= 0.0)
+			{
+				PetscPrintf(PETSC_COMM_SELF, "ERROR. eclogite_pressure_width must be positive.\n");
+				MPI_Abort(PETSC_COMM_WORLD, 1);
+			}
+			for (PetscInt i = 0; i < n_interfaces + 1; i++)
+				if (inter_rho_eclogite[i] <= 0.0) inter_rho_eclogite[i] = inter_rho[i];
+		}
 		// Checking strain softening mandatory parameters
 		if (bool_weakening_seed == PETSC_TRUE)
 		{
@@ -995,6 +1066,12 @@ PetscErrorCode reader(int rank, const char fName[]){
 		PetscPrintf(PETSC_COMM_WORLD, "\n   Rho: ");
 		for (PetscInt i=0;i<n_interfaces+1;i++)
 			PetscPrintf(PETSC_COMM_WORLD, "%.3e ",inter_rho[i]);
+		if (eclogite_flag == PETSC_TRUE)
+		{
+			PetscPrintf(PETSC_COMM_WORLD, "\nRhoEcl: ");
+			for (PetscInt i=0;i<n_interfaces+1;i++)
+				PetscPrintf(PETSC_COMM_WORLD, "%.3e ",inter_rho_eclogite[i]);
+		}
 		PetscPrintf(PETSC_COMM_WORLD, "\n     H: ");
 		for (PetscInt i=0;i<n_interfaces+1;i++)
 			PetscPrintf(PETSC_COMM_WORLD, "%.3e ",inter_H[i]);
@@ -1058,6 +1135,11 @@ PetscErrorCode reader(int rank, const char fName[]){
 	}
 	MPI_Bcast(inter_geoq,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
 	MPI_Bcast(inter_rho,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
+	MPI_Bcast(inter_rho_eclogite,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&eclogite_flag,1,MPIU_BOOL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&reactions_flag,1,MPIU_BOOL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(inter_density_table,n_interfaces+1,MPIU_INT,0,PETSC_COMM_WORLD);
+	if (reactions_flag == PETSC_TRUE) read_density_tables();
 	MPI_Bcast(inter_H,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
 	MPI_Bcast(inter_A,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
 	MPI_Bcast(inter_n,n_interfaces+1,MPIU_SCALAR,0,PETSC_COMM_WORLD);
@@ -1306,6 +1388,8 @@ PetscBool check_prop(char *s)
 {
 	const char *list[] = {"C",
 						   "rho",
+						   "rho_eclogite",
+						   "density_table",
 						   "H",
 						   "A",
 						   "n",
@@ -1318,7 +1402,7 @@ PetscBool check_prop(char *s)
 						   "friction_angle_min",
 						   "friction_angle_max"};
 
-	PetscInt n = 13;
+	PetscInt n = 15;
 
 	for (int i = 0; i < n; i++)
 	{

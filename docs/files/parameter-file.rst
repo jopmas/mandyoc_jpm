@@ -387,6 +387,39 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         unit: :raw-html:`<br />`
         definition: set if radiogenic heating is active 
 
+#. Metamorphic reactions
+
+    * density_table_reference
+        default: density_mantle :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: kg/m³ :raw-html:`<br />`
+        definition: density of the mantle to which the differences of the density tables (density_table in interfaces.txt) are added
+    * eclogite_pressure
+        default: 1.5E9 :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: Pa :raw-html:`<br />`
+        definition: pressure of the middle of the transition to eclogite (50%) at eclogite_temperature. Only used with rho_eclogite in interfaces.txt
+    * eclogite_temperature
+        default: 600 :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: °C :raw-html:`<br />`
+        definition: reference temperature of the transition line
+    * eclogite_clapeyron
+        default: 1.5E6 :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: Pa/K :raw-html:`<br />`
+        definition: slope of the transition line
+    * eclogite_pressure_width
+        default: 0.5E9 :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: Pa :raw-html:`<br />`
+        definition: pressure interval between 0 and 100% of eclogite
+    * eclogite_temperature_min
+        default: 400 :raw-html:`<br />`
+        type: real number :raw-html:`<br />`
+        unit: °C :raw-html:`<br />`
+        definition: below this temperature the crust stays metastable, with its original density
+
 #. Strain softening parameters
 
     * weakeing_min                 

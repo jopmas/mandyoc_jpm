@@ -12,6 +12,8 @@ declare -a scenarios=(
     "Schmalholz_2011"
     "two_layers_with_variable_conductivity"
     "periodic_box"
+    "eclogite_box"
+    "density_table_box"
 )
 
 # Delete old test summary

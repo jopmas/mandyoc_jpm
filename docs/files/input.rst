@@ -100,6 +100,12 @@ The *weakening_seed* value for each layer represents its initial accumulated str
 
 The default interval of accumualted strain where strain softening occurs is 0.05 and 1.05, cf. :cite:`salazarmora2018`. To use different values, the user must provide them in the ``param.txt`` withe the keywords *weakeing_min* and *weakening_max*.
 
+The optional line *rho_eclogite* gives the density of each layer after its transformation to eclogite (2-D only); a layer with 0 does not change. The density of a particle goes linearly from *rho* to *rho_eclogite* when its pressure crosses the line :math:`P = P_0 + \gamma (T - T_0)`, and there is no transformation below a minimum temperature. The parameters are *eclogite_pressure*, *eclogite_temperature*, *eclogite_clapeyron*, *eclogite_pressure_width* and *eclogite_temperature_min* in ``param.txt`` (see the :doc:`parameter file section<parameter-file>`). 
+
+The optional line *density_table* takes the density from a phase diagram instead: it has the number of the table of each layer (0 for none), and the layer with number *N* reads ``density_table_N.txt``. After the comments (lines that start with #), the first line of this file has *nT nP Tmin Tmax Pmin Pmax* (°C and Pa) and each of the next *nT x nP* lines, with the temperature varying faster, starts with the density of the rock **minus the density of the mantle at the same temperature and pressure** (kg/m³); other columns are ignored. The density of the layer is this difference plus *density_table_reference* (``param.txt``; default *density_mantle*), and it receives the thermal expansion as the other layers. Outside the table, the value at its border is used, and below *eclogite_temperature_min* the rock keeps *rho*. Such tables can be computed, for example, with `MAGEMin <https://github.com/ComputationalThermodynamics/MAGEMin>`_.
+
+Both options are reversible and change only the density (no latent heat, volume change or change of rheology).
+
 ..
    3-D Initial interfaces
    **********************
