@@ -59,10 +59,11 @@ SCENARIOS = {
         "steps": [0, 10000],
         "fields": MAIN_FIELDS,
     },
-    # periodic_boundary and sticky_blanket_air, with a surface step on the boundary between the two processes
+    # periodic_boundary, magmatism and sticky_blanket_air, with melting at the periodic boundary and a surface step on the
+    # boundary between the two processes. dPhi is left out: it is a small difference in single precision
     "periodic_box": {
         "steps": [0, 2],
-        "fields": MAIN_FIELDS,
+        "fields": MAIN_FIELDS + ["Phi", "X_depletion"],
     },
 }
 

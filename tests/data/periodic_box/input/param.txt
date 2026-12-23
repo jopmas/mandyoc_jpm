@@ -99,3 +99,4 @@ right_temperature                   = free
 
 rheology_model                      = 0
 T_initial                           = 0
+magmatism                           = on
