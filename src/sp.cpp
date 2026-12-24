@@ -8,6 +8,7 @@
 #include "sp_mode.h"
 
 extern long Nx;
+extern long Nz;
 extern double Lx;
 extern int n_interfaces;
 extern double dx_const;
@@ -134,7 +135,7 @@ PetscErrorCode sp_create_surface_swarm_2d()
         PetscReal pz;
         PetscReal rx;
 
-        PetscReal z_top;
+        PetscReal z_next;
         PetscReal z_bottom;
 
         ierr = DMDAGetCorners(da_Veloc, &si, &sj, NULL, &milocal, &mjlocal, NULL); CHKERRQ(ierr);
@@ -145,7 +146,9 @@ PetscErrorCode sp_create_surface_swarm_2d()
 
         ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
 
-        z_top = -depth + (sj + mjlocal - 1) * dz_const;
+        // the element between the last node of this process and the first node of the next one in z also belongs
+        // to this process: without it, the points of the surface in that element were not created
+        z_next = (sj + mjlocal < Nz) ? -depth + (sj + mjlocal) * dz_const : PETSC_MAX_REAL;
         z_bottom = -depth + sj * dz_const;
 
         cnt = 0;
@@ -161,7 +164,7 @@ PetscErrorCode sp_create_surface_swarm_2d()
                     pz = interfaces[(n_interfaces-1) * Nx + p];
                 }
 
-                if ((px >= 0) && (px <= Lx) && (pz >= z_bottom) && (pz <= z_top)) {
+                if ((px >= 0) && (px <= Lx) && (pz >= z_bottom) && (pz < z_next)) {
                     array[bs * cnt + 0] = px;
                     array[bs * cnt + 1] = pz;
 
