@@ -16,6 +16,7 @@ declare -a scenarios=(
     "density_table_box"
     "latent_heat_box"
     "refined_mesh_box"
+    "refined_mesh_magmatism_box"
 )
 
 # Delete old test summary

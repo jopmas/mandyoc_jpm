@@ -28,6 +28,10 @@ MAGMATISM_FIELDS = [
     "X_depletion",
 ]
 
+SURFACE_FIELDS = [
+    "surface",
+]
+
 # Definition of each scenario
 SCENARIOS = {
     "vanKeken1997_case1a": {
@@ -84,6 +88,13 @@ SCENARIOS = {
         "steps": [0, 2],
         "fields": MAIN_FIELDS,
     },
+    # refined mesh with melting, extraction of the melt and surface diffusion. The two processes are one above the
+    # other, and the surface crosses the limit between them. The melt is at the left wall
+    "refined_mesh_magmatism_box": {
+        "steps": [0, 4],
+        "fields": MAIN_FIELDS + MAGMATISM_FIELDS + SURFACE_FIELDS,
+        "atol_factor": 1.0e-5,
+    },
 }
 
 
@@ -91,7 +102,9 @@ def read(filename):
     """
     Read the file
     """
-    if "time" not in filename.name:
+    if "surface" in filename.name:
+        args = dict(unpack=True)
+    elif "time" not in filename.name:
         args = dict(unpack=True, comments="P", skiprows=2)
     else:
         args = dict(unpack=True, delimiter=":", usecols=1)
@@ -137,4 +150,9 @@ def test_result(scenario, field, step):
 
         # dPhi is a small difference in single precision (up to ~1e-4): its round-off is above rtol
         atol = 1.0e-7 if field == "dPhi" else 1.0e-18
-        npt.assert_allclose(output, expected, rtol=2e-4, atol=atol)
+        assert output.shape == expected.shape, f"{fname}: {output.shape} values, {expected.shape} expected"
+        # each column of the files with more than one (particles and surface)
+        for out, exp in zip(np.atleast_2d(output), np.atleast_2d(expected)):
+            # round-off of the values close to zero: relative to the largest value of the field
+            atol_field = max(atol, config.get("atol_factor", 0.0) * np.abs(exp).max())
+            npt.assert_allclose(out, exp, rtol=2e-4, atol=atol_field)
