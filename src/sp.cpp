@@ -1069,7 +1069,6 @@ PetscErrorCode sp_update_surface_swarm_particles_properties(PetscInt active_laye
     Vec seq_surface;
     VecScatter ctx;
     PetscInt global_surface_size;
-    PetscInt seq_surface_size;
     PetscReal *seq_array;
 
     PetscReal surface;
@@ -1094,7 +1093,6 @@ PetscErrorCode sp_update_surface_swarm_particles_properties(PetscInt active_laye
     ierr = DMSwarmDestroyGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface); CHKERRQ(ierr);
 
     ierr = DMSwarmGetSize(dms_s, &global_surface_size); CHKERRQ(ierr);
-    ierr = DMSwarmGetLocalSize(dms_s, &seq_surface_size); CHKERRQ(ierr);
     ierr = VecGetArray(seq_surface, &seq_array); CHKERRQ(ierr);
 
     ierr = DMDAGetElementCorners_2d(da_Veloc, &sex, NULL, &mx, NULL); CHKERRQ(ierr);
@@ -1105,11 +1103,12 @@ PetscErrorCode sp_update_surface_swarm_particles_properties(PetscInt active_laye
 
     sp_dx = Lx/((global_surface_size-1));
 
-    for (p = 0; seq_surface_size && p < nlocal; p++) {
+    // every process, also those without points of the surface: the whole surface is in seq_array
+    for (p = 0; p < nlocal; p++) {
         px = pcoords[2*p];
 		py = pcoords[2*p+1];
 
-        i = (PetscInt)(px/sp_dx);
+        i = PetscMax(0, PetscMin((PetscInt)(px/sp_dx), global_surface_size - 2));
 
         rx = 0.5;
 
