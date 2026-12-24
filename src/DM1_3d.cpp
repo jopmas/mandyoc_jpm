@@ -1,3 +1,4 @@
+#include "glibc_rand_r.h"
 #include <petscksp.h>
 #include <petscdmda.h>
 
@@ -614,7 +615,7 @@ PetscErrorCode Thermal_init_3d(Vec F,DM thermal_da)
 					if (T_initial_cond==3){
 						temper_aux = Temper3_3d(xx,zz);
 
-						temper_aux-=(float)rand_r(&seed)/RAND_MAX;
+						temper_aux-=(float)glibc_rand_r(&seed)/RAND_MAX;
 					}
 
 					if (T_initial_cond==8){
@@ -627,7 +628,7 @@ PetscErrorCode Thermal_init_3d(Vec F,DM thermal_da)
 
 						if (temper_aux>Delta_T) temper_aux=Delta_T;
 
-						temper_aux-=(float)rand_r(&seed)/RAND_MAX;
+						temper_aux-=(float)glibc_rand_r(&seed)/RAND_MAX;
 					}
 
 
@@ -658,7 +659,7 @@ PetscErrorCode Thermal_init_3d(Vec F,DM thermal_da)
 
 						if (temper_aux>Delta_T) temper_aux=Delta_T;
 
-						temper_aux-=(float)rand_r(&seed)/RAND_MAX;
+						temper_aux-=(float)glibc_rand_r(&seed)/RAND_MAX;
 					}
 
 

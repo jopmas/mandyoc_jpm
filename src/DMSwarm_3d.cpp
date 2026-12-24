@@ -1,3 +1,4 @@
+#include "glibc_rand_r.h"
 #include <petscsf.h>
 #include <petscdm.h>
 #include <petscksp.h>
@@ -356,9 +357,9 @@ PetscErrorCode createSwarm_3d()
 					for (int contz=0;contz<nz_part;contz++){
 
 
-						rx = 1.0*(float)rand_r(&seed)/RAND_MAX-0.5;
-						ry = 1.0*(float)rand_r(&seed)/RAND_MAX-0.5;
-						rz = 1.0*(float)rand_r(&seed)/RAND_MAX-0.5;
+						rx = 1.0*(float)glibc_rand_r(&seed)/RAND_MAX-0.5;
+						ry = 1.0*(float)glibc_rand_r(&seed)/RAND_MAX-0.5;
+						rz = 1.0*(float)glibc_rand_r(&seed)/RAND_MAX-0.5;
 
 						px = LA_coors[3*p+0] + (0.5+contx+rx*particles_perturb_factor)*(dx_const/nx_part);
 						py = LA_coors[3*p+1] + (0.5+conty+ry*particles_perturb_factor)*(dy_const/ny_part);
@@ -503,8 +504,8 @@ PetscErrorCode createSwarm_3d()
 				}
 
 				// Start initial strain_array with random value and overwrite it (if set)
-				rand_r(&seed_strain);
-				strain_array[p] = random_initial_strain*(float)rand_r(&seed_strain)/RAND_MAX;
+				glibc_rand_r(&seed_strain);
+				strain_array[p] = random_initial_strain*(float)glibc_rand_r(&seed_strain)/RAND_MAX;
 
 				if (weakening_seed[layer_array[p]] >= 0) {
 					strain_array[p] = weakening_seed[layer_array[p]];

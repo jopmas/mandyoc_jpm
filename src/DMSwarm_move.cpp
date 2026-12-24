@@ -1,3 +1,4 @@
+#include "glibc_rand_r.h"
 #include <petscsf.h>
 #include <petscksp.h>
 #include <petscdmda.h>
@@ -935,8 +936,8 @@ PetscErrorCode Swarm_add_remove_2d()
 					+ (unsigned long long)i;
 				unsigned int cell_seed = (unsigned int)tmp;
 				for (pp=0;pp<10;pp++){
-					rx = 2.0*(float)rand_r(&cell_seed)/(float)RAND_MAX-1.0;
-					rz = 2.0*(float)rand_r(&cell_seed)/(float)RAND_MAX-1.0;
+					rx = 2.0*(float)glibc_rand_r(&cell_seed)/(float)RAND_MAX-1.0;
+					rz = 2.0*(float)glibc_rand_r(&cell_seed)/(float)RAND_MAX-1.0;
 
 					cx_v[pp] = i*dx_const + (0.5*rx+0.5)*dx_const;
 					cz_v[pp] = k*dz_const - depth + (0.5*rz+0.5)*dz_const;
@@ -1292,9 +1293,9 @@ PetscErrorCode Swarm_add_remove_3d()
 						}
 					}
 					for (pp=0;pp<10;pp++){
-						rx = 2.0*(float)rand_r(&seed)/RAND_MAX-1.0;
-						ry = 2.0*(float)rand_r(&seed)/RAND_MAX-1.0;
-						rz = 2.0*(float)rand_r(&seed)/RAND_MAX-1.0;
+						rx = 2.0*(float)glibc_rand_r(&seed)/RAND_MAX-1.0;
+						ry = 2.0*(float)glibc_rand_r(&seed)/RAND_MAX-1.0;
+						rz = 2.0*(float)glibc_rand_r(&seed)/RAND_MAX-1.0;
 
 						cx_v[pp] = i*dx_const + (0.5*rx+0.5)*dx_const;
 						cy_v[pp] = j*dy_const + (0.5*ry+0.5)*dy_const;
