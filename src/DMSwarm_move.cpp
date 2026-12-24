@@ -92,6 +92,7 @@ extern int tcont;
 extern double c_heat_capacity;
 extern PetscBool magmatism_flag;
 
+extern PetscReal h0_scaled;
 extern PetscReal x_magma_high;
 extern PetscReal z_magma_high;
 
@@ -473,9 +474,6 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 
 	if (magmatism_flag==PETSC_TRUE){
 
-		x_magma_high = 0.0;
-		z_magma_high = -depth;
-
 		ierr = DMSwarmGetField(dms,"X",&bs,NULL,(void**)&X_array);CHKERRQ(ierr);
 		ierr = DMSwarmGetField(dms,"Phi",&bs,NULL,(void**)&Phi_array);CHKERRQ(ierr);
 		ierr = DMSwarmGetField(dms,"dPhi",&bs,NULL,(void**)&dPhi_array);CHKERRQ(ierr);
@@ -623,9 +621,12 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 				dPhi_array[p]=dphi;
 				Phi_array[p]+=dphi;
 
-				// Used to determine the location of the extraction of the magmatism to the surface
+				// Used to determine the location of the extraction of the magmatism to the surface: the shallowest
+				// particle that melted since the last extraction (reset in calc_magmatic_extraction). Depths closer
+				// than 1 cm are a tie, won by the smallest x
 				if (dphi>0){
-					if (z_magma_high<cz){
+					PetscReal tie = 0.01/h0_scaled;
+					if (cz>z_magma_high+tie || (cz>=z_magma_high-tie && cx<x_magma_high)){
 						z_magma_high=cz;
 						x_magma_high=cx;
 					}

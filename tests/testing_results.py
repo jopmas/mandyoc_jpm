@@ -89,7 +89,8 @@ SCENARIOS = {
         "fields": MAIN_FIELDS,
     },
     # refined mesh with melting, extraction of the melt and surface diffusion. The two processes are one above the
-    # other, and the surface crosses the limit between them. The melt is at the left wall
+    # other, and the surface crosses the limit between them. The melt is far from x = 0, where the
+    # magma used to come out when no particle melted in the last iteration
     "refined_mesh_magmatism_box": {
         "steps": [0, 4],
         "fields": MAIN_FIELDS + MAGMATISM_FIELDS + SURFACE_FIELDS,

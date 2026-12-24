@@ -276,8 +276,9 @@ Vec local_dPhi;
 Vec Phi;
 Vec local_Phi;
 
-PetscReal x_magma_high;
-PetscReal z_magma_high;
+// position of the shallowest particle that melted since the last extraction (z = -PETSC_MAX_REAL: none)
+PetscReal x_magma_high = 0.0;
+PetscReal z_magma_high = -PETSC_MAX_REAL;
 
 PetscInt magmatic_layer = 0;
 
