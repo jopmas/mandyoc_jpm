@@ -11,12 +11,13 @@ PetscReal montaKeVeloc_simplif_3d(PetscReal *Ke,PetscReal *KeG, PetscReal *geoq_
 
 PetscErrorCode write_veloc(int cont, PetscInt binary_out);
 
-// annulus.cpp: matrices of the row of elements ek
-extern PetscInt geometry_annulus;
-PetscReal *annulus_Ke_general(PetscInt ek);
-PetscReal *annulus_Ce(PetscInt ek);
-PetscReal *annulus_fMe(PetscInt ek);
-PetscReal annulus_arc_dx(PetscInt ek);
+// annulus.cpp: matrices of the element (annulus or refined mesh)
+#include "mesh.h"
+PetscBool element_matrices_on();
+PetscReal *element_Ke_general(PetscInt ei, PetscInt ek);
+PetscReal *element_Ce(PetscInt ei, PetscInt ek);
+PetscReal *element_fMe(PetscInt ei, PetscInt ek);
+PetscReal annulus_arc_dx(PetscInt ei, PetscInt ek);
 PetscErrorCode write_veloc_cond(int cont, PetscInt binary_out);
 
 PetscErrorCode ascii2bin(char *s1, char *s2);
@@ -237,7 +238,6 @@ PetscErrorCode AssembleA_Veloc_2d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 
 
 
-	PetscReal volume = dx_const*dz_const;
 
 
 	PetscReal geoq_ele[T_NE],rho_ele[T_NE];
@@ -276,10 +276,11 @@ PetscErrorCode AssembleA_Veloc_2d(Mat A,Mat AG,DM veloc_da, DM temper_da){
 
 			for (i=0;i<T_NE;i++) geoq_ele[i]=qq[indr[i].j][indr[i].i];
 
-			// annulus: the matrices of the row of elements; the arc length in the FSSA term
-			PetscReal *KeG_e = geometry_annulus ? annulus_Ke_general(ek) : Ke_veloc_general;
-			PetscReal *Ce_e = geometry_annulus ? annulus_Ce(ek) : VCe;
-			PetscReal dx_e = geometry_annulus ? annulus_arc_dx(ek) : dx_const;
+			// annulus or refined mesh: the matrices of the element; the arc length in the FSSA term
+			PetscReal *KeG_e = element_matrices_on() ? element_Ke_general(ei, ek) : Ke_veloc_general;
+			PetscReal *Ce_e = element_matrices_on() ? element_Ce(ei, ek) : VCe;
+			PetscReal dx_e = element_matrices_on() ? annulus_arc_dx(ei, ek) : dx_const;
+			PetscReal volume = mesh_dx(ei)*mesh_dz(ek);
 
 			montaKeVeloc_simplif_2d(Ke_veloc,KeG_e,geoq_ele);
 
@@ -499,8 +500,8 @@ PetscErrorCode AssembleF_Veloc_2d(Vec F,DM veloc_da,DM drho_da,Vec FP){
 
 			for (i=0;i<T_NE;i++) dr[i] = rr[indr[i].j][indr[i].i];
 
-			PetscReal *fMe_e = geometry_annulus ? annulus_fMe(ek) : VfMe;
-			PetscReal *Ce_e = geometry_annulus ? annulus_Ce(ek) : VCe;
+			PetscReal *fMe_e = element_matrices_on() ? element_fMe(ei, ek) : VfMe;
+			PetscReal *Ce_e = element_matrices_on() ? element_Ce(ei, ek) : VCe;
 
 			for (i=0;i<V_GT;i++){
 				Vfe[i] = 0.0;

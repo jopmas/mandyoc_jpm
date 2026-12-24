@@ -30,6 +30,7 @@
 #include <set>
 #include <string>
 #include <vector>
+#include "mesh.h"
 
 extern double tempo;
 extern double Lx, Ly, depth;
@@ -225,6 +226,8 @@ PetscErrorCode write_all_netcdf_(int cont, Vec u, const char *variable_name)
 			std::vector<float> xs(M), zs(dim == 3 ? P : N), ys(dim == 3 ? N : 0);
 			for (PetscInt i = 0; i < M; i++) xs[i] = (float)((M > 1 ? Lx * i / (M - 1.0) : 0.0) * h0_scaled);
 			for (size_t i = 0; i < zs.size(); i++) zs[i] = (float)((zs.size() > 1 ? -depth + depth * i / (zs.size() - 1.0) : -depth) * h0_scaled);
+			if (x_nodes) for (PetscInt i = 0; i < M; i++) xs[i] = (float)(x_nodes[i] * h0_scaled);
+			if (z_nodes) for (size_t i = 0; i < zs.size(); i++) zs[i] = (float)(z_nodes[i] * h0_scaled);
 			for (size_t i = 0; i < ys.size(); i++) ys[i] = (float)((ys.size() > 1 ? Ly * i / (ys.size() - 1.0) : 0.0) * h0_scaled);
 			PetscCall(nc_create_scale(file, "time", H5T_IEEE_F64LE, (hsize_t)-1, NULL, "Myr", "T"));
 			PetscCall(nc_create_scale(file, "z", H5T_IEEE_F32LE, zs.size(), zs.data(), "m", "Z"));
@@ -441,6 +444,8 @@ PetscErrorCode nc_write_lithology(int cont, const int8_t *mesh, PetscInt nx, Pet
 	PetscFunctionBeginUser;
 	for (PetscInt i = 0; i < nx; i++) xs[i] = (float)((nx > 1 ? Lx * i / (nx - 1.0) : 0.0) * h0_scaled);
 	for (PetscInt i = 0; i < nz; i++) zs[i] = (float)((nz > 1 ? -depth + depth * i / (nz - 1.0) : -depth) * h0_scaled);
+	if (x_nodes) for (PetscInt i = 0; i < nx; i++) xs[i] = (float)(mesh_fine_x(i) * h0_scaled);
+	if (z_nodes) for (PetscInt i = 0; i < nz; i++) zs[i] = (float)(mesh_fine_z(i) * h0_scaled);
 	std::vector<NcScale> scales = {{"z", H5T_IEEE_F32LE, (hsize_t)nz, zs.data(), {{"long_name", "z"}, {"units", "m"}, {"axis", "Z"}}},
 	                               {"x", H5T_IEEE_F32LE, (hsize_t)nx, xs.data(), {{"long_name", "x"}, {"units", "m"}, {"axis", "X"}}}};
 	std::vector<NcVar> vars = {{"lithology", H5T_STD_I8LE, H5T_NATIVE_INT8, {"z", "x"}, {(hsize_t)nz, (hsize_t)nx}, mesh,

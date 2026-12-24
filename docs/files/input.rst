@@ -124,6 +124,11 @@ A layer with *rho_eclogite* takes the entropy from the slope of its transition l
       :linenos:
 
 
+ASCII mesh files
+----------------
+
+With *mesh_from_ascii = True* in ``param.txt`` (2-D only), the coordinates of the nodes are read from ``x_nodes.txt`` and ``z_nodes.txt``, so that the elements can be smaller in some regions, for example near a trench. Each file has one coordinate per line, in meters and increasing: *nx* values from 0 to *lx* in ``x_nodes.txt`` and *nz* values from *-lz* to 0 in ``z_nodes.txt``. Lines that start with *#* are ignored. A direction without its file keeps the uniform mesh. In the annulus, *x* is the arc length at the outer radius, as in the other files. The size of the elements should change gradually (for example, at most 10% from one element to the next). The other input files give the values at the nodes of this mesh, and the time step follows the smallest element.
+
 ASCII velocities files
 ----------------------
 

@@ -1,5 +1,6 @@
 #include <petscksp.h>
 #include <petscdmda.h>
+#include "mesh.h"
 
 extern Vec dRho;
 extern Vec Temper;
@@ -113,6 +114,7 @@ PetscErrorCode calc_pressure_2d()
 
 			xx = ei*Lx/(M-1);*/
 			zz = -(P-1-ek)*depth/(P-1);
+			if (z_nodes) zz = mesh_node_z(ek);
 
 
 			for (int in=0;in<n_interfaces;in++){

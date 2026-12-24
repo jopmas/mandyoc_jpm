@@ -93,6 +93,7 @@ extern PetscReal pressure_const;
 extern PetscInt initial_dynamic_range;
 extern PetscInt periodic_boundary;
 extern PetscInt geometry_annulus;
+extern PetscBool mesh_from_ascii;
 extern PetscReal outer_radius;
 extern PetscReal angular_span;
 extern PetscInt remove_net_rotation;
@@ -384,6 +385,7 @@ PetscErrorCode reader(int rank, const char fName[]){
 			else if (strcmp(tkn_w, "initial_dynamic_range") == 0) {initial_dynamic_range = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "periodic_boundary") == 0) {periodic_boundary = check_a_b(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "geometry") == 0) {geometry_annulus = check_a_b(tkn_w, tkn_v, "annulus", "cartesian");}
+			else if (strcmp(tkn_w, "mesh_from_ascii") == 0) {mesh_from_ascii = check_a_b_bool(tkn_w, tkn_v, "True", "False");}
 			else if (strcmp(tkn_w, "outer_radius") == 0) {outer_radius = atof(tkn_v);}
 			else if (strcmp(tkn_w, "angular_span") == 0) {angular_span = atof(tkn_v);}
 			else if (strcmp(tkn_w, "remove_net_rotation") == 0) {remove_net_rotation = check_a_b(tkn_w, tkn_v, "True", "False");}
@@ -605,6 +607,7 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&initial_dynamic_range,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&periodic_boundary,1,MPI_INT,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&geometry_annulus,1,MPIU_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&mesh_from_ascii,1,MPIU_BOOL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&outer_radius,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&angular_span,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&remove_net_rotation,1,MPIU_INT,0,PETSC_COMM_WORLD);

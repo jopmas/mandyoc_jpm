@@ -1,6 +1,7 @@
 #include <petscdm.h>
 #include <petscdmda.h>
 #include <petscdmswarm.h>
+#include "mesh.h"
 
 PetscErrorCode mean_value_periodic_boundary_2d(DM da,Vec F,Vec local_F, PetscScalar **ff,int esc);
 
@@ -233,8 +234,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 			cz=-depth+epsilon_x;
 		}
 
-		i = (int)(cx/dx_const);
-		k = (int)((cz+depth)/dz_const);
+		i = mesh_i(cx);
+		k = mesh_k(cz);
 
 
 
@@ -244,8 +245,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 		if (i==Nx-1) i=Nx-2;
 		if (k==Nz-1) k=Nz-2;
 
-		rx = (cx-i*dx_const)/dx_const;
-		rz = (cz-(-depth+k*dz_const))/dz_const;
+		rx = mesh_rx(cx,i);
+		rz = mesh_rz(cz,k);
 
 		if (rx<-1e-12 || rx>1.0+1e-12) {printf("weird rx=%f , Swarm2Mesh\n",rx); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
 		rx = PetscMin(PetscMax(rx,0.0),1.0);
@@ -364,8 +365,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 					cz=-depth+epsilon_x;
 				}
 
-				i = (int)(cx/dx_const);
-				k = (int)((cz+depth)/dz_const);
+				i = mesh_i(cx);
+				k = mesh_k(cz);
 
 
 
@@ -375,8 +376,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 				if (i==Nx-1) i=Nx-2;
 				if (k==Nz-1) k=Nz-2;
 
-				rx = (cx-i*dx_const)/dx_const;
-				rz = (cz-(-depth+k*dz_const))/dz_const;
+				rx = mesh_rx(cx,i);
+				rz = mesh_rz(cz,k);
 
 				if (rx<-1e-12 || rx>1.0+1e-12) {printf("weird rx=%f\n",rx); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
 				rx = PetscMin(PetscMax(rx,0.0),1.0);
@@ -421,8 +422,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 					cz=-depth+epsilon_x;
 				}
 
-				i = (int)(cx/dx_const);
-				k = (int)((cz+depth)/dz_const);
+				i = mesh_i(cx);
+				k = mesh_k(cz);
 
 				if (i<0 || i>=Nx-1) {printf("weird i=%d\n",i); exit(1);}
 				if (k<0 || k>=Nz-1) {printf("weird k=%d\n",k); exit(1);}
@@ -430,8 +431,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 				if (i==Nx-1) i=Nx-2;
 				if (k==Nz-1) k=Nz-2;
 
-				rx = (cx-i*dx_const)/dx_const;
-				rz = (cz-(-depth+k*dz_const))/dz_const;
+				rx = mesh_rx(cx,i);
+				rz = mesh_rz(cz,k);
 
 				if (rx<-1e-12 || rx>1.0+1e-12) {printf("weird rx=%f\n",rx); exit(1);} // tolerate round-off, as get_rx in DMSwarm_move.cpp
 				rx = PetscMin(PetscMax(rx,0.0),1.0);
@@ -565,8 +566,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 				cx = array[2*p];
 				cz = array[2*p+1];
 
-				i = (int)(cx/dx_const);
-				k = (int)((cz+depth)/dz_const);
+				i = mesh_i(cx);
+				k = mesh_k(cz);
 
 				qq[k][i] += 1.0/geoq_fac[p];
 				qq_kappa[k][i] += 1.0/conductivity[layer_array[p]];
@@ -581,8 +582,8 @@ PetscErrorCode Swarm2Mesh_2d(){
 				cx = array[2*p];
 				cz = array[2*p+1];
 
-				i = (int)(cx/dx_const);
-				k = (int)((cz+depth)/dz_const);
+				i = mesh_i(cx);
+				k = mesh_k(cz);
 
 				qq[k][i] += geoq_fac[p];
 				qq_kappa[k][i] += conductivity[layer_array[p]];

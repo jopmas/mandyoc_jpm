@@ -180,6 +180,8 @@ double comp_alpha_thermal = 1.0 - alpha_thermal;
 
 PetscInt i_veloc=0;
 
+PetscBool mesh_from_ascii = PETSC_FALSE; // nodes of a refined mesh from x_nodes.txt and z_nodes.txt (mesh.h)
+
 double dx_const;
 double dy_const;
 double dz_const;
