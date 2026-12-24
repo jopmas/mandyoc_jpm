@@ -106,18 +106,18 @@ static PetscReal sp_wrap_x(PetscReal x)
 }
 bool verbose_debug=false;
 
-// Refined mesh: every point of the surface must be in one process, or the surface would be silently wrong. It is not
-// when the limit between two processes in z crosses the surface, which refining the mesh at the surface makes likely
-static PetscErrorCode sp_check_surface_points()
+// The points of the surface do not follow the elements: they are always in the lowest row of processes in z, each one
+// with the points of its columns of nodes, in order of x. The surface can then be anywhere in z, and cross the limit
+// between two rows, without losing or repeating points. The other rows have no points: the functions that need the
+// surface gather it.
+static PetscErrorCode sp_local_points(PetscInt *first, PetscInt *last)
 {
-    PetscInt n;
+    PetscInt si, sj, mx;
 
     PetscFunctionBeginUser;
-    if (!mesh_refined()) PetscFunctionReturn(PETSC_SUCCESS);
-    PetscCall(DMSwarmGetSize(dms_s, &n));
-    PetscCheck(n == mesh_surface_n(dms_s_ppe), PETSC_COMM_WORLD, PETSC_ERR_SUP,
-        "The surface has %" PetscInt_FMT " points instead of %" PetscInt_FMT ": it crosses the limit between two processes in z. Use one process in z (Pz = 1) or another number of processes",
-        n, mesh_surface_n(dms_s_ppe));
+    PetscCall(DMDAGetCorners(da_Veloc, &si, &sj, NULL, &mx, NULL, NULL));
+    *first = mesh_surface_first(si, dms_s_ppe);
+    *last = sj == 0 ? mesh_surface_first(si + mx, dms_s_ppe) : *first;
     PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -162,21 +162,16 @@ PetscErrorCode sp_create_surface_swarm_2d()
         PetscReal pz;
         PetscReal rx;
 
-        PetscReal z_top;
-        PetscReal z_bottom;
-
         ierr = DMDAGetCorners(da_Veloc, &si, &sj, NULL, &milocal, &mjlocal, NULL); CHKERRQ(ierr);
 
-        PetscInt first = mesh_surface_first(si, dms_s_ppe), last = mesh_surface_first(si + milocal, dms_s_ppe);
+        PetscInt first, last;
+        ierr = sp_local_points(&first, &last); CHKERRQ(ierr);
 
         buffer_s = milocal * dms_s_ppe / 2;
         ierr = DMSwarmSetLocalSizes(dms_s, last - first, buffer_s); CHKERRQ(ierr);
         ierr = DMSwarmGetLocalSize(dms_s, &nlocal); CHKERRQ(ierr);
 
         ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
-
-        z_top = mesh_node_z(sj + mjlocal - 1);
-        z_bottom = mesh_node_z(sj);
 
         cnt = 0;
 
@@ -199,7 +194,7 @@ PetscErrorCode sp_create_surface_swarm_2d()
                 pz = interfaces[(n_interfaces-1) * Nx + p];
             }
 
-            if ((px >= 0) && (px <= Lx) && (pz >= z_bottom) && (pz <= z_top)) {
+            if ((px >= 0) && (px <= Lx)) {
                 array[bs * cnt + 0] = px;
                 array[bs * cnt + 1] = pz;
 
@@ -217,7 +212,6 @@ PetscErrorCode sp_create_surface_swarm_2d()
 
         ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
         ierr = DMSwarmSetLocalSizes(dms_s, cnt, buffer_s); CHKERRQ(ierr);
-        ierr = sp_check_surface_points(); CHKERRQ(ierr);
 
         ierr = DMSwarmGetLocalSize(dms_s, &nlocal); CHKERRQ(ierr);
 
@@ -283,38 +277,41 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
     PetscInt bs;
     PetscReal *array;
 
-    ierr = DMSwarmGetLocalSize(dms_s, &nlocal); CHKERRQ(ierr);
-    ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
+    // every process has all the points, and moves those in the elements whose lower left node it owns
+    PetscInt n, start, si, sj, mx, mz;
+    Vec global_surface, seq_surface;
+    VecScatter ctx;
+    const PetscScalar *seq_array;
+    PetscReal *shift;
 
-    for (p = 0; p < nlocal; p++) {
+    ierr = DMDAGetCorners(da_Veloc, &si, &sj, NULL, &mx, &mz, NULL); CHKERRQ(ierr);
+    ierr = DMSwarmCreateGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface); CHKERRQ(ierr);
+    ierr = VecGetOwnershipRange(global_surface, &start, NULL); CHKERRQ(ierr);
+    ierr = VecScatterCreateToAll(global_surface, &ctx, &seq_surface); CHKERRQ(ierr);
+    ierr = VecScatterBegin(ctx, global_surface, seq_surface, INSERT_VALUES, SCATTER_FORWARD); CHKERRQ(ierr);
+    ierr = VecScatterEnd(ctx, global_surface, seq_surface, INSERT_VALUES, SCATTER_FORWARD); CHKERRQ(ierr);
+    ierr = VecScatterDestroy(&ctx); CHKERRQ(ierr);
+    ierr = DMSwarmDestroyGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface); CHKERRQ(ierr);
+    ierr = VecGetSize(seq_surface, &n); CHKERRQ(ierr);
+    n /= 2;
+    ierr = VecGetArrayRead(seq_surface, &seq_array); CHKERRQ(ierr);
+    ierr = PetscCalloc1(2 * n, &shift); CHKERRQ(ierr);
 
-        cx = array[2 * p];
-        cz = array[2 * p + 1];
+    for (p = 0; p < n; p++) {
+
+        cx = seq_array[2 * p];
+        cz = seq_array[2 * p + 1];
 
         if (annulus_full()) cx = sp_wrap_x(cx);
 
-        if (cx >= Lx) {
-            printf("[SP] surface horizontal advetion - outside: cx=%.4e>=%.4e\n\n", cx, Lx);
-            cx = Lx - epsilon_x;
-        }
-
-        if (cx <= 0.0 && !annulus_full()) {
-            printf("[SP] surface horizontal advetion - outside: cx=%.4e<=0.0\n\n", cx);
-            cx = epsilon_x;
-        }
-
-        if (cz >= 0.0){
-            printf("[SP] surface horizontal advetion - outside: cz=%.4e>=0.0\n\n", cz);
-            cz = -epsilon_x;
-        }
-
-        if (cz <= -depth){
-            printf("[SP] surface horizontal advetion - outside: cz=%.4e<=-%.4e\n\n", cz, depth);
-            cz = -depth + epsilon_x;
-        }
+        if (cx >= Lx) cx = Lx - epsilon_x;
+        if (cx <= 0.0 && !annulus_full()) cx = epsilon_x;
+        if (cz >= 0.0) cz = -epsilon_x;
+        if (cz <= -depth) cz = -depth + epsilon_x;
 
         i = get_i(cx);
         k = get_k(cz);
+        if (i < si || i >= si + mx || k < sj || k >= sj + mz) continue;
         rx = get_rx(cx, i);
         rz = get_rz(cz, k);
         if (use_rk4) {
@@ -324,17 +321,26 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
             vx = linear_interpolation(rx, rz, VV[k][i].u, VV[k][i+1].u, VV[k+1][i].u, VV[k+1][i+1].u)*annulus_metric_x(cz);
             vz = linear_interpolation(rx, rz, VV[k][i].w, VV[k][i+1].w, VV[k+1][i].w, VV[k+1][i+1].w);
         }
-        array[2 * p] += dt * vx;
-        array[2 * p + 1] += dt * vz;
-        // a point that leaves the ring by one end enters by the other (before the migration)
-        if (annulus_full()) array[2 * p] = sp_wrap_x(array[2 * p]);
+        shift[2 * p] = dt * vx;
+        shift[2 * p + 1] = dt * vz;
     }
 
     if (use_rk4) {ierr = rk4_velocity_end_2d(); CHKERRQ(ierr);}
 
-    ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
+    ierr = VecRestoreArrayRead(seq_surface, &seq_array); CHKERRQ(ierr);
+    ierr = VecDestroy(&seq_surface); CHKERRQ(ierr);
+    ierr = MPIU_Allreduce(MPI_IN_PLACE, shift, 2 * n, MPIU_REAL, MPI_SUM, PETSC_COMM_WORLD); CHKERRQ(ierr);
 
-    ierr = DMSwarmMigrate(dms_s, PETSC_TRUE); CHKERRQ(ierr);
+    ierr = DMSwarmGetLocalSize(dms_s, &nlocal); CHKERRQ(ierr);
+    ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
+    for (p = 0; p < nlocal; p++) {
+        array[2 * p] += shift[start + 2 * p];
+        array[2 * p + 1] += shift[start + 2 * p + 1];
+        // a point that leaves the ring by one end enters by the other
+        if (annulus_full()) array[2 * p] = sp_wrap_x(array[2 * p]);
+    }
+    ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
+    ierr = PetscFree(shift); CHKERRQ(ierr);
 
     ierr = DMDAVecRestoreArray(da_Veloc, local_V, &VV); CHKERRQ(ierr);
 
@@ -453,17 +459,16 @@ PetscErrorCode sp_surface_swarm_interpolation()
     ierr = DMSwarmGetSize(dms_s, &dms_s_size); CHKERRQ(ierr);
 
     PetscReal *interpolated_surface;
-    PetscInt first = mesh_surface_first(si, dms_s_ppe), last = mesh_surface_first(si + milocal, dms_s_ppe);
+    PetscInt first, last;
+    ierr = sp_local_points(&first, &last); CHKERRQ(ierr);
     PetscInt interpolated_size = 2 * (last - first);
 
-    if (nlocal) {
-        ierr = PetscCalloc1(interpolated_size, &interpolated_surface); CHKERRQ(ierr);
-    }
+    ierr = PetscCalloc1(interpolated_size, &interpolated_surface); CHKERRQ(ierr);
 
     PetscInt cnt = 0;
 
     {
-        for (j = first; nlocal && j < last; j++) {
+        for (j = first; j < last; j++) {
             px = mesh_surface_x(j, dms_s_ppe);
 
             delta_x_l = Lx + epsilon_x;
@@ -533,10 +538,7 @@ PetscErrorCode sp_surface_swarm_interpolation()
     ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
     ierr = DMSwarmRestoreField(dms_s, "itag", &bs, NULL, (void **)&iarray); CHKERRQ(ierr);
 
-    if (nlocal) {
-        ierr = PetscFree(interpolated_surface); CHKERRQ(ierr);
-    }
-    ierr = sp_check_surface_points(); CHKERRQ(ierr);
+    ierr = PetscFree(interpolated_surface); CHKERRQ(ierr);
 
     PetscFunctionReturn(0);
 }
@@ -1131,7 +1133,6 @@ PetscErrorCode sp_update_surface_swarm_particles_properties(PetscInt active_laye
     Vec seq_surface;
     VecScatter ctx;
     PetscInt global_surface_size;
-    PetscInt seq_surface_size;
     PetscReal *seq_array;
 
     PetscReal surface;
@@ -1156,7 +1157,6 @@ PetscErrorCode sp_update_surface_swarm_particles_properties(PetscInt active_laye
     ierr = DMSwarmDestroyGlobalVectorFromField(dms_s, DMSwarmPICField_coor, &global_surface); CHKERRQ(ierr);
 
     ierr = DMSwarmGetSize(dms_s, &global_surface_size); CHKERRQ(ierr);
-    ierr = DMSwarmGetLocalSize(dms_s, &seq_surface_size); CHKERRQ(ierr);
     ierr = VecGetArray(seq_surface, &seq_array); CHKERRQ(ierr);
 
     ierr = DMDAGetElementCorners_2d(da_Veloc, &sex, NULL, &mx, NULL); CHKERRQ(ierr);
@@ -1167,11 +1167,11 @@ PetscErrorCode sp_update_surface_swarm_particles_properties(PetscInt active_laye
 
     sp_dx = Lx/((global_surface_size-1));
 
-    for (p = 0; seq_surface_size && p < nlocal; p++) {
+    for (p = 0; p < nlocal; p++) {
         px = pcoords[2*p];
 		py = pcoords[2*p+1];
 
-        i = (PetscInt)(px/sp_dx);
+        i = PetscMax(0, PetscMin((PetscInt)(px/sp_dx), global_surface_size - 2));
 
         rx = 0.5;
 

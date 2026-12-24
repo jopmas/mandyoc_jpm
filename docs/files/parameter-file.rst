@@ -393,7 +393,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         default: False :raw-html:`<br />`
         type: True/False :raw-html:`<br />`
         unit: :raw-html:`<br />`
-        definition: set if the nodes of the mesh are read from x_nodes.txt and/or z_nodes.txt, for a mesh refined in some regions. 2-D only (box and annulus); needs temperature_from_ascii = True. With sp_surface_tracking, the surface has regular points spaced by the smallest element in x over surface_particles_per_element, and must be in one row of processes (option -Pz 1 if the run stops at the check of the surface points)
+        definition: set if the nodes of the mesh are read from x_nodes.txt and/or z_nodes.txt, for a mesh refined in some regions. 2-D only (box and annulus); needs temperature_from_ascii = True. With sp_surface_tracking, the surface has regular points spaced by the smallest element in x over surface_particles_per_element
 
 #. Metamorphic reactions
 
