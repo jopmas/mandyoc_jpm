@@ -8,6 +8,8 @@ Zarr stores against the same expected ASCII files used by testing_results.py:
 * mesh fields (density, temperature, ...): <field>.zarr, array <field>
   (time, z, x), in the same node order as the <field>_<step>.txt files;
 * velocity: velocity.zarr, arrays vx and vz, interleaved in velocity_<step>.txt;
+* surface: surface.zarr, array surface (time, x), the second column of
+  surface_<step>.txt;
 * step: particles_trajectories.zarr, arrays x, z, lithology and strain
   (time, id), compared particle by particle (by itag) with step_<step>_<rank>.txt;
 * time: the time coordinate of the stores (Myr), compared with time_<step>.txt
@@ -138,7 +140,11 @@ def test_result_zarr(scenario, field, step):
     if not test_path.exists():
         pytest.fail(f"Simulation directory missing. Scenario {scenario} likely failed to run.")
 
-    if field == "step":
+    if field == "surface":
+        group = open_store(test_path / "surface.zarr")
+        expected = read(expected_path / f"surface_{step}.txt")[1]  # x and height of each point
+        assert_close(group["surface"][time_index(group, step)], expected, field)
+    elif field == "step":
         check_particles(test_path, expected_path, step, config.get("num_procs", 2))
     elif field == "time":
         check_time(test_path, expected_path, step)
