@@ -7,13 +7,9 @@
 #include <petscviewer.h>
 
 #include "sp_mode.h"
+#include "mesh.h"
 
-extern long Nx;
-extern double Lx;
 extern int n_interfaces;
-extern double dx_const;
-extern double dz_const;
-extern double depth;
 extern DM dms;
 extern DM da_Veloc;
 
@@ -110,6 +106,21 @@ static PetscReal sp_wrap_x(PetscReal x)
 }
 bool verbose_debug=false;
 
+// Refined mesh: every point of the surface must be in one process, or the surface would be silently wrong. It is not
+// when the limit between two processes in z crosses the surface, which refining the mesh at the surface makes likely
+static PetscErrorCode sp_check_surface_points()
+{
+    PetscInt n;
+
+    PetscFunctionBeginUser;
+    if (!mesh_refined()) PetscFunctionReturn(PETSC_SUCCESS);
+    PetscCall(DMSwarmGetSize(dms_s, &n));
+    PetscCheck(n == mesh_surface_n(dms_s_ppe), PETSC_COMM_WORLD, PETSC_ERR_SUP,
+        "The surface has %" PetscInt_FMT " points instead of %" PetscInt_FMT ": it crosses the limit between two processes in z. Use one process in z (Pz = 1) or another number of processes",
+        n, mesh_surface_n(dms_s_ppe));
+    PetscFunctionReturn(PETSC_SUCCESS);
+}
+
 PetscErrorCode sp_create_surface_swarm_2d()
 {
     PetscErrorCode ierr;
@@ -156,57 +167,64 @@ PetscErrorCode sp_create_surface_swarm_2d()
 
         ierr = DMDAGetCorners(da_Veloc, &si, &sj, NULL, &milocal, &mjlocal, NULL); CHKERRQ(ierr);
 
+        PetscInt first = mesh_surface_first(si, dms_s_ppe), last = mesh_surface_first(si + milocal, dms_s_ppe);
+
         buffer_s = milocal * dms_s_ppe / 2;
-        ierr = DMSwarmSetLocalSizes(dms_s, milocal * dms_s_ppe, buffer_s); CHKERRQ(ierr);
+        ierr = DMSwarmSetLocalSizes(dms_s, last - first, buffer_s); CHKERRQ(ierr);
         ierr = DMSwarmGetLocalSize(dms_s, &nlocal); CHKERRQ(ierr);
 
         ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
 
-        z_top = -depth + (sj + mjlocal - 1) * dz_const;
-        z_bottom = -depth + sj * dz_const;
+        z_top = mesh_node_z(sj + mjlocal - 1);
+        z_bottom = mesh_node_z(sj);
 
         cnt = 0;
 
-        for (p = si; p < si+milocal; p++) {
-            for (PetscInt i = 0; i < dms_s_ppe; i++) {
-                rx = (i * dx_const)/(dms_s_ppe);
-                px = p * dx_const + rx;
-                // (Nx-1)*dx can exceed Lx by a rounding error (e.g. Lx = R*theta in the annulus): keep that point at Lx
-                if (px > Lx && px - Lx < 1.0e-9 * dx_const) px = Lx;
+        for (PetscInt j = first; j < last; j++) {
+            px = mesh_surface_x(j, dms_s_ppe);
 
-                // p is a global index: every node but the last one has a right neighbor
-                if (p < Nx - 1) {
-                    pz = (1.0 - (rx / dx_const)) * (interfaces[(n_interfaces-1) * Nx + p]) + (rx / dx_const) * (interfaces[(n_interfaces-1) * Nx + p + 1]);
-                } else {
-                    pz = interfaces[(n_interfaces-1) * Nx + p];
+            // node p at the left of the point (global index), and position rx (0 to 1) between p and p + 1
+            if (x_nodes) {
+                p = PetscMin(mesh_i(px), Nx - 1);
+                rx = p < Nx - 1 ? mesh_rx(px, p) : 0.0;
+            } else {
+                p = j / dms_s_ppe;
+                rx = (((j % dms_s_ppe) * dx_const)/(dms_s_ppe)) / dx_const;
+            }
+
+            // every node but the last one has a right neighbor
+            if (p < Nx - 1) {
+                pz = (1.0 - rx) * (interfaces[(n_interfaces-1) * Nx + p]) + rx * (interfaces[(n_interfaces-1) * Nx + p + 1]);
+            } else {
+                pz = interfaces[(n_interfaces-1) * Nx + p];
+            }
+
+            if ((px >= 0) && (px <= Lx) && (pz >= z_bottom) && (pz <= z_top)) {
+                array[bs * cnt + 0] = px;
+                array[bs * cnt + 1] = pz;
+
+                if (px == 0) {
+                    array[bs * cnt + 0] += epsilon_x;
                 }
 
-                if ((px >= 0) && (px <= Lx) && (pz >= z_bottom) && (pz <= z_top)) {
-                    array[bs * cnt + 0] = px;
-                    array[bs * cnt + 1] = pz;
-
-                    if (px == 0) {
-                        array[bs * cnt + 0] += epsilon_x;
-                    }
-
-                    if (px == Lx) {
-                        array[bs * cnt + 0] -= epsilon_x;
-                    }
-
-                    cnt++;
+                if (px == Lx) {
+                    array[bs * cnt + 0] -= epsilon_x;
                 }
+
+                cnt++;
             }
         }
 
         ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
         ierr = DMSwarmSetLocalSizes(dms_s, cnt, buffer_s); CHKERRQ(ierr);
+        ierr = sp_check_surface_points(); CHKERRQ(ierr);
 
         ierr = DMSwarmGetLocalSize(dms_s, &nlocal); CHKERRQ(ierr);
 
         ierr = DMSwarmGetField(dms_s, "itag", &bs, NULL, (void **)&iarray); CHKERRQ(ierr);
         ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr); //
         for (p = 0; p < nlocal; p++) {
-            iarray[p] = si * dms_s_ppe + p;
+            iarray[p] = first + p;
         }
         ierr = DMSwarmRestoreField(dms_s, "itag", &bs, NULL, (void **)&iarray); CHKERRQ(ierr);
         ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr); //
@@ -385,7 +403,6 @@ PetscErrorCode sp_surface_swarm_interpolation()
     PetscInt sj;
     PetscInt milocal;
     PetscInt mjlocal;
-    PetscReal rx;
     PetscReal px;
 
     PetscInt nlocal;
@@ -436,7 +453,8 @@ PetscErrorCode sp_surface_swarm_interpolation()
     ierr = DMSwarmGetSize(dms_s, &dms_s_size); CHKERRQ(ierr);
 
     PetscReal *interpolated_surface;
-    PetscInt interpolated_size = 2 * dms_s_ppe * (Nx - 1) + 1;
+    PetscInt first = mesh_surface_first(si, dms_s_ppe), last = mesh_surface_first(si + milocal, dms_s_ppe);
+    PetscInt interpolated_size = 2 * (last - first);
 
     if (nlocal) {
         ierr = PetscCalloc1(interpolated_size, &interpolated_surface); CHKERRQ(ierr);
@@ -444,15 +462,9 @@ PetscErrorCode sp_surface_swarm_interpolation()
 
     PetscInt cnt = 0;
 
-    for (i = si; nlocal && i < si+milocal; i++) {
-        for (j = 0; j < dms_s_ppe; j++) {
-            rx = (j * dx_const)/(dms_s_ppe);
-            px = i * dx_const + rx;
-            if (px > Lx && px - Lx < 1.0e-9 * dx_const) px = Lx;   // rounding of (Nx-1)*dx, as in the creation
-
-            if (px > Lx) {
-                break;
-            }
+    {
+        for (j = first; nlocal && j < last; j++) {
+            px = mesh_surface_x(j, dms_s_ppe);
 
             delta_x_l = Lx + epsilon_x;
             delta_x_r = Lx + epsilon_x;
@@ -514,7 +526,7 @@ PetscErrorCode sp_surface_swarm_interpolation()
     ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
     ierr = DMSwarmGetField(dms_s, "itag", &bs, NULL, (void **)&iarray); CHKERRQ(ierr);
     for (p = 0; p < cnt; p++) {
-        iarray[p] = si * dms_s_ppe + p;
+        iarray[p] = first + p;
         array[2*p] = interpolated_surface[2*p];
         array[2*p+1] = interpolated_surface[2*p+1];
     }
@@ -524,6 +536,7 @@ PetscErrorCode sp_surface_swarm_interpolation()
     if (nlocal) {
         ierr = PetscFree(interpolated_surface); CHKERRQ(ierr);
     }
+    ierr = sp_check_surface_points(); CHKERRQ(ierr);
 
     PetscFunctionReturn(0);
 }
@@ -668,8 +681,8 @@ PetscErrorCode sp_evaluate_surface_processes_2d_diffusion(PetscReal dt)
     ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
 
     for (p = 0; p < nlocal; p++) {
-        array[2*p] = seq_array_aux[si*dms_s_ppe*2+2*p];
-        array[2*p+1] = seq_array_aux[si*dms_s_ppe*2+2*p+1];
+        array[2*p] = seq_array_aux[mesh_surface_first(si, dms_s_ppe)*2+2*p];
+        array[2*p+1] = seq_array_aux[mesh_surface_first(si, dms_s_ppe)*2+2*p+1];
     }
 
     ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
@@ -905,8 +918,8 @@ PetscErrorCode sp_evaluate_surface_processes_2d_sedimentation_rate_limited(Petsc
     ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
 
     for (j = 0; j < nlocal; j++) {
-        array[2*j] = seq_array_aux[si*dms_s_ppe*2+2*j];
-        array[2*j+1] = seq_array_aux[si*dms_s_ppe*2+2*j+1];
+        array[2*j] = seq_array_aux[mesh_surface_first(si, dms_s_ppe)*2+2*j];
+        array[2*j+1] = seq_array_aux[mesh_surface_first(si, dms_s_ppe)*2+2*j+1];
     }
 
     ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
@@ -1077,8 +1090,8 @@ PetscErrorCode sp_evaluate_surface_processes_2d_theunissen(PetscReal dt){
     ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
 
     for (j = 0; j < nlocal; j++) {
-        array[2*j] = seq_array[si*dms_s_ppe*2+2*j];
-        array[2*j+1] = seq_array[si*dms_s_ppe*2+2*j+1];
+        array[2*j] = seq_array[mesh_surface_first(si, dms_s_ppe)*2+2*j];
+        array[2*j+1] = seq_array[mesh_surface_first(si, dms_s_ppe)*2+2*j+1];
     }
 
     ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);

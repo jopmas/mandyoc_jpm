@@ -44,6 +44,18 @@ static inline double mesh_rz(double z, PetscInt k) {return z_nodes ? (z - z_node
 double mesh_min_dx();
 double mesh_min_dz();
 
+// Surface swarm (sp_surface_tracking): regular points along x, ppe per element; if x is refined, spaced by the
+// smallest element over ppe (as in mandyocjll), so that the surface processes keep a regular grid. Number of points,
+// coordinate of the point j, and first point of a process whose first node is i (Nx: the number of points)
+PetscInt mesh_surface_n(PetscInt ppe);
+double mesh_surface_x(PetscInt j, PetscInt ppe);
+PetscInt mesh_surface_first(PetscInt i, PetscInt ppe);
+
+// Length or height of a node (half of each element around it): weights of the trapezoidal rule. full_ring: the first
+// node of x also has half of the last element (the last node, its copy, is left out by the caller)
+double mesh_node_length_x(PetscInt i, bool full_ring);
+double mesh_node_length_z(PetscInt k);
+
 // Lithology: each element split in 5 x 5 cells. Column of a point, and row counted from the top; coordinate of the
 // column or row i (rows from the base)
 PetscInt mesh_fine_i(double x);

@@ -9,8 +9,6 @@
 extern int dimensions;
 extern PetscReal h0_scaled;
 extern PetscBool mesh_from_ascii;
-extern PetscBool sp_surface_tracking;
-extern PetscBool magmatism_flag;
 extern PetscInt temper_extern;
 
 double *x_nodes = NULL;
@@ -69,9 +67,6 @@ PetscErrorCode mesh_read_nodes()
 	PetscCall(read_nodes("x_nodes.txt", Nx, 0.0, Lx, &x_nodes));
 	PetscCall(read_nodes("z_nodes.txt", Nz, -depth, 0.0, &z_nodes));
 	PetscCheck(mesh_refined(), PETSC_COMM_WORLD, PETSC_ERR_FILE_OPEN, "mesh_from_ascii = True needs x_nodes.txt and/or z_nodes.txt");
-	// these parts of the code still use a uniform mesh
-	PetscCheck(sp_surface_tracking != PETSC_TRUE, PETSC_COMM_WORLD, PETSC_ERR_SUP, "sp_surface_tracking = True is not available with mesh_from_ascii = True");
-	PetscCheck(magmatism_flag != PETSC_TRUE, PETSC_COMM_WORLD, PETSC_ERR_SUP, "magmatism = on is not available with mesh_from_ascii = True");
 	PetscCheck(temper_extern == 1, PETSC_COMM_WORLD, PETSC_ERR_SUP, "mesh_from_ascii = True needs temperature_from_ascii = True");
 	PetscCall(PetscPrintf(PETSC_COMM_WORLD, "\nRefined mesh: smallest element %.6g x %.6g m\n", mesh_min_dx()*h0_scaled, mesh_min_dz()*h0_scaled));
 	PetscFunctionReturn(PETSC_SUCCESS);
@@ -86,6 +81,40 @@ static double min_spacing(const double *v, long n)
 
 double mesh_min_dx() {return x_nodes ? min_spacing(x_nodes, Nx) : dx_const;}
 double mesh_min_dz() {return z_nodes ? min_spacing(z_nodes, Nz) : dz_const;}
+
+PetscInt mesh_surface_n(PetscInt ppe)
+{
+	if (!x_nodes) return (Nx - 1)*ppe + 1;
+	return (PetscInt)ceil(Lx/(mesh_min_dx()/ppe) - 1.0e-9) + 1;
+}
+
+double mesh_surface_x(PetscInt j, PetscInt ppe)
+{
+	if (x_nodes) {
+		PetscInt n = mesh_surface_n(ppe);
+		return j >= n - 1 ? Lx : Lx*j/(n - 1);
+	}
+	double rx = ((j%ppe)*dx_const)/ppe;
+	double x = (j/ppe)*dx_const + rx;
+	// (Nx-1)*dx can exceed Lx by a rounding error (e.g. Lx = R*theta in the annulus): keep that point at Lx
+	return (x > Lx && x - Lx < 1.0e-9*dx_const) ? Lx : x;
+}
+
+PetscInt mesh_surface_first(PetscInt i, PetscInt ppe)
+{
+	PetscInt n = mesh_surface_n(ppe);
+	if (i >= Nx) return n;
+	if (!x_nodes) return i*ppe;
+	return std::min<PetscInt>((PetscInt)ceil(x_nodes[i]*(n - 1)/Lx - 1.0e-9), n - 1);
+}
+
+double mesh_node_length_x(PetscInt i, bool full_ring)
+{
+	double left = i > 0 ? mesh_dx(i - 1) : (full_ring ? mesh_dx(Nx - 2) : 0.0);
+	return 0.5*(left + (i < Nx - 1 ? mesh_dx(i) : 0.0));
+}
+
+double mesh_node_length_z(PetscInt k) {return 0.5*((k > 0 ? mesh_dz(k - 1) : 0.0) + (k < Nz - 1 ? mesh_dz(k) : 0.0));}
 
 static PetscInt fine_index(PetscInt e, double r) {return 5*e + std::min<PetscInt>(std::max<PetscInt>((PetscInt)(r*5), 0), 4);}
 
