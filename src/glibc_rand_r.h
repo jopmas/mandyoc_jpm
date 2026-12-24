@@ -11,31 +11,14 @@
  * differ from the expected outputs generated on Linux.
  *
  * Example: with seed = 1 the first three values are
- * 476707713, 1186278907 and 505671508. The values lie in [0, 2^31 - 1],
+ * 476707713, 1186278907 and 505671508. It is compiled apart, in
+ * glibc_rand_r.cpp, and not inlined, so the code around the calls is
+ * compiled as with the rand_r of the C library and the round-off of the
+ * results on Linux does not change.
+ *
+ * The values lie in [0, 2^31 - 1],
  * so dividing by RAND_MAX (2^31 - 1 on Linux and macOS) keeps them in [0, 1].
  */
-static inline int glibc_rand_r(unsigned int *seed)
-{
-	unsigned int next = *seed;
-	int result;
-
-	next *= 1103515245;
-	next += 12345;
-	result = (unsigned int)(next / 65536) % 2048;
-
-	next *= 1103515245;
-	next += 12345;
-	result <<= 10;
-	result ^= (unsigned int)(next / 65536) % 1024;
-
-	next *= 1103515245;
-	next += 12345;
-	result <<= 10;
-	result ^= (unsigned int)(next / 65536) % 1024;
-
-	*seed = next;
-
-	return result;
-}
+int glibc_rand_r(unsigned int *seed);
 
 #endif
