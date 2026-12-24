@@ -79,6 +79,11 @@ SCENARIOS = {
         "steps": [0, 2],
         "fields": MAIN_FIELDS,
     },
+    # periodic_box with a mesh refined in x and z (mesh_from_ascii)
+    "refined_mesh_box": {
+        "steps": [0, 2],
+        "fields": MAIN_FIELDS,
+    },
 }
 
 

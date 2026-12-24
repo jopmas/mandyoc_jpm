@@ -3,6 +3,7 @@
 
 #include <petscdmswarm.h>
 #include <petsctime.h>
+#include "mesh.h"
 
 PetscErrorCode montaKeThermal_general_2d(PetscReal *Ke, PetscReal *Me, PetscReal *Fe);
 PetscErrorCode montaKeThermal_general_3d(PetscReal *Ke, PetscReal *Me, PetscReal *Fe);
@@ -450,7 +451,7 @@ PetscErrorCode Heat_flow_at_the_base(){
 	int k,i;
 
 	PetscScalar condutivity = kappa*RHOM*c_heat_capacity;
-	PetscScalar delta_T_basal = basal_heat*(dz_const*h0_scaled)/(condutivity*kappa0_scaled*rho0_scaled);
+	PetscScalar delta_T_basal = basal_heat*(mesh_dz(0)*h0_scaled)/(condutivity*kappa0_scaled*rho0_scaled);
 
 	for (k=sz; k<sz+mmz; k++) {
 		for (i=sx; i<sx+mmx; i++) {

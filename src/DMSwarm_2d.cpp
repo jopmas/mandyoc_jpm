@@ -6,6 +6,7 @@
 #include <petscdmswarm.h>
 #include <petsc/private/dmimpl.h>
 #include <petscmath.h>
+#include "mesh.h"
 
 extern DM dmcell;
 
@@ -107,7 +108,6 @@ PetscErrorCode _DMLocatePoints_DMDARegular_IS_2d(DM dm,Vec pos,IS *iscell)
 	DM dmregular;
 	PetscInt *cellidx;
 	PetscScalar *coor;
-	PetscReal dx,dz;
 	PetscErrorCode ierr;
 	PetscMPIInt rank;
 
@@ -126,9 +126,6 @@ PetscErrorCode _DMLocatePoints_DMDARegular_IS_2d(DM dm,Vec pos,IS *iscell)
 
 
 
-	dx = dx_const;
-	dz = dz_const;
-
 	ierr = VecGetArray(pos,&coor);CHKERRQ(ierr);
 	for (p=0; p<npoints; p++) {
 		PetscReal coorx,coorz;
@@ -137,8 +134,8 @@ PetscErrorCode _DMLocatePoints_DMDARegular_IS_2d(DM dm,Vec pos,IS *iscell)
 		coorx = coor[2*p];
 		coorz = coor[2*p+1];
 
-		mi = (PetscInt)( (coorx)/dx );
-		mk = (PetscInt)( (coorz+depth)/dz );
+		mi = mesh_i(coorx);
+		mk = mesh_k(coorz);
 
 
 		cellidx[p] = DMLOCATEPOINT_POINT_NOT_FOUND;
@@ -313,7 +310,7 @@ PetscErrorCode ViewLithology_2d(DM dms,const char prefix[]){
 	ierr = DMSwarmGetField(dms,"strain_fac",NULL,NULL,(void**)&strain_fac);CHKERRQ(ierr);
 	if (binary_output==0){
 		for (p=0; p<npoints; p++) {
-			fprintf(fp,"%d %d %d\n",(int)(array[2*p]*5/dx_const),(int)(-array[2*p+1]*5/dz_const),layer_array[p]);
+			fprintf(fp,"%d %d %d\n",(int)mesh_fine_i(array[2*p]),(int)mesh_fine_k_from_top(array[2*p+1]),layer_array[p]);
 		}
 	}
 	else{
@@ -453,8 +450,14 @@ PetscErrorCode createSwarm_2d()
 
 					// periodic: the coordinates of the DMDA are spaced by Lx/Nx, not by the size of the elements, Lx/(Nx-1)
 					PetscReal x0 = periodic_boundary ? (si + p%milocal)*dx_const : LA_coors[2*p+0];
-					px = x0 + (0.5+contx+rx*particles_perturb_factor)*(dx_const/nx_part);
-					pz = LA_coors[2*p+1] + (0.5+contz+rz*particles_perturb_factor)*(dz_const/nz_part);
+					PetscReal z0 = LA_coors[2*p+1], dx_e = dx_const, dz_e = dz_const;
+					PetscInt i_e = si + p%milocal, k_e = sk + p/milocal;
+					if (x_nodes || z_nodes) { // refined mesh: the nodes of mesh.h (the last node has no element)
+						if (i_e > Nx-2 || k_e > Nz-2) continue;
+						x0 = mesh_node_x(i_e); z0 = mesh_node_z(k_e); dx_e = mesh_dx(i_e); dz_e = mesh_dz(k_e);
+					}
+					px = x0 + (0.5+contx+rx*particles_perturb_factor)*(dx_e/nx_part);
+					pz = z0 + (0.5+contz+rz*particles_perturb_factor)*(dz_e/nz_part);
 					if ((px>=0) && (px<=Lx) && (pz>=-depth) && (pz<=0)) {
 						array[bs*cnt+0] = px;
 						array[bs*cnt+1] = pz;
@@ -520,15 +523,15 @@ PetscErrorCode createSwarm_2d()
 				cx = array[2*p];
 				cz = array[2*p+1];
 
-				i = (int)(cx/dx_const);
-				k = (int)((cz+depth)/dz_const);
+				i = mesh_i(cx);
+				k = mesh_k(cz);
 				seed_strain=(k*Nx+i)*(k*Nx+i);
 
 				if (i<0 || i>=Nx-1) {printf("weird: i=%d create cx = %lf\n",i,cx); exit(1);}
 
 				if (i==Nx-1) i=Nx-2;
 
-				rx = (cx-i*dx_const)/dx_const;
+				rx = mesh_rx(cx,i);
 
 				if (rx<0 || rx>1) {printf("weird rx=%f\n",rx); exit(1);}
 

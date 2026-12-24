@@ -15,6 +15,7 @@ declare -a scenarios=(
     "eclogite_box"
     "density_table_box"
     "latent_heat_box"
+    "refined_mesh_box"
 )
 
 # Delete old test summary

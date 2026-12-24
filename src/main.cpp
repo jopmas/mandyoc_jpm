@@ -22,6 +22,7 @@ static char help[] = "\n\nMANDYOC: MANtle DYnamics simulatOr Code\n\n"\
 #include <petsctime.h>
 #include "petscsys.h"
 #include "header.h"
+#include "mesh.h"
 
 // Petsc prototypes
 PetscErrorCode create_thermal(int dimensions, PetscInt mx, PetscInt my, PetscInt mz, PetscInt Px, PetscInt Py, PetscInt Pz);
@@ -46,7 +47,8 @@ PetscErrorCode write_veloc(int cont, PetscInt binary_out);
 PetscErrorCode write_veloc_cond(int cont, PetscInt binary_out);
 PetscErrorCode destroy_veloc();
 double Calc_dt_calor(int rank);
-PetscErrorCode annulus_build_matrices();
+PetscErrorCode element_build_matrices();
+PetscBool element_matrices_on();
 PetscReal annulus_metric_x(PetscReal z);
 PetscErrorCode write_tempo(int cont);
 PetscErrorCode SwarmViewGP_hdf5(DM dms, int cont, PetscInt dim); // [jopmas/Claude] src/hdf5_output.cpp
@@ -173,7 +175,9 @@ int main(int argc,char **args)
 	dy_const = Ly/(Ny-1);
 	dz_const = depth/(Nz-1);
 
-	if (geometry_annulus == 1) {ierr = annulus_build_matrices(); CHKERRQ(ierr);}
+	ierr = mesh_read_nodes(); CHKERRQ(ierr); // refined mesh: x_nodes.txt and z_nodes.txt
+
+	if (element_matrices_on()) {ierr = element_build_matrices(); CHKERRQ(ierr);}
 
 	//PetscPrintf(PETSC_COMM_WORLD, "dx=%lf dz=%lf\n",dx_const,dz_const);
 
@@ -461,7 +465,8 @@ double Calc_dt_calor(int rank) {
 		// annulus: the smallest element size (arc length at the inner radius or dz), whatever the component; the
 		// choice by ind_v_mod above can take the wrong component (bug 11), and in the annulus a particle then moves
 		// more than the 2 ghost elements in one RK4 stage
-		if (geometry_annulus == 1) dh_v_mod = PetscMin(dx_const/annulus_metric_x(-depth), dz_const);
+		// (the same in a refined mesh)
+		if (geometry_annulus == 1 || mesh_refined()) dh_v_mod = PetscMin(mesh_min_dx()/annulus_metric_x(-depth), mesh_min_dz());
 		dt_calor = 0.1*(dh_v_mod/max_mod_v)/(seg_per_ano*sub_division_time_step);
 	} else {
 		if (ind_v_mod%3==0) dh_v_mod = dx_const;

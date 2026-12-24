@@ -42,6 +42,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "mesh.h"
 
 extern double tempo;
 extern double dx_const, dz_const;
@@ -267,6 +268,9 @@ static PetscErrorCode zarr_axis(const std::string &store, const char *name, Pets
 	if (it == 0) {
 		std::vector<float> v(n);
 		for (PetscInt i = 0; i < n; i++) v[i] = (float)((n > 1 ? a + (b - a) * (double)i / (double)(n - 1) : a) * h0_scaled);
+		/* refined mesh: its nodes, or those of the lithology (5 per element) */
+		if (name[0] == 'x' && x_nodes) for (PetscInt i = 0; i < n; i++) v[i] = (float)((n == Nx ? x_nodes[i] : mesh_fine_x(i)) * h0_scaled);
+		if (name[0] == 'z' && z_nodes) for (PetscInt i = 0; i < n; i++) v[i] = (float)((n == Nz ? z_nodes[i] : mesh_fine_z(i)) * h0_scaled);
 		PetscCall(zarr_write_chunk(store, ax, "0", v.data(), v.size() * sizeof(float)));
 	}
 	arrays.push_back(ax);
@@ -469,7 +473,7 @@ PetscErrorCode ViewLithology_zarr(DM dms, int cont)
 	PetscCall(DMSwarmGetField(dms, DMSwarmPICField_coor, &bs, NULL, (void **)&coor));
 	PetscCall(DMSwarmGetField(dms, "layer", NULL, NULL, (void **)&layer));
 	for (p = 0; p < npoints; p++) {
-		PetscInt i = (PetscInt)(int)(coor[bs * p] * 5 / dx_const), k = (PetscInt)(int)(-coor[bs * p + 1] * 5 / dz_const);
+		PetscInt i = mesh_fine_i(coor[bs * p]), k = mesh_fine_k_from_top(coor[bs * p + 1]);
 		if (i >= 0 && i < Nxl && k >= 0 && k < Nzl) {
 			int8_t &cell = local[(size_t)k * Nxl + i];
 			cell = (int8_t)std::max<PetscInt>(cell, layer[p]);

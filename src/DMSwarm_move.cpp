@@ -5,6 +5,7 @@
 #include <petsc/private/dmimpl.h>
 #include <petscmath.h>
 #include "petscsys.h"
+#include "mesh.h"
 
 typedef struct {
 	PetscScalar u;
@@ -127,7 +128,7 @@ PetscReal linear_interpolation(PetscReal rx, PetscReal rz,PetscScalar V0, PetscS
 }
 
 PetscInt get_i(PetscReal cx){
-	PetscInt i = (int)(cx/dx_const);
+	PetscInt i = mesh_i(cx);
 	if (i<0 || i>=Nx-1) {printf("weird i=%d get_i cx = %lf\n",i,cx); exit(1);}
 	if (i==Nx-1) i=Nx-2;
 
@@ -135,7 +136,7 @@ PetscInt get_i(PetscReal cx){
 }
 
 PetscInt get_k(PetscReal cz){
-	PetscInt k = (int)((cz+depth)/dz_const);
+	PetscInt k = mesh_k(cz);
 	if (k<0 || k>=Nz-1) {printf("weird k=%d get_k cz=%lf\n",k,cz); exit(1);}
 	if (k==Nz-1) k=Nz-2;
 
@@ -143,7 +144,7 @@ PetscInt get_k(PetscReal cz){
 }
 
 PetscReal get_rx(PetscReal cx, PetscInt i){
-    PetscReal rx = (cx - i*dx_const) / dx_const;
+    PetscReal rx = mesh_rx(cx, i);
 
 	// tolerate tiny floating-point deviations around the boundaries.
     if (rx < -1e-12 || rx > 1.0 + 1e-12) {
@@ -158,7 +159,7 @@ PetscReal get_rx(PetscReal cx, PetscInt i){
 }
 
 PetscReal get_rz(PetscReal cz, PetscInt k){
-    PetscReal rz = (cz - (-depth + k*dz_const)) / dz_const;
+    PetscReal rz = mesh_rz(cz, k);
 
 	// tolerate tiny floating-point deviations around the boundaries.
     if (rz < -1e-12 || rz > 1.0 + 1e-12) {
@@ -222,14 +223,14 @@ static void rk4_keep_inside_2d(PetscReal *x, PetscReal *z)
 
 static void rk4_velocity_at_2d(PetscReal x, PetscReal z, PetscReal f, PetscReal *u, PetscReal *w)
 {
-	PetscInt i = (PetscInt)(x/dx_const);
-	PetscInt k = (PetscInt)((z+depth)/dz_const);
+	PetscInt i = mesh_i(x);
+	PetscInt k = mesh_k(z);
 	if (i < 0) i = 0;
 	if (i > Nx-2) i = Nx-2;
 	if (k < 0) k = 0;
 	if (k > Nz-2) k = Nz-2;
-	PetscReal rx = x/dx_const - i;
-	PetscReal rz = (z+depth)/dz_const - k;
+	PetscReal rx = x_nodes ? mesh_rx(x, i) : x/dx_const - i;
+	PetscReal rz = z_nodes ? mesh_rz(z, k) : (z+depth)/dz_const - k;
 	if (rx < 0.0) rx = 0.0;
 	if (rx > 1.0) rx = 1.0;
 	if (rz < 0.0) rz = 0.0;
@@ -548,12 +549,13 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 
 			// annulus: x derivatives (1/r) d/dtheta = (R_outer/r) d/dx and the curvature terms w/r and -u/r
 			PetscReal metric = annulus_metric_x(cz), inv_r = annulus_inverse_radius(cz), N0[4];
+			PetscReal dx_e = mesh_dx(i), dz_e = mesh_dz(k);
 			PetscInt cont = 0;
 			for (ez=-1.;ez<=1.;ez+=2.){
 				for (ex=-1.;ex<=1.;ex+=2.){
 					N0[cont]=(1+ex*kx)*(1+ez*kz)/4.0;
-					N_x0[cont]=ex*(1+ez*kz)/2.0/dx_const*metric;//check: only for 2D model
-					N_z0[cont]=(1+ex*kx)*ez/2.0/dz_const;//check: only for 2D model
+					N_x0[cont]=ex*(1+ez*kz)/2.0/dx_e*metric;//check: only for 2D model
+					N_z0[cont]=(1+ex*kx)*ez/2.0/dz_e;//check: only for 2D model
 					cont++;
 				}
 			}
@@ -992,8 +994,8 @@ PetscErrorCode Swarm_add_remove_2d()
 			cz=-depth+epsilon_x;
 		}
 
-		i = (int)(cx/dx_const);
-		k = (int)((cz+depth)/dz_const);
+		i = mesh_i(cx);
+		k = mesh_k(cz);
 
 		if (i<0 || i>=Nx-1) {printf("weird i=%d  add remove cx = %lf\n",i,cx); exit(1);}
 		if (k<0 || k>=Nz-1) {printf("weird k=%d  add remove cz = %lf\n",k,cz); exit(1);}
@@ -1107,6 +1109,8 @@ PetscErrorCode Swarm_add_remove_2d()
 
 					cx_v[pp] = i*dx_const + (0.5*rx+0.5)*dx_const;
 					cz_v[pp] = k*dz_const - depth + (0.5*rz+0.5)*dz_const;
+					if (x_nodes) cx_v[pp] = x_nodes[i] + (0.5*rx+0.5)*mesh_dx(i);
+					if (z_nodes) cz_v[pp] = z_nodes[k] + (0.5*rz+0.5)*mesh_dz(k);
 
 				}
 

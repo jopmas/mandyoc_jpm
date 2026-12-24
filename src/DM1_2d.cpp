@@ -5,11 +5,11 @@
 
 PetscErrorCode montaKeThermal_simplif_2d(double *Ke_local,double *Ke,double  kappa_eff);
 
-// annulus.cpp: matrices of the row of elements ek
-extern PetscInt geometry_annulus;
-PetscErrorCode montaKeThermal_simplif_annulus_2d(double *Ke_local, PetscInt ek, double kappa_eff);
-PetscReal *annulus_TM(PetscInt ek);
-PetscReal *annulus_TF(PetscInt ek);
+// annulus.cpp: matrices of the element (annulus or refined mesh)
+PetscBool element_matrices_on();
+PetscErrorCode montaKeThermal_simplif_element_2d(double *Ke_local, PetscInt ei, PetscInt ek, double kappa_eff);
+PetscReal *element_TM(PetscInt ei, PetscInt ek);
+PetscReal *element_TF(PetscInt ei, PetscInt ek);
 PetscErrorCode ascii2bin(char *s1, char *s2);
 PetscErrorCode mean_value_periodic_boundary_2d(DM da,Vec F,Vec local_F, PetscScalar **ff,int esc);
 
@@ -316,9 +316,9 @@ PetscErrorCode AssembleA_Thermal_2d(Mat A,DM thermal_da,PetscReal *TKe,PetscReal
 			PetscReal capacity = latent_heat==PETSC_TRUE ? latent_capacity(tt, ss_T, ei, ek) : 1.0;
 			if (latent_heat==PETSC_TRUE) kappa_eff /= capacity;
 
-			if (geometry_annulus) montaKeThermal_simplif_annulus_2d(TCe_fut, ek, kappa_eff);
+			if (element_matrices_on()) montaKeThermal_simplif_element_2d(TCe_fut, ei, ek, kappa_eff);
 			else montaKeThermal_simplif_2d(TCe_fut, TKe, kappa_eff);//check: modify the simplified version
-			PetscReal *TMe_e = geometry_annulus ? annulus_TM(ek) : TMe;
+			PetscReal *TMe_e = element_matrices_on() ? element_TM(ei, ek) : TMe;
 
 			for (c=0;c<T_NE*T_NE;c++) Ttotal[c] = TMe_e[c] + alpha_thermal*dt_calor_sec*TCe_fut[c];
 			if (latent_heat==PETSC_TRUE) for (c=0;c<T_NE*T_NE;c++) Ttotal[c] *= capacity;
@@ -506,10 +506,10 @@ PetscErrorCode AssembleF_Thermal_2d(Vec F,DM thermal_da,PetscReal *TKe,PetscReal
 			PetscReal capacity = latent_heat==PETSC_TRUE ? latent_capacity(tt, ss_T, ei, ek) : 1.0;
 			if (latent_heat==PETSC_TRUE) kappa_eff /= capacity;
 
-			if (geometry_annulus) montaKeThermal_simplif_annulus_2d(TCe, ek, kappa_eff);
+			if (element_matrices_on()) montaKeThermal_simplif_element_2d(TCe, ei, ek, kappa_eff);
 			else montaKeThermal_simplif_2d(TCe, TKe, kappa_eff);//check: modify the simplified version
-			PetscReal *TMe_e = geometry_annulus ? annulus_TM(ek) : TMe;
-			PetscReal *TFe_e = geometry_annulus ? annulus_TF(ek) : TFe;
+			PetscReal *TMe_e = element_matrices_on() ? element_TM(ei, ek) : TMe;
+			PetscReal *TFe_e = element_matrices_on() ? element_TF(ei, ek) : TFe;
 
 			for (c=0;c<T_NE*T_NE;c++) Ttotal_b[c] = TMe_e[c] - comp_alpha_thermal*dt_calor_sec*TCe[c];
 			if (latent_heat==PETSC_TRUE) for (c=0;c<T_NE*T_NE;c++) Ttotal_b[c] *= capacity;

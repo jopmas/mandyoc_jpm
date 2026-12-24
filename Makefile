@@ -30,6 +30,7 @@ SOURCEC = $(SRC)/main.cpp \
 	$(SRC)/reader.cpp \
 	$(SRC)/veloc_total.cpp \
 	$(SRC)/sp.cpp \
+	$(SRC)/mesh.cpp \
 	$(SRC)/annulus.cpp \
 	$(SRC)/hdf5_output.cpp \
 	$(SRC)/zarr_output.cpp \

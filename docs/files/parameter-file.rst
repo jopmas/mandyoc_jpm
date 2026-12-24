@@ -387,6 +387,14 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         unit: :raw-html:`<br />`
         definition: set if radiogenic heating is active 
 
+#. Refined mesh
+
+    * mesh_from_ascii
+        default: False :raw-html:`<br />`
+        type: True/False :raw-html:`<br />`
+        unit: :raw-html:`<br />`
+        definition: set if the nodes of the mesh are read from x_nodes.txt and/or z_nodes.txt, for a mesh refined in some regions. 2-D only (box and annulus); needs temperature_from_ascii = True, and is not available with sp_surface_tracking or magmatism
+
 #. Metamorphic reactions
 
     * density_table_reference
