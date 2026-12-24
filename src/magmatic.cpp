@@ -29,6 +29,7 @@ extern PetscReal z_magma_high;
 extern PetscInt magmatic_layer;
 
 extern PetscReal previous_magmatic_volume;
+extern PetscReal h0_scaled;
 
 PetscErrorCode calc_magmatic_extraction(){
 
@@ -42,50 +43,43 @@ PetscErrorCode calc_magmatic_extraction(){
 
     magmatism_volume = total_magmatism - previous_magmatic_volume;
 
-    previous_magmatic_volume = total_magmatism;
-
     PetscPrintf(PETSC_COMM_WORLD,"Volume of magmatism created: %lg m2\n",magmatism_volume);
 
+    // shallowest particle that melted since the last extraction, among all the processes. Depths closer than 1 cm are
+    // a tie, won by the smallest x, so that the position does not depend on the number of processes
+    PetscReal global_x_magma_high;
+    PetscReal global_z_magma_high;
+    ierr = MPI_Allreduce(&z_magma_high, &global_z_magma_high, 1, MPIU_REAL, MPIU_MAX, PETSC_COMM_WORLD); CHKERRQ(ierr);
+    PetscBool melted = (global_z_magma_high > -PETSC_MAX_REAL) ? PETSC_TRUE : PETSC_FALSE;
 
-
-    if (magmatism_volume>0.0){
-
-        printf("x,z: %lf %lf",x_magma_high,z_magma_high);
-
-        PetscScalar global_x_magma_high;
-        PetscScalar global_z_magma_high;
-        PetscScalar local_x = x_magma_high;
-        PetscScalar local_z = z_magma_high;
-
-        PetscMPIInt rank, max_rank;
-        MPI_Comm_rank(PETSC_COMM_WORLD, &rank);
-
-        /* Step 1: find global maximum of z */
-        MPI_Allreduce(&local_z, &global_z_magma_high, 1, MPI_DOUBLE, MPI_MAX, PETSC_COMM_WORLD);
-
-        /* Step 2: find which rank owns the max */
-        PetscMPIInt candidate = (local_z == global_z_magma_high) ? rank : -1;
-
-        MPI_Allreduce(&candidate, &max_rank, 1, MPI_INT, MPI_MAX, PETSC_COMM_WORLD);
-
-        /* Step 3: broadcast x from max_rank to all processes */
-        MPI_Bcast(&local_x, 1, MPI_DOUBLE, max_rank, PETSC_COMM_WORLD);
-
-        /* Step 4: store result */
-        global_x_magma_high = local_x;
-
-        x_magma_high = global_x_magma_high;
-
-        PetscPrintf(PETSC_COMM_WORLD,"x_magma_high: %lf\n",x_magma_high);
-        PetscPrintf(PETSC_COMM_WORLD,"z_magma_high: %lf\n",z_magma_high);
-
-        magmatic_extrusive(magmatism_volume, local_x);
-
-        ierr = sp_update_surface_swarm_particles_properties(magmatic_layer); CHKERRQ(ierr);
-
-
+    if (magmatism_volume>0.0 && !melted){
+        // the volume on the mesh changes a little when the particles move: without new melt it waits for the next
+        // extraction
+        PetscPrintf(PETSC_COMM_WORLD,"No particle melted since the last extraction: nothing is extracted\n");
+        return 0;
     }
 
+    previous_magmatic_volume = total_magmatism;
+
+    if (magmatism_volume>0.0){
+        PetscReal candidate = (z_magma_high >= global_z_magma_high - 0.01/h0_scaled) ? x_magma_high : PETSC_MAX_REAL;
+        ierr = MPI_Allreduce(&candidate, &global_x_magma_high, 1, MPIU_REAL, MPIU_MIN, PETSC_COMM_WORLD); CHKERRQ(ierr);
+
+        PetscPrintf(PETSC_COMM_WORLD,"x_magma_high: %lf\n",global_x_magma_high*h0_scaled);
+        PetscPrintf(PETSC_COMM_WORLD,"z_magma_high: %lf\n",global_z_magma_high*h0_scaled);
+
+        ierr = magmatic_extrusive(magmatism_volume, global_x_magma_high); CHKERRQ(ierr);
+
+        ierr = sp_update_surface_swarm_particles_properties(magmatic_layer); CHKERRQ(ierr);
+    }
+
+    // the next extraction looks only at the particles that melt from now on
+    x_magma_high = 0.0;
+    z_magma_high = -PETSC_MAX_REAL;
+
+    // without this return, clang ends the function (declared PetscErrorCode) with a trap: SIGTRAP at the first
+    // extraction
+    return 0;
 }
 
 
