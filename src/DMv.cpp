@@ -591,6 +591,41 @@ PetscErrorCode build_veloc(int dimensions)
 	PetscFunctionReturn(0);
 }
 
+// The LU factors alone did not reach rtol in some step: the solves use GMRES for the rest of the run
+static PetscBool direct_needs_gmres = PETSC_FALSE;
+
+// One step of iterative refinement of K x = b, once per Stokes problem. The correction measures the error of the
+// factorization; if it is larger than rtol, the solves go back to GMRES.
+static PetscErrorCode check_factorization(Vec b, Vec x)
+{
+	PetscErrorCode ierr;
+	PetscReal correction, solution, tol = rtol > 0 ? PetscMax(rtol,1.0e-10) : 1.0e-5; // rtol not given: PETSc uses 1e-5
+	KSPConvergedReason reason;
+
+	PetscFunctionBeginUser;
+
+	ierr = MatMult(VA,x,gs_vec);CHKERRQ(ierr);
+	ierr = VecAYPX(gs_vec,-1.0,b);CHKERRQ(ierr); /// r = b - K x
+	ierr = KSPSolve(V_ksp,gs_vec,uk_vec);CHKERRQ(ierr);
+	ierr = VecAXPY(x,1.0,uk_vec);CHKERRQ(ierr);
+	ierr = KSPGetConvergedReason(V_ksp,&reason);CHKERRQ(ierr);
+	ierr = VecNorm(uk_vec,NORM_2,&correction);CHKERRQ(ierr);
+	ierr = VecNorm(x,NORM_2,&solution);CHKERRQ(ierr);
+
+	PetscPrintf(PETSC_COMM_WORLD, "    Direct solver: relative correction = %lg\n",solution > 0 ? correction/solution : correction);
+
+	if (reason > 0 && correction <= tol*solution) PetscFunctionReturn(0);
+
+	PetscPrintf(PETSC_COMM_WORLD, "WARNING: the direct solver is not accurate enough alone: using GMRES with it\n");
+	direct_needs_gmres = PETSC_TRUE;
+	ierr = KSPSetType(V_ksp,KSPGMRES);CHKERRQ(ierr);
+	ierr = KSPSetInitialGuessNonzero(V_ksp,PETSC_TRUE);CHKERRQ(ierr);
+	if (reason <= 0) {ierr = VecZeroEntries(x);CHKERRQ(ierr);}
+	ierr = KSPSolve(V_ksp,b,x);CHKERRQ(ierr);
+
+	PetscFunctionReturn(0);
+}
+
 PetscErrorCode solve_veloc(int dimensions)
 {
 	PetscErrorCode ierr;
@@ -611,12 +646,18 @@ PetscErrorCode solve_veloc(int dimensions)
 		ierr = KSPGetPC(V_ksp,&V_pc);CHKERRQ(ierr);
 		ierr = PCSetType(V_pc,PCLU);CHKERRQ(ierr);
 		PCFactorSetMatSolverType(V_pc,MATSOLVERMUMPS);
+		// With the LU factors each solve is one forward and backward substitution (KSP preonly). GMRES, the default
+		// type of PETSc, needs three for the same solution: norm of the right side, initial residual and its only
+		// iteration. -veloc_ksp_type gmres restores it.
+		ierr = KSPSetType(V_ksp,direct_needs_gmres ? KSPGMRES : KSPPREONLY);CHKERRQ(ierr);
 	}
 
 	//PetscPrintf(PETSC_COMM_WORLD, "k\n");
 	ierr = KSPSetFromOptions(V_ksp);CHKERRQ(ierr);
 	//PetscPrintf(PETSC_COMM_WORLD, "k\n");
-	ierr = KSPSetInitialGuessNonzero(V_ksp,PETSC_TRUE);
+	PetscBool single_solve;
+	ierr = PetscObjectTypeCompare((PetscObject)V_ksp,KSPPREONLY,&single_solve);CHKERRQ(ierr);
+	ierr = KSPSetInitialGuessNonzero(V_ksp,single_solve ? PETSC_FALSE : PETSC_TRUE);CHKERRQ(ierr);
 
 	ierr = KSPSetTolerances(V_ksp,rtol,PETSC_DEFAULT,PETSC_DEFAULT,PETSC_DEFAULT);CHKERRQ(ierr);
 
@@ -632,6 +673,8 @@ PetscErrorCode solve_veloc(int dimensions)
 	PetscInt its;
 
 	ierr = KSPGetIterationNumber(V_ksp,&its);CHKERRQ(ierr);
+
+	if (single_solve) {ierr = check_factorization(Vf_P,Veloc_fut);CHKERRQ(ierr);}
 
 	VecPointwiseMult(Veloc_fut,Veloc_fut,Veloc_Cond); ///check: zero values at the b.c.
 	VecAXPY(Veloc_fut,1.0,Veloc_0); ///check: applying Veloc_0 in Veloc at the b.c.
