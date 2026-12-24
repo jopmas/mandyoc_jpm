@@ -7,6 +7,8 @@
 
 #include <petscksp.h>
 
+#include "mesh.h"
+
 PetscErrorCode magmatic_extrusive(PetscReal magma_volume,PetscReal x_center);
 PetscErrorCode sp_update_surface_swarm_particles_properties(PetscInt active_layer);
 
@@ -16,14 +18,9 @@ extern DM dms;
 extern DM da_Veloc;
 
 extern DM dms_s;
-extern double Lx;
-extern long Nx;
 extern PetscInt dms_s_ppe;
 
 extern Vec Phi;
-
-extern double dx_const;
-extern double dz_const;
 
 extern PetscReal x_magma_high;
 extern PetscReal z_magma_high;
@@ -34,7 +31,6 @@ extern PetscReal previous_magmatic_volume;
 extern PetscReal h0_scaled;
 
 extern PetscInt geometry_annulus;
-extern double depth;
 PetscReal annulus_metric_x(PetscReal z);
 PetscInt annulus_full();
 
@@ -45,8 +41,11 @@ PetscErrorCode calc_magmatic_extraction(){
     PetscReal total_magmatism;
     PetscReal magmatism_volume;
 
-    if (geometry_annulus) {
-        // annulus: the area of each node is scaled by r/R_outer (x is the arc length at the outer radius)
+    if (geometry_annulus || mesh_refined()) {
+        // annulus: the area of each node is scaled by r/R_outer (x is the arc length at the outer radius).
+        // refined mesh: integral of Phi by the trapezoidal rule, as in mandyocjll; uniform mesh: sum of Phi on the
+        // nodes times the area of an element, as in the original code
+        PetscBool refined = mesh_refined() ? PETSC_TRUE : PETSC_FALSE;
         PetscScalar **pp;
         PetscInt sx, sz, mx, mz, i, k;
         PetscReal local_sum = 0.0;
@@ -54,7 +53,8 @@ PetscErrorCode calc_magmatic_extraction(){
         ierr = DMDAVecGetArray(da_Thermal, Phi, &pp); CHKERRQ(ierr);
         for (k = sz; k < sz + mz; k++) for (i = sx; i < sx + mx; i++) {
             if (annulus_full() && i == Nx-1) continue; // full ring: the copy of the column i = 0
-            local_sum += pp[k][i]/annulus_metric_x(-depth + k*dz_const);
+            PetscReal area = refined ? mesh_node_length_x(i, annulus_full())*mesh_node_length_z(k) : 1.0;
+            local_sum += area*pp[k][i]/annulus_metric_x(mesh_node_z(k));
         }
         ierr = DMDAVecRestoreArray(da_Thermal, Phi, &pp); CHKERRQ(ierr);
         ierr = MPI_Allreduce(&local_sum, &total_magmatism, 1, MPIU_REAL, MPI_SUM, PETSC_COMM_WORLD); CHKERRQ(ierr);
@@ -62,7 +62,7 @@ PetscErrorCode calc_magmatic_extraction(){
     else {
         VecSum(Phi,&total_magmatism);
     }
-    total_magmatism*=dx_const*dz_const;
+    if (!mesh_refined()) total_magmatism*=dx_const*dz_const;
 
     magmatism_volume = total_magmatism - previous_magmatic_volume;
 
@@ -195,8 +195,8 @@ PetscErrorCode magmatic_extrusive(PetscReal magma_volume,PetscReal x_center)
     ierr = DMSwarmGetField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void**)&array); CHKERRQ(ierr);
 
     for (j = 0; j < nlocal; j++) {
-        array[2*j] = seq_array_aux[si*dms_s_ppe*2+2*j];
-        array[2*j+1] = seq_array_aux[si*dms_s_ppe*2+2*j+1];
+        array[2*j] = seq_array_aux[mesh_surface_first(si, dms_s_ppe)*2+2*j];
+        array[2*j+1] = seq_array_aux[mesh_surface_first(si, dms_s_ppe)*2+2*j+1];
     }
 
     ierr = DMSwarmRestoreField(dms_s, DMSwarmPICField_coor, &bs, NULL, (void **)&array); CHKERRQ(ierr);
