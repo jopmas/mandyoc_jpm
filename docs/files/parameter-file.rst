@@ -411,7 +411,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         default: off :raw-html:`<br />`
         type: on/off :raw-html:`<br />`
         unit:  :raw-html:`<br />`
-        definition: set if new oceanic crust is made wherever the mantle melts near the surface, at any number of ridges (2-D only, not with magmatism nor nondimensionalization). At each step the particles of the mantle above the solidus Ts = magmatism_Ts0 + magmatism_dTdP*P + magmatism_dTdX*F, where F is the melt fraction that they have already given, melt until they reach it, and the latent heat (T + 273)*magmatism_dS is taken from the temperature. The thickness of the crust of each column is the integral of F over the depth, and the mantle particles above it become oceanic_crust_layer
+        definition: set if new oceanic crust is made wherever the mantle melts near the surface, at any number of ridges (2-D only, not with magmatism). At each step the particles of the mantle above the solidus Ts = magmatism_Ts0 + magmatism_dTdP*P + magmatism_dTdX*F, where F is the melt fraction that they have already given, melt until they reach it, and the latent heat (T + 273)*magmatism_dS is taken from the temperature. The thickness of the crust of each column is the integral of F over the depth, and the mantle particles above it become oceanic_crust_layer
     * oceanic_crust_layer
         default: -1 :raw-html:`<br />`
         type: integer :raw-html:`<br />`
