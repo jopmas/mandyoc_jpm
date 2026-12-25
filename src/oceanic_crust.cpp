@@ -1,6 +1,7 @@
 // New oceanic crust and lithosphere at the spreading ridges (oceanic_crust = on, 2D), as in mandyocjll. Every column of the
 // mesh makes its own crust from the melt of its mantle, so that any number of ridges works. The particles keep the melt
 // fraction that they have already given (mantle_melt): the latent heat is taken from the temperature only once, when they melt.
+// The depths and thicknesses here are always in m, also with nondimensionalization = True (the temperature is always in oC).
 #include <petscdmda.h>
 #include <petscdmswarm.h>
 #include <cstdlib>
@@ -14,7 +15,7 @@ extern Vec Temper;
 extern int dimensions;
 extern int n_interfaces;
 extern PetscInt periodic_boundary;
-extern PetscInt non_dim;
+extern PetscReal h0_scaled, rho0_scaled, g0_scaled; // 1 without nondimensionalization
 extern int geoq_on;
 extern double RHOM, gravity, c_heat_capacity;
 extern PetscReal Ts0, dTsdP, dTsdX, dS;
@@ -42,7 +43,6 @@ PetscErrorCode check_oceanic_crust()
 {
 	PetscFunctionBeginUser;
 	if (dimensions != 2) crust_error("only available in 2D.");
-	if (non_dim == 1) crust_error("not available with nondimensionalization = True.");
 	if (geoq_on != 1) crust_error("needs the particles (geoq = on).");
 	if (magmatism_flag == PETSC_TRUE) crust_error("use either oceanic_crust or magmatism: with both, the latent heat of the melting would be taken twice.");
 	if (oceanic_crust_layer < 0 || oceanic_crust_layer >= n_interfaces) crust_error("oceanic_crust_layer must be a layer below the air.");
@@ -70,7 +70,7 @@ PetscErrorCode check_oceanic_crust()
 }
 
 // Solidus (oC) of the fertile mantle at the depth (m) below the surface of the rock (the solidus of the magmatism)
-static inline PetscReal mantle_solidus(PetscReal d) {return Ts0 + dTsdP*RHOM*gravity*PetscMax(d, 0.0);}
+static inline PetscReal mantle_solidus(PetscReal d) {return Ts0 + dTsdP*(RHOM*rho0_scaled)*(gravity*g0_scaled)*PetscMax(d, 0.0);}
 
 // Fall of the temperature (K) per unit of melt fraction: the latent heat T dS divided by the heat capacity
 static inline PetscReal latent_temperature(PetscReal T) {return (T + 273)*dS/c_heat_capacity;}
@@ -146,7 +146,7 @@ PetscErrorCode make_oceanic_crust()
 		number[e] += 1; air[e] += layer[p] == n_interfaces;
 	}
 	PetscCall(sum_ranks(air)); PetscCall(sum_ranks(number));
-	for (k = 0; k < ez; k++) for (i = 0; i < ex; i++) if (number[k*ex+i] > 0) column[i] += mesh_dz(k)*air[k*ex+i]/number[k*ex+i];
+	for (k = 0; k < ez; k++) for (i = 0; i < ex; i++) if (number[k*ex+i] > 0) column[i] += h0_scaled*mesh_dz(k)*air[k*ex+i]/number[k*ex+i];
 	std::vector<PetscReal> surface = columns_to_nodes(column);
 
 	// Temperature of the whole mesh in every process
@@ -164,7 +164,7 @@ PetscErrorCode make_oceanic_crust()
 		PetscReal w[4] = {(1-c.rx)*(1-c.rz), c.rx*(1-c.rz), (1-c.rx)*c.rz, c.rx*c.rz}, dT = 0.0;
 		if (melts[layer[p]]) {
 			PetscReal Tp = w[0]*T[n[0]] + w[1]*T[n[1]] + w[2]*T[n[2]] + w[3]*T[n[3]];
-			PetscReal dF = mantle_melt_increment(Tp, -coor[2*p+1] - at_x(surface, c), melt[p]);
+			PetscReal dF = mantle_melt_increment(Tp, -h0_scaled*coor[2*p+1] - at_x(surface, c), melt[p]);
 			melt[p] += dF; dT = latent_temperature(Tp)*dF;
 		}
 		for (int q = 0; q < 4; q++) {fall[n[q]] += w[q]*dT; weight[n[q]] += w[q];}
@@ -184,13 +184,13 @@ PetscErrorCode make_oceanic_crust()
 	for (p = 0; p < nlocal; p++) if (layer[p] != n_interfaces) melted[cell[p].k*ex + cell[p].i] += melt[p];
 	PetscCall(sum_ranks(melted));
 	column.assign(ex, 0.0);
-	for (k = 0; k < ez; k++) for (i = 0; i < ex; i++) if (number[k*ex+i] > 0) column[i] += mesh_dz(k)*melted[k*ex+i]/number[k*ex+i];
+	for (k = 0; k < ez; k++) for (i = 0; i < ex; i++) if (number[k*ex+i] > 0) column[i] += h0_scaled*mesh_dz(k)*melted[k*ex+i]/number[k*ex+i];
 	std::vector<PetscReal> thickness = columns_to_nodes(column);
 	PetscReal largest = 0.0;
 	for (i = 0; i < nx; i++) {
 		bool ridge = false;
 		for (k = 0; k < nz && !ridge; k++) {
-			PetscReal d = -mesh_node_z(k) - surface[i];
+			PetscReal d = -h0_scaled*mesh_node_z(k) - surface[i];
 			ridge = d >= 0 && d <= oceanic_crust_ridge_depth && T[k*nx+i] > mantle_solidus(d);
 		}
 		thickness[i] = ridge ? PetscMin(thickness[i], oceanic_crust_max_thickness) : 0.0;
@@ -201,7 +201,7 @@ PetscErrorCode make_oceanic_crust()
 	for (p = 0; p < nlocal; p++) {
 		if (!melts[layer[p]]) continue;
 		PetscReal h = at_x(thickness, cell[p]);
-		if (h > 0 && -coor[2*p+1] - at_x(surface, cell[p]) < h) {
+		if (h > 0 && -h0_scaled*coor[2*p+1] - at_x(surface, cell[p]) < h) {
 			layer[p] = oceanic_crust_layer; factor[p] = inter_geoq[oceanic_crust_layer];
 			strain[p] = PetscMax(weakening_seed[oceanic_crust_layer], 0.0); made[0]++;
 		}

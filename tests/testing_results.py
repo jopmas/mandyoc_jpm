@@ -101,6 +101,11 @@ SCENARIOS = {
         "steps": [0, 20],
         "fields": MAIN_FIELDS,
     },
+    # oceanic_crust_box with nondimensionalization: the temperature and the layers must be those of oceanic_crust_box
+    "oceanic_crust_nondimensional_box": {
+        "steps": [0, 20],
+        "fields": MAIN_FIELDS,
+    },
 }
 
 
