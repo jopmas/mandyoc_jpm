@@ -407,6 +407,41 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         type: on/off :raw-html:`<br />`
         unit: :raw-html:`<br />`
         definition: set if the latent heat of the reactions (rho_eclogite and entropy_table in interfaces.txt) changes the temperature. 2-D only
+    * oceanic_crust
+        default: off :raw-html:`<br />`
+        type: on/off :raw-html:`<br />`
+        unit:  :raw-html:`<br />`
+        definition: set if new oceanic crust is made wherever the mantle melts near the surface, at any number of ridges (2-D only, not with magmatism nor nondimensionalization). At each step the particles of the mantle above the solidus Ts = magmatism_Ts0 + magmatism_dTdP*P + magmatism_dTdX*F, where F is the melt fraction that they have already given, melt until they reach it, and the latent heat (T + 273)*magmatism_dS is taken from the temperature. The thickness of the crust of each column is the integral of F over the depth, and the mantle particles above it become oceanic_crust_layer
+    * oceanic_crust_layer
+        default: -1 :raw-html:`<br />`
+        type: integer :raw-html:`<br />`
+        unit:  :raw-html:`<br />`
+        definition: layer of the new crust. The new particles take its weakening_seed as strain (0 if there is none)
+    * oceanic_crust_sources
+        default:  :raw-html:`<br />`
+        type: integers :raw-html:`<br />`
+        unit:  :raw-html:`<br />`
+        definition: mantle layers that melt, separated by commas without spaces (0,1)
+    * oceanic_crust_max_thickness
+        default: 30.0E3 :raw-html:`<br />`
+        type: real :raw-html:`<br />`
+        unit: m :raw-html:`<br />`
+        definition: limit of the thickness of the new crust
+    * oceanic_crust_ridge_depth
+        default: 30.0E3 :raw-html:`<br />`
+        type: real :raw-html:`<br />`
+        unit: m :raw-html:`<br />`
+        definition: a column makes crust only if the mantle is still above the solidus shallower than this depth: the melt under a thicker plate makes no crust
+    * oceanic_mantle_layer
+        default: -1 :raw-html:`<br />`
+        type: integer :raw-html:`<br />`
+        unit:  :raw-html:`<br />`
+        definition: layer of the residual mantle: the sources that melted more than oceanic_mantle_min_melt become this layer (-1: they keep theirs)
+    * oceanic_mantle_min_melt
+        default: 0.05 :raw-html:`<br />`
+        type: real :raw-html:`<br />`
+        unit:  :raw-html:`<br />`
+        definition: melt fraction of the residual mantle
     * eclogite_pressure
         default: 1.5E9 :raw-html:`<br />`
         type: real number :raw-html:`<br />`

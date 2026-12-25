@@ -58,6 +58,8 @@ extern PetscReal *p_add_r_strain;
 extern PetscReal *p_add_r_strain_rate;
 
 extern PetscReal *p_add_X;
+extern PetscReal *p_add_mantle_melt;
+extern PetscBool oceanic_crust;
 extern PetscReal *p_add_dPhi;
 extern PetscReal *p_add_Phi;
 
@@ -412,6 +414,8 @@ PetscErrorCode createSwarm_2d()
 		ierr = DMSwarmRegisterPetscDatatypeField(dms,"dPhi",1,PETSC_REAL);CHKERRQ(ierr);
 	}
 
+	if (oceanic_crust==PETSC_TRUE) {ierr = DMSwarmRegisterPetscDatatypeField(dms,"mantle_melt",1,PETSC_REAL);CHKERRQ(ierr);}
+
 	ierr = DMSwarmFinalizeFieldRegister(dms);CHKERRQ(ierr);
 
 	{
@@ -601,6 +605,12 @@ PetscErrorCode createSwarm_2d()
 
 		}
 
+		if (oceanic_crust==PETSC_TRUE){
+			ierr = DMSwarmGetField(dms,"mantle_melt",&bs,NULL,(void**)&rarray);CHKERRQ(ierr);
+			for (p=0; p<nlocal; p++) rarray[p] = 0.0;
+			ierr = DMSwarmRestoreField(dms,"mantle_melt",&bs,NULL,(void**)&rarray);CHKERRQ(ierr);
+		}
+
 	}
 
 	ierr = DMView(dms,PETSC_VIEWER_STDOUT_WORLD);CHKERRQ(ierr);
@@ -640,6 +650,7 @@ PetscErrorCode createSwarm_2d()
 		ierr = PetscCalloc1(particles_add_remove ,&p_add_Phi);
 		ierr = PetscCalloc1(particles_add_remove ,&p_add_dPhi);
 	}
+	if (oceanic_crust==PETSC_TRUE) {ierr = PetscCalloc1(particles_add_remove ,&p_add_mantle_melt);CHKERRQ(ierr);}
 
 	PetscFunctionReturn(0);
 

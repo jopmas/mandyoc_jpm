@@ -96,6 +96,11 @@ SCENARIOS = {
         "fields": MAIN_FIELDS + MAGMATISM_FIELDS + SURFACE_FIELDS,
         "atol_factor": 1.0e-5,
     },
+    # ridge that opens: new oceanic crust, residual mantle and latent heat of the melting (oceanic_crust)
+    "oceanic_crust_box": {
+        "steps": [0, 20],
+        "fields": MAIN_FIELDS,
+    },
 }
 
 
