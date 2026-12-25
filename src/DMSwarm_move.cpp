@@ -65,6 +65,8 @@ extern PetscReal *p_add_r_strain;
 extern PetscReal *p_add_r_strain_rate;
 
 extern PetscReal *p_add_X;
+extern PetscReal *p_add_mantle_melt;
+extern PetscBool oceanic_crust;
 extern PetscReal *p_add_dPhi;
 extern PetscReal *p_add_Phi;
 
@@ -946,6 +948,7 @@ PetscErrorCode Swarm_add_remove_2d()
 	PetscReal *X_array;
 	PetscReal *Phi_array;
 	PetscReal *dPhi_array;
+	PetscReal *melt_array = NULL;
 
 	ierr = DMSwarmGetLocalSize(dms,&nlocal);CHKERRQ(ierr);
 
@@ -962,6 +965,8 @@ PetscErrorCode Swarm_add_remove_2d()
 		ierr = DMSwarmGetField(dms,"Phi",&bs,NULL,(void**)&Phi_array);CHKERRQ(ierr);
 		ierr = DMSwarmGetField(dms,"dPhi",&bs,NULL,(void**)&dPhi_array);CHKERRQ(ierr);
 	}
+
+	if (oceanic_crust==PETSC_TRUE) {ierr = DMSwarmGetField(dms,"mantle_melt",&bs,NULL,(void**)&melt_array);CHKERRQ(ierr);}
 
 	PetscInt Mx=0,mx=10000,Mz=0,mz=10000;
 	PetscInt       sx,sz,mmx,mmz;
@@ -1157,6 +1162,7 @@ PetscErrorCode Swarm_add_remove_2d()
 					p_add_Phi[cont_p_add] = Phi_array[p_prox_total];
 					p_add_dPhi[cont_p_add] = dPhi_array[p_prox_total];
 				}
+				if (oceanic_crust==PETSC_TRUE) p_add_mantle_melt[cont_p_add] = melt_array[p_prox_total];
 
 				cont_p_add++;
 				if (cont_p_add>particles_add_remove){
@@ -1186,6 +1192,8 @@ PetscErrorCode Swarm_add_remove_2d()
 		ierr = DMSwarmRestoreField(dms,"Phi",&bs,NULL,(void**)&Phi_array);CHKERRQ(ierr);
 		ierr = DMSwarmRestoreField(dms,"dPhi",&bs,NULL,(void**)&dPhi_array);CHKERRQ(ierr);
 	}
+
+	if (oceanic_crust==PETSC_TRUE) {ierr = DMSwarmRestoreField(dms,"mantle_melt",&bs,NULL,(void**)&melt_array);CHKERRQ(ierr);}
 
 	ierr = DMDAVecRestoreArray(da_Thermal,local_geoq_cont,&qq_cont);CHKERRQ(ierr);
 
@@ -1222,6 +1230,8 @@ PetscErrorCode Swarm_add_remove_2d()
 			ierr = DMSwarmGetField(dms,"dPhi",&bs,NULL,(void**)&dPhi_array);CHKERRQ(ierr);
 		}
 
+		if (oceanic_crust==PETSC_TRUE) {ierr = DMSwarmGetField(dms,"mantle_melt",&bs,NULL,(void**)&melt_array);CHKERRQ(ierr);}
+
 		for (pp=0; pp<cont_p_add; pp++){
 			array[(nlocal+pp)*2] = p_add_coor[pp*2];
 			array[(nlocal+pp)*2+1] = p_add_coor[pp*2+1];
@@ -1239,7 +1249,10 @@ PetscErrorCode Swarm_add_remove_2d()
 				Phi_array[nlocal+pp] = p_add_Phi[pp];
 				dPhi_array[nlocal+pp] = p_add_dPhi[pp];
 			}
+			if (oceanic_crust==PETSC_TRUE) melt_array[nlocal+pp] = p_add_mantle_melt[pp];
 		}
+
+		if (oceanic_crust==PETSC_TRUE) {ierr = DMSwarmRestoreField(dms,"mantle_melt",&bs,NULL,(void**)&melt_array);CHKERRQ(ierr);}
 
 		ierr = DMSwarmRestoreField(dms,DMSwarmPICField_coor,&bs,NULL,(void**)&array);CHKERRQ(ierr);
 		ierr = DMSwarmRestoreField(dms,"geoq_fac",&bs,NULL,(void**)&rarray);CHKERRQ(ierr);

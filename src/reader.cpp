@@ -230,6 +230,14 @@ extern PetscReal dTsdP; //K/Pa
 extern PetscReal dTsdX; //K
 extern PetscReal dS; //J/kg/K
 
+extern PetscBool oceanic_crust;
+extern PetscInt oceanic_crust_layer;
+extern char oceanic_crust_sources[256];
+extern PetscReal oceanic_crust_max_thickness;
+extern PetscReal oceanic_crust_ridge_depth;
+extern PetscInt oceanic_mantle_layer;
+extern PetscReal oceanic_mantle_min_melt;
+
 
 // Reads input ASCII files
 PetscErrorCode reader(int rank, const char fName[]){
@@ -403,6 +411,15 @@ PetscErrorCode reader(int rank, const char fName[]){
 			else if (strcmp(tkn_w, "magmatism_dTdP") == 0) {dTsdP = atof(tkn_v);}
 			else if (strcmp(tkn_w, "magmatism_dTdX") == 0) {dTsdX = atof(tkn_v);}
 			else if (strcmp(tkn_w, "magmatism_dS") == 0) {dS = atof(tkn_v);}
+
+			// New oceanic crust at the ridges
+			else if (strcmp(tkn_w, "oceanic_crust") == 0) {oceanic_crust = check_a_b_bool(tkn_w, tkn_v, "on", "off");}
+			else if (strcmp(tkn_w, "oceanic_crust_layer") == 0) {oceanic_crust_layer = atoi(tkn_v);}
+			else if (strcmp(tkn_w, "oceanic_crust_sources") == 0) {PetscStrncpy(oceanic_crust_sources, tkn_v, sizeof(oceanic_crust_sources));}
+			else if (strcmp(tkn_w, "oceanic_crust_max_thickness") == 0) {oceanic_crust_max_thickness = atof(tkn_v);}
+			else if (strcmp(tkn_w, "oceanic_crust_ridge_depth") == 0) {oceanic_crust_ridge_depth = atof(tkn_v);}
+			else if (strcmp(tkn_w, "oceanic_mantle_layer") == 0) {oceanic_mantle_layer = atoi(tkn_v);}
+			else if (strcmp(tkn_w, "oceanic_mantle_min_melt") == 0) {oceanic_mantle_min_melt = atof(tkn_v);}
 
 
 			else if (strcmp(tkn_w, "export_lithology") == 0) {export_lithology = check_a_b_bool(tkn_w, tkn_v, "True", "False");}
@@ -654,6 +671,13 @@ PetscErrorCode reader(int rank, const char fName[]){
 	MPI_Bcast(&dTsdP,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&dTsdX,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 	MPI_Bcast(&dS,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&oceanic_crust,1,MPIU_BOOL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&oceanic_crust_layer,1,MPIU_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(oceanic_crust_sources,sizeof(oceanic_crust_sources),MPI_CHAR,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&oceanic_crust_max_thickness,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&oceanic_crust_ridge_depth,1,MPIU_REAL,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&oceanic_mantle_layer,1,MPIU_INT,0,PETSC_COMM_WORLD);
+	MPI_Bcast(&oceanic_mantle_min_melt,1,MPIU_REAL,0,PETSC_COMM_WORLD);
 
 	if (pressure_in_rheol == 0 && h_air < 0.0) {
 		PetscPrintf(PETSC_COMM_WORLD, "Specify the thickness of the air layer with the flag -h_air\n");

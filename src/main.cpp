@@ -77,6 +77,8 @@ PetscErrorCode sp_view_2d(DM dm, const char prefix[]);
 PetscErrorCode validate_sp_mode_combination(PetscBool sp_enabled, SP_Mode mode);
 
 PetscErrorCode calc_magmatic_extraction();
+PetscErrorCode check_oceanic_crust();
+PetscErrorCode make_oceanic_crust();
 
 int main(int argc,char **args)
 {
@@ -123,6 +125,8 @@ int main(int argc,char **args)
 	ierr = reader(rank, "param.txt"); CHKERRQ(ierr);
 	if (zarr_output==1) {ierr = zarr_check_output_folder(); CHKERRQ(ierr);} // [jopmas/Claude] src/zarr_output.cpp
 	if (netcdf_output==1) {ierr = netcdf_check_output_folder(); CHKERRQ(ierr);} // [jopmas/Claude] src/netcdf_output.cpp
+
+	if (oceanic_crust==PETSC_TRUE) {ierr = check_oceanic_crust(); CHKERRQ(ierr);}
 
 	// Check if the number of interfaces in "param.txt" is higher than then number read from command line
 	if (seed_layer_set && seed_layer_size > (n_interfaces + 1)) {
@@ -360,6 +364,8 @@ int main(int argc,char **args)
 				ierr = sp_update_surface_swarm_particles_properties(active_sediment_layer); CHKERRQ(ierr);
 			}
 		}
+
+		if (oceanic_crust==PETSC_TRUE) {ierr = make_oceanic_crust(); CHKERRQ(ierr);}
 
 		if (tcont%print_step==0){
 

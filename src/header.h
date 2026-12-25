@@ -289,6 +289,15 @@ PetscReal dTsdP = 3.4E-3/(3300.0*10); //K/Pa
 PetscReal dTsdX = 440.0; //K
 PetscReal dS = 400.0; //J/kg/K
 
+// New oceanic crust and residual mantle made at the ridges (oceanic_crust.cpp), with the solidus above
+PetscBool oceanic_crust = PETSC_FALSE;
+PetscInt oceanic_crust_layer = -1;
+char oceanic_crust_sources[256] = "";          // mantle layers that melt, separated by commas
+PetscReal oceanic_crust_max_thickness = 30.0E3; // m
+PetscReal oceanic_crust_ridge_depth = 30.0E3;  // m
+PetscInt oceanic_mantle_layer = -1;            // -1: the residual mantle keeps its layer
+PetscReal oceanic_mantle_min_melt = 0.05;      // melt fraction
+
 PetscReal *N_x_Gauss;
 PetscReal *N_y_Gauss;
 PetscReal *N_z_Gauss;
@@ -380,6 +389,7 @@ PetscReal *p_add_r_strain;
 PetscReal *p_add_r_strain_rate;
 
 PetscReal *p_add_X;
+PetscReal *p_add_mantle_melt;
 PetscReal *p_add_dPhi;
 PetscReal *p_add_Phi;
 
