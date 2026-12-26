@@ -105,6 +105,8 @@ SCENARIOS = {
     "oceanic_crust_nondimensional_box": {
         "steps": [0, 20],
         "fields": MAIN_FIELDS,
+        # the velocity is of the order of 1 here (1e-10 in m/s): the round-off of the zeros is above atol
+        "atol_factor": 1.0e-10,
     },
 }
 
