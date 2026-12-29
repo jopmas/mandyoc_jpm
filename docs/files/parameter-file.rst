@@ -37,7 +37,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         default: direct :raw-html:`<br />`
         type: direct/iterative :raw-html:`<br />`
         unit: :raw-html:`<br />`
-        definition: set the solver to be direct or iterative
+        definition: set the solver to be direct or iterative. With direct, each solve of the velocity is one substitution with the LU factors of MUMPS (-veloc_ksp_type gmres in the command line restores GMRES)
     * denok                               
         default: 1.0e-4 :raw-html:`<br />`
         type: real number :raw-html:`<br />`
