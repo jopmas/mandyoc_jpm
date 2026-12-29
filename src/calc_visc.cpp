@@ -53,6 +53,12 @@ double strain_softening(double strain, double f1, double f2)
 	return(fac);
 }
 
+// A^(-1/n) * e2^((1-n)/n) * exp(E/(n*R*T)) with only one exponential
+double power_law_visc(double A, double n_exp, double e2_inva, double energy_RT)
+{
+	return(exp((energy_RT - log(A) + (1.-n_exp)*log(e2_inva))/n_exp));
+}
+
 double calc_visco_ponto(double T,double P, double x, double z,double geoq_ponto,double e2_inva,double strain_cumulate,
 						double A, double n_exp, double QE, double VE, PetscInt layer_number)
 {
@@ -155,9 +161,9 @@ double calc_visco_ponto(double T,double P, double x, double z,double geoq_ponto,
 			double TK = T+273.;
 			
 			if (pressure_in_rheol==0)
-				visco_real = pow(A,-1./n_exp)*pow(e2_inva,(1.-n_exp)/(n_exp))*exp((QE+VE*10.0*3300.*(depth))/(n_exp*R*TK));
+				visco_real = power_law_visc(A,n_exp,e2_inva,(QE+VE*10.0*3300.*(depth))/(R*TK));
 			else
-				visco_real = pow(A,-1./n_exp)*pow(e2_inva,(1.-n_exp)/(n_exp))*exp((QE+VE*P)/(n_exp*R*TK));
+				visco_real = power_law_visc(A,n_exp,e2_inva,(QE+VE*P)/(R*TK));
 		}
 	}
 	else if (rheol==10)
@@ -174,7 +180,7 @@ double calc_visco_ponto(double T,double P, double x, double z,double geoq_ponto,
 			double R = 8.3144;
 			double TK = T+273.;
 
-			visco_real = pow(A,-1./n_exp)*pow(e2_inva,(1.-n_exp)/(n_exp))*exp((QE+VE*P)/(n_exp*R*TK));
+			visco_real = power_law_visc(A,n_exp,e2_inva,(QE+VE*P)/(R*TK));
 
 			if (n_exp>2.99 && n_exp<3.01)
 			{
