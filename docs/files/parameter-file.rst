@@ -52,7 +52,7 @@ The parameter file ``param.txt`` contains the information that is necessary for 
         default: Euler  :raw-html:`<br />`
         type: Euler/Runge-Kutta :raw-html:`<br />`
         unit: :raw-html:`<br />`
-        definition: particles advection method
+        definition: particles advection method. The Runge-Kutta scheme is only available in 2D; the 3D mode always uses Euler
     * Xi_min                              
         default: 1.0e-14        :raw-html:`<br />`
         type: real number :raw-html:`<br />`

@@ -18,6 +18,7 @@
     files/parameter-file
     files/input
     files/benchmarks
+    files/performance
     files/references
 
 .. toctree::
