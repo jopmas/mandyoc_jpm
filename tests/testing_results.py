@@ -37,7 +37,6 @@ SCENARIOS = {
     "vanKeken1997_case1a_runge_kutta": {
         "steps": [0, 10],
         "fields": MAIN_FIELDS,
-        "num_procs": 1,
     },
     "vanKeken1997_case1a_3d": {
         "steps": [0, 2],
