@@ -34,6 +34,15 @@ SCENARIOS = {
         "steps": [0, 1],
         "fields": MAIN_FIELDS,
     },
+    "vanKeken1997_case1a_runge_kutta": {
+        "steps": [0, 10],
+        "fields": MAIN_FIELDS,
+        "num_procs": 1,
+    },
+    "vanKeken1997_case1a_3d": {
+        "steps": [0, 2],
+        "fields": [field for field in MAIN_FIELDS if field != "step"],
+    },
     "Crameri2012_case2": {
         "steps": [0],
         "fields": MAIN_FIELDS,
