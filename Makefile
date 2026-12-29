@@ -29,7 +29,8 @@ SOURCEC = $(SRC)/main.cpp \
 	$(SRC)/thermal_Ke.cpp \
 	$(SRC)/reader.cpp \
 	$(SRC)/veloc_total.cpp \
-	$(SRC)/sp.cpp
+	$(SRC)/sp.cpp \
+	$(SRC)/glibc_rand_r.cpp
 OBJECTS = $(SOURCEC:%.cpp=%.o)
 PREFIX = $(HOME)/.local
 INSTALL_PATH = $(PREFIX)/bin
