@@ -85,15 +85,17 @@ Changes that can modify the results
 Runge-Kutta advection
 *********************
 
-Two errors were corrected in the 2D mode with ``RK4 = Runge-Kutta``. The Euler scheme, which is the default, was not affected.
+Three errors were corrected in the 2D mode with ``RK4 = Runge-Kutta``. The Euler scheme, which is the default, was not affected.
 
 * **Particles that did not move.** When an intermediate position of a particle was outside the domain, the loop was interrupted and the next particles of the same process did not move in that time step.
   Now this particle moves with the last velocity calculated inside the domain, and the loop continues.
 * **Runs with more than one process.** The intermediate positions could be in an element of the neighbor process, where the velocity was read outside of the local array. The program could crash.
+* **Tracked surface that did not move.** With ``sp_surface_tracking = True`` only the particles moved, and the surface stayed in its initial position.
+  Therefore, the surface processes and the extraction of magma used a wrong topography. Now the surface moves with the same Runge-Kutta scheme of the particles.
 
 .. warning::
 
-    Models that used the Runge-Kutta scheme in previous versions, mainly those with material leaving through the boundaries, should be run again.
+    Models that used the Runge-Kutta scheme in previous versions, mainly those with material leaving through the boundaries or with ``sp_surface_tracking = True``, should be run again.
 
 Random numbers
 **************
@@ -105,15 +107,16 @@ On Linux with glibc the numbers are the same as before. On macOS they are differ
 Tests
 -----
 
-Run the complete suite with ``make test``. Two small scenarios were added:
+Run the complete suite with ``make test``. Three small scenarios were added:
 
 * ``vanKeken1997_case1a_runge_kutta``: Runge-Kutta advection with two processes;
+* ``Crameri2012_case2_runge_kutta``: tracked surface with Runge-Kutta advection and two processes;
 * ``vanKeken1997_case1a_3d``: 3D mode.
 
 The expected results of four scenarios were updated after the correction of the free surface stabilization (FSSA).
 The field ``dPhi`` is compared with an absolute tolerance of 1.0e-7, because it is a small difference calculated in single precision.
 
-The 151 tests passed on macOS (Apple M4 Pro, PETSc 3.24.5 with OpenBLAS).
+The 151 tests that existed before the scenario ``Crameri2012_case2_runge_kutta`` passed on macOS (Apple M4 Pro, PETSc 3.24.5 with OpenBLAS).
 
 .. note::
 

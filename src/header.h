@@ -47,7 +47,7 @@ PetscInt sticky_blanket_air = 0; // 1=True, 0=False
 PetscInt multi_velocity = 0; // 1=True, 0=False
 PetscInt free_surface_stab = 1; // 1=True, 0=False
 PetscInt print_step_files = 1; // 1=True, 0=False
-PetscInt RK4 = 0; // 0=Euler, 1=Runge-Kutta (not working yet!)
+PetscInt RK4 = 0; // 0=Euler, 1=Runge-Kutta (only 2D)
 PetscInt checkered = 0; // 1=True, 0=False
 PetscInt initial_dynamic_range = 0; // 1=True, 0=False
 PetscInt periodic_boundary = 0; // 1=True, 0=False

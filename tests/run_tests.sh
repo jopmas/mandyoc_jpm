@@ -8,6 +8,7 @@ declare -a scenarios=(
     "vanKeken1997_case1a_runge_kutta"
     "vanKeken1997_case1a_3d"
     "Crameri2012_case2"
+    "Crameri2012_case2_runge_kutta"
     "continental_rift"
     "continental_rift_with_magmatism"
     "punch"

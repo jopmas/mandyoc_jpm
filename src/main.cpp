@@ -306,6 +306,10 @@ int main(int argc,char **args)
 			if (RK4==1){
 				VecCopy(Veloc_fut,Veloc_weight);
 				ierr = moveSwarm(dimensions, dt_calor_sec);
+
+				if (dimensions == 2 && sp_surface_tracking) {
+					ierr = sp_move_surface_swarm(dimensions, dt_calor_sec); CHKERRQ(ierr);
+				}
 			}
 			else {
 				for (PetscInt cont=0, max_cont=4;cont<max_cont; cont++){

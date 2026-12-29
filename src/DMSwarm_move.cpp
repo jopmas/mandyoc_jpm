@@ -174,6 +174,76 @@ PetscBool outside_domain(PetscReal cx, PetscReal cz){
 	return (cx>=Lx || cx<0 || cz>=0 || cz<-depth) ? PETSC_TRUE : PETSC_FALSE;
 }
 
+// Fourth-order Runge-Kutta scheme (2D): velocity (vx,vz) that moves a particle from (cx,cz) during dt.
+// i, k, rx and rz return the element and the local coordinates of the last intermediate position.
+void runge_kutta_velocity_2d(Stokes2d **VV, PetscReal cx, PetscReal cz, PetscReal dt,
+							PetscReal &vx, PetscReal &vz, PetscInt &i, PetscInt &k, PetscReal &rx, PetscReal &rz)
+{
+	PetscReal vxA,vxB,vxC,vxD;
+	PetscReal vzA,vzB,vzC,vzD;
+
+	PetscReal xA,xB,xC,xD;
+	PetscReal zA,zB,zC,zD;
+
+	xA = cx;
+	zA = cz;
+	i = get_i(xA);
+	k = get_k(zA);
+	rx = get_rx(xA,i);
+	rz = get_rz(zA,k);
+	vxA = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
+	vzA = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
+
+	// If an intermediate position is outside the domain, the particle moves with the last velocity
+	xB = xA + vxA*dt/2.0;
+	zB = zA + vzA*dt/2.0;
+	if (outside_domain(xB,zB)){
+		vx = vxA;
+		vz = vzA;
+	}
+	else {
+		i = get_i(xB);
+		k = get_k(zB);
+		rx = get_rx(xB,i);
+		rz = get_rz(zB,k);
+		vxB = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
+		vzB = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
+
+		xC = xA + vxB*dt/2.0;
+		zC = zA + vzB*dt/2.0;
+		if (outside_domain(xC,zC)){
+			vx = vxB;
+			vz = vzB;
+		}
+		else {
+			i = get_i(xC);
+			k = get_k(zC);
+			rx = get_rx(xC,i);
+			rz = get_rz(zC,k);
+			vxC = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
+			vzC = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
+
+			xD = xA + vxC*dt;
+			zD = zA + vzC*dt;
+			if (outside_domain(xD,zD)){
+				vx = vxC;
+				vz = vzC;
+			}
+			else {
+				i = get_i(xD);
+				k = get_k(zD);
+				rx = get_rx(xD,i);
+				rz = get_rz(zD,k);
+				vxD = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
+				vzD = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
+
+				vx = (vxA + 2*vxB + 2*vxC + vxD)/6.0;
+				vz = (vzA + 2*vzB + 2*vzC + vzD)/6.0;
+			}
+		}
+	}
+}
+
 PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 {
 	PetscErrorCode ierr=0;
@@ -279,12 +349,6 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 		for (p=0; p<nlocal; p++) {
 			PetscReal cx,cz,vx,vz,tp,Pp;
 
-			PetscReal vxA,vxB,vxC,vxD;
-			PetscReal vzA,vzB,vzC,vzD;
-
-			PetscReal xA,xB,xC,xD;
-			PetscReal zA,zB,zC,zD;
-
 			PetscReal rx,rz;
 			PetscInt i,k;
 			PetscInt ii,kk;
@@ -303,59 +367,7 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 				tp = linear_interpolation(rx,rz,tt[k][i],tt[k][i+1],tt[k+1][i],tt[k+1][i+1]);
 				Pp = linear_interpolation(rx,rz,pp_aux[k][i],pp_aux[k][i+1],pp_aux[k+1][i],pp_aux[k+1][i+1]);
 
-				xA = cx;
-				zA = cz;
-				vxA = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-				vzA = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-				// If an intermediate position is outside the domain, the particle moves with the last velocity
-				xB = xA + vxA*dt/2.0;
-				zB = zA + vzA*dt/2.0;
-				if (outside_domain(xB,zB)){
-					vx = vxA;
-					vz = vzA;
-				}
-				else {
-					i = get_i(xB);
-					k = get_k(zB);
-					rx = get_rx(xB,i);
-					rz = get_rz(zB,k);
-					vxB = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-					vzB = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-					xC = xA + vxB*dt/2.0;
-					zC = zA + vzB*dt/2.0;
-					if (outside_domain(xC,zC)){
-						vx = vxB;
-						vz = vzB;
-					}
-					else {
-						i = get_i(xC);
-						k = get_k(zC);
-						rx = get_rx(xC,i);
-						rz = get_rz(zC,k);
-						vxC = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-						vzC = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-						xD = xA + vxC*dt;
-						zD = zA + vzC*dt;
-						if (outside_domain(xD,zD)){
-							vx = vxC;
-							vz = vzC;
-						}
-						else {
-							i = get_i(xD);
-							k = get_k(zD);
-							rx = get_rx(xD,i);
-							rz = get_rz(zD,k);
-							vxD = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-							vzD = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-							vx = (vxA + 2*vxB + 2*vxC + vxD)/6.0;
-							vz = (vzA + 2*vzB + 2*vzC + vzD)/6.0;
-						}
-					}
-				}
+				runge_kutta_velocity_2d(VV,cx,cz,dt,vx,vz,i,k,rx,rz);
 
 				array[2*p  ] += dt * vx;
 				array[2*p+1] += dt * vz;

@@ -35,6 +35,10 @@ extern PetscReal epsilon_x;
 extern Vec local_V;
 extern Vec Veloc_weight;
 
+extern PetscInt RK4;
+extern DM da_Veloc_RK4;
+extern Vec local_V_RK4;
+
 extern double seg_per_ano;
 
 extern PetscReal *sediment_layer_time;
@@ -91,6 +95,8 @@ PetscInt get_i(PetscReal cx);
 PetscInt get_k(PetscReal cz);
 PetscReal get_rx(PetscReal cx, PetscInt i);
 PetscReal get_rz(PetscReal cz, PetscInt k);
+void runge_kutta_velocity_2d(Stokes2d **VV, PetscReal cx, PetscReal cz, PetscReal dt,
+                             PetscReal &vx, PetscReal &vz, PetscInt &i, PetscInt &k, PetscReal &rx, PetscReal &rz);
 bool verbose_debug=false;
 
 PetscErrorCode sp_create_surface_swarm_2d()
@@ -224,10 +230,18 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
 	// Velocity
 	Stokes2d **VV;
 
-    ierr = VecZeroEntries(local_V); CHKERRQ(ierr);
-    ierr = DMGlobalToLocalBegin(da_Veloc, Veloc_weight, INSERT_VALUES, local_V); CHKERRQ(ierr);
-    ierr = DMGlobalToLocalEnd(da_Veloc, Veloc_weight, INSERT_VALUES, local_V); CHKERRQ(ierr);
-    ierr = DMDAVecGetArray(da_Veloc, local_V, &VV); CHKERRQ(ierr);
+    DM da_V = da_Veloc;
+    Vec local_V_move = local_V;
+
+    if (RK4 == 1) {
+        da_V = da_Veloc_RK4;
+        local_V_move = local_V_RK4;
+    }
+
+    ierr = VecZeroEntries(local_V_move); CHKERRQ(ierr);
+    ierr = DMGlobalToLocalBegin(da_V, Veloc_weight, INSERT_VALUES, local_V_move); CHKERRQ(ierr);
+    ierr = DMGlobalToLocalEnd(da_V, Veloc_weight, INSERT_VALUES, local_V_move); CHKERRQ(ierr);
+    ierr = DMDAVecGetArray(da_V, local_V_move, &VV); CHKERRQ(ierr);
 
     PetscInt p;
     PetscInt i;
@@ -270,12 +284,17 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
             cz = -depth + epsilon_x;
         }
 
-        i = get_i(cx);
-        k = get_k(cz);
-        rx = get_rx(cx, i);
-        rz = get_rz(cz, k);
-        vx = linear_interpolation(rx, rz, VV[k][i].u, VV[k][i+1].u, VV[k+1][i].u, VV[k+1][i+1].u);
-        vz = linear_interpolation(rx, rz, VV[k][i].w, VV[k][i+1].w, VV[k+1][i].w, VV[k+1][i+1].w);
+        if (RK4 == 1) {
+            runge_kutta_velocity_2d(VV, cx, cz, dt, vx, vz, i, k, rx, rz);
+        } else {
+            i = get_i(cx);
+            k = get_k(cz);
+            rx = get_rx(cx, i);
+            rz = get_rz(cz, k);
+            vx = linear_interpolation(rx, rz, VV[k][i].u, VV[k][i+1].u, VV[k+1][i].u, VV[k+1][i+1].u);
+            vz = linear_interpolation(rx, rz, VV[k][i].w, VV[k][i+1].w, VV[k+1][i].w, VV[k+1][i+1].w);
+        }
+
         array[2 * p] += dt * vx;
         array[2 * p + 1] += dt * vz;
     }
@@ -284,7 +303,7 @@ PetscErrorCode sp_move_surface_swarm_advection_2d(PetscReal dt)
 
     ierr = DMSwarmMigrate(dms_s, PETSC_TRUE); CHKERRQ(ierr);
 
-    ierr = DMDAVecRestoreArray(da_Veloc, local_V, &VV); CHKERRQ(ierr);
+    ierr = DMDAVecRestoreArray(da_V, local_V_move, &VV); CHKERRQ(ierr);
 
     PetscFunctionReturn(0);
 }
