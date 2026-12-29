@@ -213,6 +213,12 @@ Before to install Mandyoc, you mast *set an environment variable* which indicate
 
     make all
 
+The Mandyoc sources are compiled with ``-O2``. Other optimization flags can be set with ``OPTFLAGS``:
+
+.. code-block:: bash
+
+    make all OPTFLAGS="-O3 -march=native"
+
 Next, *install Mandyoc* with:
 
 .. code-block::

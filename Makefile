@@ -5,6 +5,10 @@ endif
 include ${PETSC_DIR}/lib/petsc/conf/variables
 include ${PETSC_DIR}/lib/petsc/conf/rules
 
+# Optimization level of the Mandyoc sources. It can be changed in the command line,
+# for example: make all OPTFLAGS="-O3 -march=native"
+OPTFLAGS ?= -O2
+
 INCFLAGS = -I${PETSC_DIR}/include -I${PETSC_DIR}/${PETSC_ARCH}/include
 
 SRC = src
@@ -62,7 +66,7 @@ clear:
 clean:: clear
 
 %.o: %.cpp
-	${PCC} -DGIT_VERSION="\"${GIT_VERSION}\"" -Wall -fdiagnostics-color -c $< -o $@ ${INCFLAGS}
+	${PCC} -DGIT_VERSION="\"${GIT_VERSION}\"" ${OPTFLAGS} -Wall -fdiagnostics-color -c $< -o $@ ${INCFLAGS}
 
 $(BUILDDIR):
 	mkdir $@
