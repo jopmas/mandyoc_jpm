@@ -113,6 +113,10 @@ extern int PRESSURE_INIT;
 extern DM da_Veloc;
 extern DM da_Thermal;
 
+extern PetscInt RK4;
+extern DM da_Veloc_RK4;
+extern Vec local_V_RK4;
+
 extern KSP V_ksp;
 
 extern double Lx, Ly, depth;
@@ -279,6 +283,20 @@ PetscErrorCode create_veloc(int dimensions, PetscInt mx, PetscInt my, PetscInt m
 
 
 	ierr = DMCreateLocalVector(da_Veloc,&local_V);CHKERRQ(ierr);
+
+	if (dimensions == 2 && RK4 == 1) {
+		// The intermediate positions of a particle can be in the first element of the neighbor process,
+		// which needs a second ghost node. The global vectors are the same of da_Veloc.
+		const PetscInt *lx, *lz;
+
+		ierr = DMDAGetOwnershipRanges(da_Veloc, &lx, &lz, NULL); CHKERRQ(ierr);
+		ierr = DMDAGetInfo(da_Veloc, 0, 0, 0, 0, &Px, &Pz, 0,  0, 0, 0, 0, 0, 0); CHKERRQ(ierr);
+		ierr = DMDACreate2d(PETSC_COMM_WORLD, boundary_type, DM_BOUNDARY_NONE, DMDA_STENCIL_BOX,
+							mx+1, mz+1, Px, Pz, dof, 2, lx, lz, &da_Veloc_RK4); CHKERRQ(ierr);
+		ierr = DMSetUp(da_Veloc_RK4); CHKERRQ(ierr);
+		ierr = DMCreateLocalVector(da_Veloc_RK4, &local_V_RK4); CHKERRQ(ierr);
+	}
+
 	ierr = DMCreateLocalVector(da_Veloc,&local_VC);CHKERRQ(ierr);
 	ierr = DMCreateLocalVector(da_Veloc,&local_FV);CHKERRQ(ierr);
 	ierr = DMCreateLocalVector(da_Veloc,&local_FP);CHKERRQ(ierr);
@@ -740,6 +758,8 @@ PetscErrorCode destroy_veloc()
 	ierr = MatDestroy(&VA);CHKERRQ(ierr);
 	ierr = MatDestroy(&VB);CHKERRQ(ierr);
 	ierr = DMDestroy(&da_Veloc);CHKERRQ(ierr);
+	ierr = VecDestroy(&local_V_RK4);CHKERRQ(ierr);
+	ierr = DMDestroy(&da_Veloc_RK4);CHKERRQ(ierr);
 
 	PetscTime(&Tempo2);
 	PetscPrintf(PETSC_COMM_WORLD, "Velocity field (destroying): %lf s\n",Tempo2-Tempo1);

@@ -296,6 +296,10 @@ int PRESSURE_INIT=0;
 
 DM da_Veloc;
 
+// Velocity with two ghost nodes, for the intermediate positions of the Runge-Kutta scheme (2D)
+DM da_Veloc_RK4;
+Vec local_V_RK4;
+
 KSP V_ksp;
 
 PetscReal *Vfe;
