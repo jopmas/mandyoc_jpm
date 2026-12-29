@@ -47,6 +47,10 @@ SCENARIOS = {
         "fields": MAIN_FIELDS,
         "num_procs": 1,
     },
+    "Crameri2012_case2_runge_kutta": {
+        "steps": [0, 20],
+        "fields": ["surface", "time", "velocity"],
+    },
     "continental_rift": {
         "steps": [0, 1],
         "fields": MAIN_FIELDS,
@@ -120,4 +124,6 @@ def test_result(scenario, field, step):
 
         # dPhi is a small difference in single precision (up to ~1e-4): its round-off is above rtol
         atol = 1.0e-7 if field == "dPhi" else 1.0e-18
-        npt.assert_allclose(output, expected, rtol=2e-4, atol=atol)
+        # surface moves a few hundred meters at 150 km depth: 2e-4 would allow an error of 30 m
+        rtol = 2.0e-5 if field == "surface" else 2.0e-4
+        npt.assert_allclose(output, expected, rtol=rtol, atol=atol)
