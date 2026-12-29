@@ -75,7 +75,8 @@ RUN mkdir -p ${HOME}/tmp && \
         --with-debugging=0 \
         --with-cc=gcc \
         --with-cxx=g++ \
-        --download-fblaslapack \
+        --download-openblas \
+        --download-openblas-make-options="DYNAMIC_ARCH=1" \
         --download-mpich \
         --download-mumps \
         --download-scalapack \

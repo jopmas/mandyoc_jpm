@@ -91,7 +91,7 @@ Second, **configure the PETSc build** and set up the installation directory.
       --with-cc=gcc \
       --with-cxx=g++ \
       --with-fc=gfortran \
-      --download-fblaslapack \
+      --download-openblas \
       --download-mpich \
       --download-mumps \
       --download-scalapack \
@@ -177,7 +177,7 @@ section for further details.
     --with-cc=mpicc \
     --with-cxx=mpicxx \
     --with-fc=mpifort \
-    --download-fblaslapack \
+    --download-openblas \
     --download-superlu_dist \
     --download-metis \
     --download-parmetis \
@@ -212,6 +212,12 @@ Before to install Mandyoc, you mast *set an environment variable* which indicate
 .. code-block::
 
     make all
+
+The Mandyoc sources are compiled with ``-O2``. Other optimization flags can be set with ``OPTFLAGS``:
+
+.. code-block:: bash
+
+    make all OPTFLAGS="-O3 -march=native"
 
 Next, *install Mandyoc* with:
 

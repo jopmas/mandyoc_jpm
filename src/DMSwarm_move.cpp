@@ -1,3 +1,4 @@
+#include "glibc_rand_r.h"
 #include <petscsf.h>
 #include <petscksp.h>
 #include <petscdmda.h>
@@ -23,6 +24,9 @@ double calc_visco_ponto(double T, double P, double x, double z,double geoq_ponto
 extern DM dms;
 
 extern DM da_Veloc;
+
+extern DM da_Veloc_RK4;
+extern Vec local_V_RK4;
 
 extern DM da_Thermal;
 
@@ -166,6 +170,10 @@ PetscReal get_rz(PetscReal cz, PetscInt k){
     return rz;
 }
 
+PetscBool outside_domain(PetscReal cx, PetscReal cz){
+	return (cx>=Lx || cx<0 || cz>=0 || cz<-depth) ? PETSC_TRUE : PETSC_FALSE;
+}
+
 PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 {
 	PetscErrorCode ierr=0;
@@ -192,15 +200,23 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 
 	PetscFunctionBeginUser;
 
-	ierr = VecZeroEntries(local_V);CHKERRQ(ierr);
+	DM da_V = da_Veloc;
+	Vec local_V_move = local_V;
 
-	ierr = DMGlobalToLocalBegin(da_Veloc,Veloc_weight,INSERT_VALUES,local_V);
-	ierr = DMGlobalToLocalEnd(  da_Veloc,Veloc_weight,INSERT_VALUES,local_V);
+	if (dimensions == 2 && RK4==1) {
+		da_V = da_Veloc_RK4;
+		local_V_move = local_V_RK4;
+	}
+
+	ierr = VecZeroEntries(local_V_move);CHKERRQ(ierr);
+
+	ierr = DMGlobalToLocalBegin(da_V,Veloc_weight,INSERT_VALUES,local_V_move);
+	ierr = DMGlobalToLocalEnd(  da_V,Veloc_weight,INSERT_VALUES,local_V_move);
 
 	if (dimensions == 2) {
-		ierr = DMDAVecGetArray(da_Veloc,local_V,&VV);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_V,local_V_move,&VV);CHKERRQ(ierr);
 	} else {
-		ierr = DMDAVecGetArray(da_Veloc,local_V,&VVV);CHKERRQ(ierr);
+		ierr = DMDAVecGetArray(da_V,local_V_move,&VVV);CHKERRQ(ierr);
 	}
 
 	ierr = VecZeroEntries(local_Temper);CHKERRQ(ierr);
@@ -292,50 +308,54 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 				vxA = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
 				vzA = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
 
+				// If an intermediate position is outside the domain, the particle moves with the last velocity
 				xB = xA + vxA*dt/2.0;
 				zB = zA + vzA*dt/2.0;
-				if (xB>Lx || xB<0 || zB>0 || zB<-depth){
-					array[2*p  ] = xB;
-					array[2*p+1] = zB;
-					break;
+				if (outside_domain(xB,zB)){
+					vx = vxA;
+					vz = vzA;
 				}
-				i = get_i(xB);
-				k = get_k(zB);
-				rx = get_rx(xB,i);
-				rz = get_rz(zB,k);
-				vxB = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-				vzB = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
+				else {
+					i = get_i(xB);
+					k = get_k(zB);
+					rx = get_rx(xB,i);
+					rz = get_rz(zB,k);
+					vxB = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
+					vzB = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
 
-				xC = xA + vxB*dt/2.0;
-				zC = zA + vzB*dt/2.0;
-				if (xC>Lx || xC<0 || zC>0 || zC<-depth){
-					array[2*p  ] = xC;
-					array[2*p+1] = zC;
-					break;
+					xC = xA + vxB*dt/2.0;
+					zC = zA + vzB*dt/2.0;
+					if (outside_domain(xC,zC)){
+						vx = vxB;
+						vz = vzB;
+					}
+					else {
+						i = get_i(xC);
+						k = get_k(zC);
+						rx = get_rx(xC,i);
+						rz = get_rz(zC,k);
+						vxC = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
+						vzC = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
+
+						xD = xA + vxC*dt;
+						zD = zA + vzC*dt;
+						if (outside_domain(xD,zD)){
+							vx = vxC;
+							vz = vzC;
+						}
+						else {
+							i = get_i(xD);
+							k = get_k(zD);
+							rx = get_rx(xD,i);
+							rz = get_rz(zD,k);
+							vxD = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
+							vzD = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
+
+							vx = (vxA + 2*vxB + 2*vxC + vxD)/6.0;
+							vz = (vzA + 2*vzB + 2*vzC + vzD)/6.0;
+						}
+					}
 				}
-				i = get_i(xC);
-				k = get_k(zC);
-				rx = get_rx(xC,i);
-				rz = get_rz(zC,k);
-				vxC = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-				vzC = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-				xD = xA + vxC*dt;
-				zD = zA + vzC*dt;
-				if (xD>Lx || xD<0 || zD>0 || zD<-depth){
-					array[2*p  ] = xD;
-					array[2*p+1] = zD;
-					break;
-				}
-				i = get_i(xD);
-				k = get_k(zD);
-				rx = get_rx(xD,i);
-				rz = get_rz(zD,k);
-				vxD = linear_interpolation(rx,rz,VV[k][i].u,VV[k][i+1].u,VV[k+1][i].u,VV[k+1][i+1].u);
-				vzD = linear_interpolation(rx,rz,VV[k][i].w,VV[k][i+1].w,VV[k+1][i].w,VV[k+1][i+1].w);
-
-				vx = (vxA + 2*vxB + 2*vxC + vxD)/6.0;
-				vz = (vzA + 2*vzB + 2*vzC + vzD)/6.0;
 
 				array[2*p  ] += dt * vx;
 				array[2*p+1] += dt * vz;
@@ -730,11 +750,11 @@ PetscErrorCode moveSwarm(int dimensions, PetscReal dt)
 	ierr = DMSwarmMigrate(dms,PETSC_TRUE);CHKERRQ(ierr);
 
 	if (dimensions == 2) {
-		ierr = DMDAVecRestoreArray(da_Veloc,local_V,&VV);CHKERRQ(ierr);
+		ierr = DMDAVecRestoreArray(da_V,local_V_move,&VV);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_Temper,&tt);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_P_aux,&pp_aux);CHKERRQ(ierr);
 	} else {
-		ierr = DMDAVecRestoreArray(da_Veloc,local_V,&VVV);CHKERRQ(ierr);
+		ierr = DMDAVecRestoreArray(da_V,local_V_move,&VVV);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_Temper,&ttt);CHKERRQ(ierr);
 		ierr = DMDAVecRestoreArray(da_Thermal,local_P_aux,&ppp_aux);CHKERRQ(ierr);
 	}
@@ -935,8 +955,8 @@ PetscErrorCode Swarm_add_remove_2d()
 					+ (unsigned long long)i;
 				unsigned int cell_seed = (unsigned int)tmp;
 				for (pp=0;pp<10;pp++){
-					rx = 2.0*(float)rand_r(&cell_seed)/(float)RAND_MAX-1.0;
-					rz = 2.0*(float)rand_r(&cell_seed)/(float)RAND_MAX-1.0;
+					rx = 2.0*(float)glibc_rand_r(&cell_seed)/(float)RAND_MAX-1.0;
+					rz = 2.0*(float)glibc_rand_r(&cell_seed)/(float)RAND_MAX-1.0;
 
 					cx_v[pp] = i*dx_const + (0.5*rx+0.5)*dx_const;
 					cz_v[pp] = k*dz_const - depth + (0.5*rz+0.5)*dz_const;
@@ -1292,9 +1312,9 @@ PetscErrorCode Swarm_add_remove_3d()
 						}
 					}
 					for (pp=0;pp<10;pp++){
-						rx = 2.0*(float)rand_r(&seed)/RAND_MAX-1.0;
-						ry = 2.0*(float)rand_r(&seed)/RAND_MAX-1.0;
-						rz = 2.0*(float)rand_r(&seed)/RAND_MAX-1.0;
+						rx = 2.0*(float)glibc_rand_r(&seed)/RAND_MAX-1.0;
+						ry = 2.0*(float)glibc_rand_r(&seed)/RAND_MAX-1.0;
+						rz = 2.0*(float)glibc_rand_r(&seed)/RAND_MAX-1.0;
 
 						cx_v[pp] = i*dx_const + (0.5*rx+0.5)*dx_const;
 						cy_v[pp] = j*dy_const + (0.5*ry+0.5)*dy_const;
